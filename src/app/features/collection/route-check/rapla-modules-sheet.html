@@ -1,0 +1,75 @@
+<div class="sheet-grip" aria-hidden="true"></div>
+<div class="sheet-head">
+  <h2>Vorlesungen</h2>
+  <button type="button" class="done" (click)="sheet.dismiss()">Fertig</button>
+</div>
+<p class="lead">
+  Nur angehakte Module zählen. Der Hinweg meldet sich {{ data.lead }} Min. vor der ersten davon, der
+  Rückweg zum Ende der letzten.
+</p>
+
+@if (loading()) {
+  <p class="note" role="status">Stundenplan wird geladen …</p>
+} @else if (error()) {
+  <div class="note note--error" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="link" (click)="load()">Erneut versuchen</button>
+  </div>
+} @else if (!modules().length) {
+  <p class="note">In dieser und der nächsten Woche stehen keine Termine im Stundenplan.</p>
+} @else {
+  <div class="section-head">
+    <h3>Module · {{ activeCount() }} von {{ modules().length }}</h3>
+    <span class="quick">
+      <button type="button" class="link" (click)="all(true)">Alle</button>
+      <button type="button" class="link" (click)="all(false)">Keine</button>
+    </span>
+  </div>
+  <ul class="group" aria-label="Module">
+    @for (module of modules(); track module.title) {
+      <li>
+        <button
+          type="button"
+          class="module"
+          role="checkbox"
+          [attr.aria-checked]="module.on"
+          (click)="toggle(module.title)"
+        >
+          <span class="check" [class.check--on]="module.on" aria-hidden="true">
+            @if (module.on) {
+              <mat-icon>check</mat-icon>
+            }
+          </span>
+          <span class="module-text">
+            <span class="module-title">{{ module.title }}</span>
+            <span class="module-meta">{{ module.count }}× · {{ module.next }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="section-head">
+    <h3>So meldet sich der Check</h3>
+  </div>
+  @if (days().length) {
+    <ul class="group days" aria-label="Nächste Tage">
+      @for (day of days(); track day.date) {
+        <li class="day">
+          <span class="day-label">{{ day.label }}</span>
+          <span class="day-text">
+            <span class="day-times">
+              @if (day.there) {
+                <span><mat-icon aria-hidden="true">east</mat-icon>{{ day.there }}</span>
+              }
+              <span><mat-icon class="flip" aria-hidden="true">east</mat-icon>{{ day.back }}</span>
+            </span>
+            <span class="day-first">{{ day.first }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="note">Mit dieser Auswahl kommen in den nächsten Tagen keine Meldungen.</p>
+  }
+}

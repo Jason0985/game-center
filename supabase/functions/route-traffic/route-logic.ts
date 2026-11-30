@@ -756,3 +756,126 @@ function roadLabel(instruction: { roadNumbers?: string[]; street?: string }): st
   const road = national ?? numbers[0] ?? instruction.street ?? '';
   return road.replace(/^([A-Z])\s(\d)/, '$1$2').trim();
 }
+
+// ---------------------------------------------------------------- Stundenplan (Rapla)
+
+export interface RaplaLecture {
+  // YYYY-MM-DD
+  date: string;
+  // HH:MM
+  start: string;
+  end: string;
+  title: string;
+}
+
+// Rapla-Einträge, die ohne eigene Auswahl nicht als Vorlesung zählen (wie im Ankunftsplaner)
+export const SKIP_LECTURE =
+  /freie zeit|selbststudium|tech caf|langer abend|vorlesungsfrei|feiertag|ferien|urlaub|reserviert/i;
+
+// So früh vor der Vorlesung will man da sein (für "Losfahren spätestens")
+export const LECTURE_ARRIVE_EARLY_MIN = 10;
+
+export const DEFAULT_RAPLA_LEAD_MIN = 60;
+
+/** Zählt der Eintrag? Eigene Liste ausgeblendeter Titel oder, ohne Liste, SKIP_LECTURE. */
+export function lectureCounts(title: string, hidden: string[] | null | undefined): boolean {
+  return hidden ? !hidden.includes(title) : !SKIP_LECTURE.test(title);
+}
+
+// Vorlesungen eines Tages, die zählen, nach Beginn sortiert
+export function lecturesOn(
+  lectures: RaplaLecture[],
+  date: string,
+  hidden: string[] | null | undefined,
+): RaplaLecture[] {
+  return lectures
+    .filter((l) => l.date === date && lectureCounts(l.title, hidden))
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+const toMinutes = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+
+const toClock = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+export interface LectureCheck {
+  schedule: Schedule;
+  // Erste (Hinweg) bzw. letzte (Rückweg) Vorlesung des Tages
+  lecture: RaplaLecture;
+}
+
+/**
+ * Check-Zeiten eines Tages aus dem Stundenplan: Hinweg leadMinutes vor der ersten Vorlesung,
+ * Rückweg zum Ende der letzten. Ohne Vorlesung keine.
+ */
+export function lectureChecks(
+  lectures: RaplaLecture[],
+  date: string,
+  weekday: number,
+  hidden: string[] | null | undefined,
+  leadMinutes: number,
+): LectureCheck[] {
+  const day = lecturesOn(lectures, date, hidden);
+  if (!day.length) return [];
+  const first = day[0];
+  const last = day.reduce((a, b) => (toMinutes(b.end) > toMinutes(a.end) ? b : a));
+  const checks: LectureCheck[] = [];
+  const before = toMinutes(first.start) - leadMinutes;
+  if (before >= 0) {
+    checks.push({
+      schedule: { time: toClock(before), days: [weekday], reverse: false },
+      lecture: first,
+    });
+  }
+  checks.push({
+    schedule: {
+      time: toClock(Math.min(toMinutes(last.end), 23 * 60 + 59)),
+      days: [weekday],
+      reverse: true,
+    },
+    lecture: last,
+  });
+  return checks;
+}
+
+/** Zusatz zur Mitteilung: welche Vorlesung und bis wann man losfahren sollte. */
+export function lectureNote(check: LectureCheck, travelMinutes: number | null): string {
+  const { lecture, schedule } = check;
+  if (schedule.reverse) return `Letzte Vorlesung bis ${lecture.end} (${lecture.title}).`;
+  const leave =
+    travelMinutes !== null
+      ? toMinutes(lecture.start) - LECTURE_ARRIVE_EARLY_MIN - travelMinutes
+      : null;
+  const leaveText = leave !== null && leave >= 0 ? ` Losfahren spätestens ${toClock(leave)}.` : '';
+  return `Erste Vorlesung ${lecture.start}: ${lecture.title}.${leaveText}`;
+}
+
+export function parseLectures(value: unknown): RaplaLecture[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (l) =>
+        typeof l?.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(l.date) &&
+        /^\d{2}:\d{2}$/.test(l?.start ?? '') &&
+        /^\d{2}:\d{2}$/.test(l?.end ?? '') &&
+        typeof l?.title === 'string',
+    )
+    .slice(0, 200)
+    .map((l) => ({
+      date: l.date,
+      start: l.start,
+      end: l.end,
+      title: String(l.title).slice(0, 200),
+    }));
+}
+
+// Montag der Woche (YYYY-MM-DD) zu einem Datum
+export function mondayOfDate(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}

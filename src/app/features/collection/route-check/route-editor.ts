@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,9 +18,15 @@ import { ToastService } from '../../../services/toast.service';
 import { SkeletonRows } from '../../../ui/skeleton-rows';
 import { Place, RouteCheckService, Schedule } from './route-check.service';
 import { DAYS } from './route-format';
+import { RaplaModulesSheet, RaplaModulesSheetData } from './rapla-modules-sheet';
+import { DEFAULT_RAPLA_LEAD_MIN } from '../../../../../supabase/functions/route-traffic/route-logic';
 
 const SEARCH_DELAY_MS = 300;
 const WORKDAYS = [1, 2, 3, 4, 5];
+// Rapla-Link der DHBW (wie im Ankunftsplaner); die Edge Function prüft ihn noch einmal
+const RAPLA_URL = /^https:\/\/([a-z0-9-]+\.)*dhbw\.de\/.*rapla.*[?&]key=/i;
+const LEAD_STEP = 15;
+const LEAD_MAX = 180;
 
 type Field = 'origin' | 'dest';
 
@@ -30,6 +45,8 @@ export class RouteEditor {
   private readonly service = inject(RouteCheckService);
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly viewContainer = inject(ViewContainerRef);
   private readonly router = inject(Router);
   readonly session = inject(SessionService);
   readonly days = DAYS;
@@ -48,6 +65,28 @@ export class RouteEditor {
   readonly liveAlerts = signal(true);
   readonly notifyClear = signal(true);
 
+  // Stundenplan (Rapla): an/aus, Link, Meldung so viele Minuten vor der ersten Vorlesung,
+  // ausgeblendete Module (null = Standard)
+  readonly raplaOn = signal(false);
+  readonly raplaUrl = signal('');
+  readonly raplaLead = signal(DEFAULT_RAPLA_LEAD_MIN);
+  readonly raplaHidden = signal<string[] | null>(null);
+  readonly raplaUrlValid = computed(() => RAPLA_URL.test(this.raplaUrl().trim()));
+  readonly raplaSummary = computed(() => {
+    const hidden = this.raplaHidden();
+    if (!hidden) return 'Standard: Freie Zeit, Selbststudium usw. zählen nicht';
+    return hidden.length
+      ? `${hidden.length} Modul${hidden.length === 1 ? '' : 'e'} ausgeblendet`
+      : 'Alle Module zählen';
+  });
+  readonly leadText = computed(() => {
+    const lead = this.raplaLead();
+    if (!lead) return 'Meldung zu Beginn der 1. Vorlesung';
+    const h = Math.floor(lead / 60);
+    const m = lead % 60;
+    return `Meldung ${h ? `${h} Std.` : ''}${h && m ? ' ' : ''}${m ? `${m} Min.` : ''} vor der 1. Vorlesung`;
+  });
+
   // Ortssuche: Text je Feld, Vorschläge fürs gerade aktive Feld
   readonly queries = signal<Record<Field, string>>({ origin: '', dest: '' });
   readonly activeField = signal<Field | null>(null);
@@ -59,7 +98,12 @@ export class RouteEditor {
   private nextKey = 1;
 
   readonly valid = computed(
-    () => !!this.name().trim() && !!this.origin() && !!this.dest() && !this.saving(),
+    () =>
+      !!this.name().trim() &&
+      !!this.origin() &&
+      !!this.dest() &&
+      !this.saving() &&
+      (!this.raplaOn() || this.raplaUrlValid()),
   );
 
   constructor() {
@@ -94,6 +138,48 @@ export class RouteEditor {
     this.schedules.set(route.schedules.map((s) => ({ ...s, key: this.nextKey++ })));
     this.liveAlerts.set(route.live_alerts);
     this.notifyClear.set(route.notify_clear);
+    this.raplaOn.set(!!route.rapla_url);
+    this.raplaUrl.set(route.rapla_url ?? '');
+    this.raplaLead.set(route.rapla_lead_minutes ?? DEFAULT_RAPLA_LEAD_MIN);
+    this.raplaHidden.set(route.rapla_hidden ?? null);
+  }
+
+  // ---------------------------------------------------------------- Stundenplan
+
+  async toggleRapla(): Promise<void> {
+    const on = !this.raplaOn();
+    this.raplaOn.set(on);
+    // Link aus dem Ankunftsplaner übernehmen, falls dort schon einer steht
+    if (on && !this.raplaUrl()) {
+      const saved = await this.service.savedRaplaUrl();
+      if (saved && !this.raplaUrl()) {
+        this.raplaUrl.set(saved.url);
+        if (this.raplaHidden() === null && saved.hidden) this.raplaHidden.set(saved.hidden);
+      }
+    }
+  }
+
+  changeLead(delta: number): void {
+    this.raplaLead.update((lead) => Math.max(0, Math.min(LEAD_MAX, lead + delta * LEAD_STEP)));
+  }
+
+  readonly leadMax = LEAD_MAX;
+
+  openModules(): void {
+    if (!this.raplaUrlValid()) return;
+    this.bottomSheet.open<RaplaModulesSheet, RaplaModulesSheetData>(RaplaModulesSheet, {
+      viewContainerRef: this.viewContainer,
+      data: {
+        url: this.raplaUrl().trim(),
+        hidden: this.raplaHidden(),
+        lead: this.raplaLead(),
+        change: (hidden) => this.raplaHidden.set(hidden),
+      },
+      panelClass: 'app-sheet-panel',
+      backdropClass: 'app-sheet-backdrop',
+      ariaLabel: 'Vorlesungen auswählen',
+      autoFocus: 'dialog',
+    });
   }
 
   // ---------------------------------------------------------------- Ortssuche
@@ -217,6 +303,9 @@ export class RouteEditor {
       schedules: this.schedules().map(({ time, days, reverse }) => ({ time, days, reverse })),
       live_alerts: this.liveAlerts(),
       notify_clear: this.notifyClear(),
+      rapla_url: this.raplaOn() ? this.raplaUrl().trim() : null,
+      rapla_lead_minutes: this.raplaLead(),
+      rapla_hidden: this.raplaHidden(),
     });
     this.saving.set(false);
     if (!result.ok) {

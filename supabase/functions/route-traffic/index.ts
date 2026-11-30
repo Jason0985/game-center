@@ -13,9 +13,13 @@
 //                                       path genau diese Strecke (TomTom folgt ihr)
 //   cron                                pg_cron alle 5 Min. mit x-push-secret: fällige
 //                                       Check-Zeiten melden, neue Staus/Sperrungen sofort
-//                                       (pausierte Routen, paused_until, bleiben still)
+//                                       (pausierte Routen, paused_until, bleiben still);
+//                                       mit Rapla-Link zusätzlich vor der ersten und nach
+//                                       der letzten Vorlesung des Tages
+//   rapla  { url }                      Stundenplan dieser und nächster Woche (angemeldet)
 // Deploy ohne JWT-Prüfung (verify_jwt = false), die Funktion prüft selbst.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isAllowedRaplaUrl, parseRaplaWeek, weekUrl } from '../rapla-lectures/rapla-parser.ts';
 import {
   type AutobahnItem,
   type AutobahnService,
@@ -25,7 +29,14 @@ import {
   type CheckResult,
   delayMessage,
   departureMessage,
+  DEFAULT_RAPLA_LEAD_MIN,
   dueSchedules,
+  type LectureCheck,
+  lectureChecks,
+  lectureNote,
+  mondayOfDate,
+  parseLectures,
+  type RaplaLecture,
   forDirection,
   isPaused,
   type Incident,
@@ -120,6 +131,14 @@ interface RouteRow {
   last_check: { reverse?: boolean } | null;
   // Pausiert bis (null = aktiv, 'infinity' = bis auf Weiteres)
   paused_until: string | null;
+  // Stundenplan: Rapla-Link, Vorlauf vor der ersten Vorlesung, ausgeblendete Module und der
+  // zuletzt gelesene Plan der Woche
+  rapla_url: string | null;
+  rapla_lead_minutes: number;
+  rapla_hidden: string[] | null;
+  rapla_lectures: unknown;
+  rapla_week: string | null;
+  rapla_fetched_at: string | null;
 }
 
 const tomtomKey = () => Deno.env.get('TOMTOM_API_KEY')?.trim() || null;
@@ -290,6 +309,45 @@ async function autobahnIncidents(
   return { incidents: [...byId.values()], ok };
 }
 
+// ---------------------------------------------------------------- Rapla (Stundenplan)
+
+// Plan neu lesen, wenn er älter ist (Änderungen, ausgefallene Vorlesungen)
+const RAPLA_REFRESH_MS = 4 * 60 * 60_000;
+
+async function raplaWeek(url: string, date: string): Promise<RaplaLecture[]> {
+  const response = await fetch(weekUrl(url, date), {
+    headers: { 'User-Agent': 'game-center/1.0 (Stundenplan)', Accept: 'text/html' },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    redirect: 'follow',
+  });
+  if (!response.ok) throw new Error(`Rapla antwortet mit ${response.status}`);
+  const html = (await response.text()).slice(0, 3_000_000);
+  const [year, month] = date.split('-').map(Number);
+  return parseLectures(parseRaplaWeek(html, year, month));
+}
+
+// Vorlesungen der laufenden Woche; liest Rapla neu, wenn nötig (Fehler: alter Stand bleibt)
+async function routeLectures(db: Admin, route: RouteRow, today: string, now: Date) {
+  if (!route.rapla_url) return [];
+  const week = mondayOfDate(today);
+  const cached = parseLectures(route.rapla_lectures);
+  const age = route.rapla_fetched_at
+    ? now.getTime() - Date.parse(route.rapla_fetched_at)
+    : Infinity;
+  if (route.rapla_week === week && age < RAPLA_REFRESH_MS) return cached;
+  try {
+    const lectures = await raplaWeek(route.rapla_url, today);
+    await db
+      .from('route_watches')
+      .update({ rapla_lectures: lectures, rapla_week: week, rapla_fetched_at: now.toISOString() })
+      .eq('id', route.id);
+    return lectures;
+  } catch (error) {
+    console.error(`Routen-Check: Rapla für Route ${route.id} nicht gelesen`, error);
+    return route.rapla_week === week ? cached : [];
+  }
+}
+
 // ---------------------------------------------------------------- Prüfen
 
 const placesOf = (route: RouteRow, reverse: boolean): [Place, Place] => {
@@ -437,6 +495,16 @@ async function save(db: Admin, userId: string, body: Record<string, unknown>) {
     if ((count ?? 0) >= MAX_ROUTES) throw new UserError(`Höchstens ${MAX_ROUTES} Routen.`);
   }
 
+  // Ältere App-Stände schicken keine Stundenplan-Felder: dann bleibt alles, wie es ist
+  const rapla =
+    'rapla_url' in body || !existing
+      ? parseRaplaSettings(body)
+      : {
+          url: existing.rapla_url,
+          lead: existing.rapla_lead_minutes,
+          hidden: existing.rapla_hidden,
+        };
+
   // Strecke nur neu planen, wenn Start oder Ziel neu sind
   const samePlaces =
     existing &&
@@ -471,6 +539,13 @@ async function save(db: Admin, userId: string, body: Record<string, unknown>) {
     schedules,
     live_alerts: body.live_alerts !== false,
     notify_clear: body.notify_clear !== false,
+    rapla_url: rapla.url,
+    rapla_lead_minutes: rapla.lead,
+    rapla_hidden: rapla.hidden,
+    // Neuer Link: Plan beim nächsten Lauf neu lesen
+    ...(existing?.rapla_url !== rapla.url
+      ? { rapla_lectures: [], rapla_week: null, rapla_fetched_at: null }
+      : {}),
     ...planned,
   };
   const query = existing
@@ -491,6 +566,25 @@ async function save(db: Admin, userId: string, body: Record<string, unknown>) {
   );
   if (!samePlaces) await markSeen(db, saved.id, result.incidents.filter(isLive));
   return { route: { ...saved, last_check: result, last_checked_at: result.checkedAt } };
+}
+
+function parseRaplaSettings(body: Record<string, unknown>) {
+  const raw = typeof body.rapla_url === 'string' ? body.rapla_url.trim() : '';
+  if (raw && (raw.length > 1000 || !isAllowedRaplaUrl(raw))) {
+    throw new UserError('Das ist kein Rapla-Link der DHBW (https://rapla.dhbw.de/…?key=…).');
+  }
+  const lead = Number(body.rapla_lead_minutes ?? DEFAULT_RAPLA_LEAD_MIN);
+  if (!Number.isInteger(lead) || lead < 0 || lead > 240) {
+    throw new UserError('Der Vorlauf muss zwischen 0 und 240 Minuten liegen.');
+  }
+  const hiddenRaw = body.rapla_hidden;
+  let hidden: string[] | null = null;
+  if (Array.isArray(hiddenRaw)) {
+    hidden = [...new Set(hiddenRaw.filter((t): t is string => typeof t === 'string'))]
+      .map((t) => t.slice(0, 200))
+      .slice(0, 200);
+  }
+  return { url: raw || null, lead, hidden };
 }
 
 function parsePlace(value: unknown): Place | null {
@@ -558,6 +652,27 @@ async function plan(body: Record<string, unknown>) {
       baseSeconds: route.summary?.noTrafficTravelTimeInSeconds ?? null,
     })),
   };
+}
+
+// Stundenplan dieser und nächster Woche, zum Auswählen der Module
+async function raplaLectures(body: Record<string, unknown>) {
+  const url = typeof body.url === 'string' ? body.url.trim() : '';
+  if (!isAllowedRaplaUrl(url)) {
+    throw new UserError('Das ist kein Rapla-Link der DHBW (https://rapla.dhbw.de/…?key=…).');
+  }
+  const today = berlinNow(new Date()).date;
+  const next = new Date(`${today}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 7);
+  try {
+    const weeks = await Promise.all([
+      raplaWeek(url, today),
+      raplaWeek(url, next.toISOString().slice(0, 10)),
+    ]);
+    return { lectures: weeks.flat() };
+  } catch (error) {
+    console.error('Routen-Check: Rapla nicht erreichbar', error);
+    throw new UserError('Rapla ist gerade nicht erreichbar.', 502);
+  }
 }
 
 // Höchstens so weit dürfen Anfang und Ende einer geschickten Strecke von Start und Ziel weg sein
@@ -656,13 +771,34 @@ async function cronRoute(
   if (isPaused(route.paused_until, now)) return 0;
   const schedules = parseSchedules(route.schedules) ?? [];
 
+  // Stundenplan: heutige Check-Zeiten aus den Vorlesungen (je Richtung eine)
+  const lectures = await routeLectures(db, route, local.date, now);
+  const fromLectures = lectureChecks(
+    lectures,
+    local.date,
+    local.weekday,
+    route.rapla_hidden,
+    route.rapla_lead_minutes ?? DEFAULT_RAPLA_LEAD_MIN,
+  );
+
   // 1. Check-Zeiten: Fahrzeit und Lage melden (auch "frei", wenn gewünscht)
-  const due = dueSchedules(schedules, local).filter((d) => d.slot !== route.last_slot);
+  const due = dueSchedules([...schedules, ...fromLectures.map((c) => c.schedule)], local)
+    .filter((d) => d.slot !== route.last_slot)
+    // Eigene und Stundenplan-Zeit gleich: nur einmal
+    .filter((d, i, list) => list.findIndex((o) => o.slot === d.slot) === i);
   for (const { schedule, slot } of due) {
     const result = await checkRoute(route, schedule.reverse, { tomtom: true, roadworks: true });
     if (!result.sources.length) continue;
-    const { title, message, clear } = departureMessage(route.name, result);
-    if (!clear || route.notify_clear) {
+    const lecture: LectureCheck | undefined = fromLectures.find(
+      (c) => c.schedule.time === schedule.time && c.schedule.reverse === schedule.reverse,
+    );
+    const text = departureMessage(route.name, result);
+    const { title, clear } = text;
+    const message = lecture
+      ? `${lectureNote(lecture, result.travelMinutes)} ${text.message}`.slice(0, 500)
+      : text.message;
+    // Vor der Vorlesung immer melden (dafür ist sie eingestellt), sonst wie gewählt
+    if (!clear || route.notify_clear || lecture) {
       await notify(db, route, title, message);
       sent++;
     }
@@ -767,6 +903,8 @@ Deno.serve(async (request) => {
         return jsonResponse(await plan(body));
       case 'reroute':
         return jsonResponse(await reroute(db, userId, body));
+      case 'rapla':
+        return jsonResponse(await raplaLectures(body));
       default:
         return jsonResponse({ error: 'Unbekannte Aktion.' }, 400);
     }

@@ -6,12 +6,13 @@ import type {
   Incident,
   IncidentKind,
   LatLon,
+  RaplaLecture,
   RouteStep,
   Schedule,
   Via,
 } from '../../../../../supabase/functions/route-traffic/route-logic';
 
-export type { CheckResult, Incident, IncidentKind, LatLon, RouteStep, Schedule, Via };
+export type { CheckResult, Incident, IncidentKind, LatLon, RaplaLecture, RouteStep, Schedule, Via };
 
 export interface Place {
   label: string;
@@ -44,6 +45,12 @@ export interface RouteWatch {
   last_checked_at: string | null;
   // Pausiert bis (null = aktiv, 'infinity' = bis man sie wieder einschaltet)
   paused_until: string | null;
+  // Stundenplan (Rapla): Link, Meldung so viele Minuten vor der ersten Vorlesung, ausgeblendete
+  // Module (null = Standard), zuletzt gelesener Plan der Woche
+  rapla_url: string | null;
+  rapla_lead_minutes: number;
+  rapla_hidden: string[] | null;
+  rapla_lectures: RaplaLecture[];
   created_at: string;
 }
 
@@ -55,6 +62,9 @@ export interface RouteDraft {
   schedules: Schedule[];
   live_alerts: boolean;
   notify_clear: boolean;
+  rapla_url: string | null;
+  rapla_lead_minutes: number;
+  rapla_hidden: string[] | null;
 }
 
 // Eine Strecke zum Vergleichen (Aktion plan)
@@ -74,7 +84,8 @@ export const MAX_ROUTES = 5;
 
 const COLUMNS =
   'id, name, origin_label, origin_lat, origin_lon, dest_label, dest_lat, dest_lon, schedules, ' +
-  'live_alerts, notify_clear, roads, path, vias, follow_path, steps, length_m, base_seconds, last_check, last_checked_at, paused_until, created_at';
+  'live_alerts, notify_clear, roads, path, vias, follow_path, steps, length_m, base_seconds, last_check, last_checked_at, paused_until, ' +
+  'rapla_url, rapla_lead_minutes, rapla_hidden, rapla_lectures, created_at';
 
 /** Routen-Check: eigene Routen laden, ändern, löschen; Planen und Prüfen über route-traffic. */
 @Injectable({ providedIn: 'root' })
@@ -102,7 +113,16 @@ export class RouteCheckService {
   async update(
     id: string,
     patch: Partial<
-      Pick<RouteWatch, 'live_alerts' | 'notify_clear' | 'schedules' | 'name' | 'paused_until'>
+      Pick<
+        RouteWatch,
+        | 'live_alerts'
+        | 'notify_clear'
+        | 'schedules'
+        | 'name'
+        | 'paused_until'
+        | 'rapla_lead_minutes'
+        | 'rapla_hidden'
+      >
     >,
   ): Promise<RouteResult<void>> {
     const { error } = await supabase.from('route_watches').update(patch).eq('id', id);
@@ -138,6 +158,27 @@ export class RouteCheckService {
   async reroute(id: string, vias: Via[], path?: LatLon[]): Promise<RouteResult<RouteWatch>> {
     const result = await invoke<{ route: RouteWatch }>({ action: 'reroute', id, vias, path });
     return result.ok ? { ok: true, value: result.value.route } : result;
+  }
+
+  // Stundenplan dieser und nächster Woche (zum Auswählen der Module)
+  async rapla(url: string): Promise<RouteResult<RaplaLecture[]>> {
+    const result = await invoke<{ lectures: RaplaLecture[] }>({ action: 'rapla', url });
+    return result.ok ? { ok: true, value: result.value.lectures } : result;
+  }
+
+  // Rapla-Link aus dem Ankunftsplaner (Konto), falls dort schon einer steht
+  async savedRaplaUrl(): Promise<{ url: string; hidden: string[] | null } | null> {
+    const { data } = await supabase
+      .from('user_app_state')
+      .select('value')
+      .eq('key', 'arrival-planner')
+      .maybeSingle();
+    const value = data?.value as { raplaUrl?: unknown; raplaIgnore?: unknown } | undefined;
+    if (typeof value?.raplaUrl !== 'string' || !value.raplaUrl) return null;
+    const hidden = Array.isArray(value.raplaIgnore)
+      ? value.raplaIgnore.filter((t): t is string => typeof t === 'string')
+      : null;
+    return { url: value.raplaUrl, hidden };
   }
 
   async check(id: string, reverse: boolean): Promise<RouteResult<CheckResult>> {

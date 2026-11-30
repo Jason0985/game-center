@@ -157,12 +157,29 @@
                   {{
                     card.schedules.length
                       ? card.schedules.join(' · ')
-                      : 'Keine – nur Sofort-Meldungen'
+                      : card.lectures
+                        ? 'Nur nach Stundenplan'
+                        : 'Keine – nur Sofort-Meldungen'
                   }}
                 </span>
               </span>
               <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
             </a>
+
+            @if (card.lectures) {
+              <button
+                type="button"
+                class="ui-row route-switch-row"
+                (click)="openModules(card.route)"
+              >
+                <mat-icon class="route-row-icon" aria-hidden="true">school</mat-icon>
+                <span class="ui-row-text">
+                  <span class="ui-row-title">Vorlesungen</span>
+                  <span class="ui-row-sub">{{ card.lectures }}</span>
+                </span>
+                <mat-icon class="ui-chevron" aria-hidden="true">expand_less</mat-icon>
+              </button>
+            }
 
             <button
               type="button"
