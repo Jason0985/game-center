@@ -165,6 +165,92 @@
         </p>
       </section>
 
+      <section class="ui-section" aria-labelledby="route-rapla">
+        <h2 id="route-rapla" class="ui-section-title">Stundenplan</h2>
+        <div class="ui-group">
+          <button
+            type="button"
+            class="ui-row route-switch-row"
+            role="switch"
+            [attr.aria-checked]="raplaOn()"
+            (click)="toggleRapla()"
+          >
+            <mat-icon class="route-rapla-icon" aria-hidden="true">school</mat-icon>
+            <span class="ui-row-text">
+              <span class="ui-row-title">Nach Vorlesungen prüfen</span>
+              <span class="ui-row-sub">Mit deinem Rapla-Link, an jedem Tag mit Vorlesung</span>
+            </span>
+            <span class="ui-switch" [class.ui-switch--on]="raplaOn()" aria-hidden="true"></span>
+          </button>
+
+          @if (raplaOn()) {
+            <label class="route-field route-rapla-url">
+              <span class="route-field-label">Link</span>
+              <input
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                placeholder="https://rapla.dhbw.de/…?key=…"
+                [value]="raplaUrl()"
+                (input)="raplaUrl.set($any($event.target).value)"
+              />
+              @if (raplaUrlValid()) {
+                <mat-icon class="route-place-ok" aria-label="Gültiger Link">check_circle</mat-icon>
+              }
+            </label>
+
+            <div class="ui-row route-lead">
+              <span class="ui-row-text">
+                <span class="ui-row-title">Vorlauf</span>
+                <span class="ui-row-sub">{{ leadText() }}</span>
+              </span>
+              <span class="route-stepper" role="group" aria-label="Vorlauf">
+                <button
+                  type="button"
+                  aria-label="15 Minuten früher"
+                  [disabled]="raplaLead() <= 0"
+                  (click)="changeLead(-1)"
+                >
+                  <mat-icon aria-hidden="true">remove</mat-icon>
+                </button>
+                <span class="route-stepper-value" aria-live="polite">{{ raplaLead() }}′</span>
+                <button
+                  type="button"
+                  aria-label="15 Minuten mehr"
+                  [disabled]="raplaLead() >= leadMax"
+                  (click)="changeLead(1)"
+                >
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                </button>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="ui-row route-switch-row"
+              [disabled]="!raplaUrlValid()"
+              (click)="openModules()"
+            >
+              <mat-icon class="route-rapla-icon" aria-hidden="true">checklist</mat-icon>
+              <span class="ui-row-text">
+                <span class="ui-row-title">Vorlesungen auswählen</span>
+                <span class="ui-row-sub">{{ raplaSummary() }}</span>
+              </span>
+              <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+        <p class="ui-section-footer">
+          @if (raplaOn()) {
+            Hinweg vor der ersten Vorlesung des Tages, Rückweg zum Ende der letzten. Tage ohne
+            Vorlesung bleiben still; Änderungen im Stundenplan übernimmt der Check von selbst.
+          } @else {
+            Mit deinem Rapla-Link meldet sich der Check vor jeder ersten Vorlesung, ohne feste
+            Zeiten.
+          }
+        </p>
+      </section>
+
       <section class="ui-section" aria-labelledby="route-push">
         <h2 id="route-push" class="ui-section-title">Benachrichtigungen</h2>
         <div class="ui-group">

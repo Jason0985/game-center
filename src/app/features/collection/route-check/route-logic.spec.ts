@@ -9,7 +9,12 @@ import {
   type LatLon,
   matchLine,
   mergeIncidents,
+  lectureChecks,
+  lectureCounts,
+  lectureNote,
+  mondayOfDate,
   orderVias,
+  parseLectures,
   parsePath,
   parseSchedules,
   parseVias,
@@ -370,5 +375,46 @@ describe('Route pausieren', () => {
     );
     expect(pauseText(pauseUntil(1, now), now)).toBe('Pausiert bis morgen, 09:30');
     expect(pauseText(pauseUntil(7, now), now)).toBe('Pausiert bis Mi., 2. Dez, 09:30');
+  });
+});
+
+describe('Stundenplan (Rapla)', () => {
+  const lectures = [
+    { date: '2026-12-01', start: '10:00', end: '11:30', title: 'Mathe' },
+    { date: '2026-12-01', start: '08:30', end: '10:00', title: 'Freie Zeit' },
+    { date: '2026-12-01', start: '13:00', end: '15:45', title: 'Programmieren' },
+    { date: '2026-12-02', start: '09:00', end: '12:00', title: 'Recht' },
+  ];
+
+  it('meldet vor der ersten und nach der letzten zählenden Vorlesung', () => {
+    const checks = lectureChecks(lectures, '2026-12-01', 2, null, 60);
+    expect(checks.map((c) => [c.schedule.time, c.schedule.reverse, c.lecture.title])).toEqual([
+      ['09:00', false, 'Mathe'],
+      ['15:45', true, 'Programmieren'],
+    ]);
+    expect(checks[0].schedule.days).toEqual([2]);
+  });
+
+  it('berücksichtigt ausgeblendete Module', () => {
+    const checks = lectureChecks(lectures, '2026-12-01', 2, ['Mathe'], 30);
+    // Ohne Standardliste zählt "Freie Zeit" wieder, "Mathe" nicht
+    expect(checks[0].schedule.time).toBe('08:00');
+    expect(checks[0].lecture.title).toBe('Freie Zeit');
+    expect(lectureChecks(lectures, '2026-12-02', 3, ['Recht'], 30)).toEqual([]);
+  });
+
+  it('schreibt Vorlesung und Abfahrtszeit in die Mitteilung', () => {
+    const [there, back] = lectureChecks(lectures, '2026-12-01', 2, null, 60);
+    expect(lectureNote(there, 35)).toBe(
+      'Erste Vorlesung 10:00: Mathe. Losfahren spätestens 09:15.',
+    );
+    expect(lectureNote(back, 35)).toBe('Letzte Vorlesung bis 15:45 (Programmieren).');
+  });
+
+  it('prüft gespeicherte Termine und rechnet den Montag', () => {
+    expect(parseLectures([{ date: 'x' }, lectures[0]])).toEqual([lectures[0]]);
+    expect(lectureCounts('Selbststudium', null)).toBe(false);
+    expect(mondayOfDate('2026-12-03')).toBe('2026-11-30');
+    expect(mondayOfDate('2026-11-30')).toBe('2026-11-30');
   });
 });

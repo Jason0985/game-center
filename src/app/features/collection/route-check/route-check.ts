@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { SessionService } from '../../../services/session.service';
@@ -7,7 +16,9 @@ import { SkeletonRows } from '../../../ui/skeleton-rows';
 import {
   forDirection,
   isPaused,
+  lectureChecks,
 } from '../../../../../supabase/functions/route-traffic/route-logic';
+import { RaplaModulesSheet, RaplaModulesSheetData } from './rapla-modules-sheet';
 import { CheckResult, MAX_ROUTES, RouteCheckService, RouteWatch } from './route-check.service';
 import {
   daysLabel,
@@ -43,6 +54,8 @@ const dayClock = new Intl.DateTimeFormat('de-DE', {
 export class RouteCheck {
   private readonly service = inject(RouteCheckService);
   private readonly toast = inject(ToastService);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly viewContainer = inject(ViewContainerRef);
   readonly session = inject(SessionService);
   readonly kind = KIND;
   readonly maxRoutes = MAX_ROUTES;
@@ -90,6 +103,7 @@ export class RouteCheck {
         from: shortPlace(reverse ? route.dest_label : route.origin_label),
         to: shortPlace(reverse ? route.origin_label : route.dest_label),
         schedules: route.schedules.map(formatSchedule),
+        lectures: route.rapla_url ? nextLectureCheck(route) : null,
         course: courseText(route),
       };
     }),
@@ -133,6 +147,30 @@ export class RouteCheck {
 
   isChecking(route: RouteWatch, reverse: boolean): boolean {
     return this.checking() === `${route.id}:${reverse}`;
+  }
+
+  // Module des Stundenplans an- und abhaken; jede Änderung gleich an der Route speichern
+  openModules(route: RouteWatch): void {
+    if (!route.rapla_url) return;
+    this.bottomSheet.open<RaplaModulesSheet, RaplaModulesSheetData>(RaplaModulesSheet, {
+      viewContainerRef: this.viewContainer,
+      data: {
+        url: route.rapla_url,
+        hidden: route.rapla_hidden,
+        lead: route.rapla_lead_minutes,
+        change: (hidden) => void this.saveHidden(route.id, hidden),
+      },
+      panelClass: 'app-sheet-panel',
+      backdropClass: 'app-sheet-backdrop',
+      ariaLabel: 'Vorlesungen auswählen',
+      autoFocus: 'dialog',
+    });
+  }
+
+  private async saveHidden(id: string, hidden: string[]): Promise<void> {
+    this.patch(id, { rapla_hidden: hidden });
+    const result = await this.service.update(id, { rapla_hidden: hidden });
+    if (!result.ok) this.toast.error(result.message);
   }
 
   async toggleLive(route: RouteWatch): Promise<void> {
@@ -248,4 +286,29 @@ function courseText(route: RouteWatch): string {
   if (vias) parts.push(`${vias} Zwischenziel${vias === 1 ? '' : 'e'}`);
   else if (route.follow_path) parts.push('eigene Strecke');
   return parts.join(' · ');
+}
+
+const lectureDay = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+
+// Nächste Meldung nach Stundenplan (aus dem zuletzt gelesenen Plan der Woche)
+function nextLectureCheck(route: RouteWatch): string {
+  const lead = route.rapla_lead_minutes;
+  const base = `${lead ? `${lead} Min.` : 'Direkt'} vor der 1. Vorlesung`;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const clockNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const lectures = route.rapla_lectures ?? [];
+  const dates = [...new Set(lectures.map((l) => l.date))].filter((d) => d >= today).sort();
+  for (const date of dates) {
+    const day = new Date(`${date}T12:00:00`);
+    const weekday = ((day.getDay() + 6) % 7) + 1;
+    const check = lectureChecks(lectures, date, weekday, route.rapla_hidden, lead).find(
+      (c) => !c.schedule.reverse && (date > today || c.schedule.time > clockNow),
+    );
+    if (check) {
+      const when = date === today ? 'heute' : lectureDay.format(day);
+      return `Nächste Meldung ${when} ${check.schedule.time} · ${check.lecture.title}`;
+    }
+  }
+  return base;
 }
