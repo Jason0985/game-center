@@ -1,0 +1,288 @@
+<div class="ui-page-root">
+  <div class="ui-page">
+    <header class="ui-page-head">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      <h1 class="ui-large-title">Imposter</h1>
+      <p class="ui-page-lead">Lokal · ein Handy wird herumgereicht</p>
+    </header>
+
+    <div class="column">
+      @switch (phase().kind) {
+        @case ('setup') {
+          <section class="panel">
+            <h2>Wer spielt mit?</h2>
+            <p class="muted">
+              In Sitzreihenfolge eintragen – so wird das Handy später weitergegeben.
+            </p>
+            <form class="input-row" (submit)="$event.preventDefault(); addPlayer()">
+              <input
+                type="text"
+                autocomplete="off"
+                enterkeyhint="done"
+                placeholder="Name"
+                aria-label="Name des Spielers"
+                [attr.maxlength]="nameMax"
+                [value]="nameDraft()"
+                [disabled]="players().length >= maxPlayers"
+                (input)="nameDraft.set($any($event.target).value)"
+              />
+              <button
+                type="submit"
+                class="primary"
+                [disabled]="!nameDraft().trim() || players().length >= maxPlayers"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              </button>
+            </form>
+            @if (players().length) {
+              <ol class="players">
+                @for (
+                  name of players();
+                  track $index;
+                  let i = $index, first = $first, last = $last
+                ) {
+                  <li class="player">
+                    <span class="seat">{{ i + 1 }}</span>
+                    <span class="who"
+                      ><span class="name">{{ name }}</span></span
+                    >
+                    <button
+                      type="button"
+                      class="icon"
+                      [disabled]="first"
+                      [attr.aria-label]="name + ' nach oben'"
+                      (click)="movePlayer(i, -1)"
+                    >
+                      <mat-icon aria-hidden="true">keyboard_arrow_up</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon"
+                      [disabled]="last"
+                      [attr.aria-label]="name + ' nach unten'"
+                      (click)="movePlayer(i, 1)"
+                    >
+                      <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon"
+                      [attr.aria-label]="name + ' entfernen'"
+                      (click)="removePlayer(i)"
+                    >
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  </li>
+                }
+              </ol>
+            }
+            @if (players().length < minPlayers) {
+              <p class="muted">Mindestens {{ minPlayers }} Spieler.</p>
+            }
+          </section>
+
+          <section class="panel">
+            <h2>Einstellungen</h2>
+            <label class="field">
+              <span>Wörter aus</span>
+              <select
+                [value]="settings().category"
+                (change)="setSettings({ category: $any($event.target).value })"
+              >
+                @for (category of categories; track category.key) {
+                  <option [value]="category.key" [selected]="category.key === settings().category">
+                    {{ category.label }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="settings().hints"
+              (click)="setSettings({ hints: !settings().hints })"
+            >
+              <span>Tipp für den Imposter (Kategorie + Hilfswort)</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="settings().showCategory"
+              (click)="setSettings({ showCategory: !settings().showCategory })"
+            >
+              <span>Kategorie für alle anzeigen</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <div class="field">
+              <span>Imposter</span>
+              <div class="segments">
+                @for (option of [1, 2]; track option) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="settings().imposters === option"
+                    (click)="setSettings({ imposters: option })"
+                  >
+                    {{ option }}
+                  </button>
+                }
+              </div>
+            </div>
+            @if (settings().imposters > 1 && players().length < 5) {
+              <p class="muted">Zwei Imposter erst ab 5 Spielern – jetzt spielt einer.</p>
+            }
+          </section>
+
+          @if (wordsError()) {
+            <section class="panel">
+              <p class="muted">
+                Die Wortliste konnte nicht geladen werden. Einmal mit Internet öffnen – danach geht
+                es auch offline.
+              </p>
+              <button type="button" class="secondary" (click)="retryWords()">
+                Nochmal versuchen
+              </button>
+            </section>
+          }
+
+          <button type="button" class="primary big" [disabled]="!canStart()" (click)="start()">
+            <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+            Runde starten
+          </button>
+        }
+
+        @case ('pass') {
+          @if (current(); as c) {
+            @if (phase().kind === 'pass' && !$any(phase()).revealed) {
+              <section class="handoff">
+                <span class="material-symbols-rounded" aria-hidden="true">front_hand</span>
+                <span class="handoff-label">Gib das Handy an</span>
+                <strong class="handoff-name">{{ c.name }}</strong>
+                <p class="muted">Nur {{ c.name }} schaut hin – alle anderen wegsehen!</p>
+              </section>
+              <button type="button" class="primary big" (click)="reveal()">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+                Ich bin {{ c.name }} – Karte aufdecken
+              </button>
+            } @else {
+              <div class="secret open" [class.danger]="c.imposter">
+                <span class="secret-label">{{ c.name }}</span>
+                @if (c.imposter) {
+                  <span class="secret-main">Du bist der Imposter</span>
+                  @if (settings().hints || settings().showCategory) {
+                    <span class="secret-sub"
+                      >Kategorie: {{ categoryLabel(round()?.word?.category) }}</span
+                    >
+                  }
+                  @if (settings().hints) {
+                    <span class="secret-sub"
+                      >Tipp: <strong>{{ round()?.word?.hint }}</strong></span
+                    >
+                  } @else {
+                    <span class="secret-sub">Hör gut zu und bluffe!</span>
+                  }
+                } @else {
+                  <span class="secret-label">Das geheime Wort</span>
+                  <span class="secret-main">{{ round()?.word?.word }}</span>
+                  @if (settings().showCategory) {
+                    <span class="secret-sub"
+                      >Kategorie: {{ categoryLabel(round()?.word?.category) }}</span
+                    >
+                  }
+                }
+              </div>
+              <button type="button" class="primary big" (click)="hideAndPass()">
+                <span class="material-symbols-rounded" aria-hidden="true">
+                  {{ c.next ? 'arrow_forward' : 'check' }}
+                </span>
+                @if (c.next) {
+                  Verdecken – weiter zu {{ c.next }}
+                } @else {
+                  Verdecken –
+                  {{ $any(phase()).again ? 'zurück zum Spiel' : 'alle haben ihre Karte' }}
+                }
+              </button>
+            }
+          }
+        }
+
+        @case ('play') {
+          <section class="panel">
+            <span class="step">Los geht's</span>
+            <h2>{{ order()[0] }} beginnt!</h2>
+            <p class="muted">
+              Sagt reihum ein Hinweiswort zum geheimen Wort – so oft ihr wollt. Danach zeigt ihr auf
+              drei gleichzeitig auf euren Verdächtigen. Wird ein Imposter erwischt, darf er das Wort
+              noch raten.
+            </p>
+            <ol class="players">
+              @for (name of order(); track $index; let i = $index) {
+                <li class="player" [class.turn]="i === 0">
+                  <span class="seat">{{ i + 1 }}</span>
+                  <span class="who"
+                    ><span class="name">{{ name }}</span></span
+                  >
+                </li>
+              }
+            </ol>
+          </section>
+          <button type="button" class="primary big" (click)="resolve()">
+            <span class="material-symbols-rounded" aria-hidden="true">theater_comedy</span>
+            Imposter aufdecken
+          </button>
+          <details class="panel again">
+            <summary>Wort vergessen? Nochmal ansehen</summary>
+            <div class="choices">
+              @for (name of players(); track $index; let i = $index) {
+                <button type="button" class="choice" (click)="lookAgain(i)">{{ name }}</button>
+              }
+            </div>
+          </details>
+        }
+
+        @case ('reveal') {
+          <div class="result">
+            <span class="material-symbols-rounded" aria-hidden="true">theater_comedy</span>
+            <span>{{
+              imposterNames().length > 1 ? 'Die Imposter waren' : 'Der Imposter war'
+            }}</span>
+            <strong>{{ imposterNames().join(' und ') }}</strong>
+          </div>
+          <section class="panel">
+            <ul class="log">
+              <li>
+                <span class="material-symbols-rounded" aria-hidden="true">key</span>
+                <span
+                  >Das Wort war <strong>{{ round()?.word?.word }}</strong> ({{
+                    categoryLabel(round()?.word?.category)
+                  }})</span
+                >
+              </li>
+              @if (settings().hints) {
+                <li>
+                  <span class="material-symbols-rounded" aria-hidden="true">psychology</span>
+                  <span>Tipp für den Imposter war „{{ round()?.word?.hint }}“</span>
+                </li>
+              }
+            </ul>
+          </section>
+          <div class="actions">
+            <button type="button" class="primary" (click)="start()">
+              <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+              Neue Runde
+            </button>
+            <button type="button" class="secondary" (click)="editPlayers()">Spieler ändern</button>
+          </div>
+        }
+      }
+
+      @if (phase().kind !== 'setup' && phase().kind !== 'reveal') {
+        <button type="button" class="link" (click)="editPlayers()">Runde abbrechen</button>
+      }
+    </div>
+  </div>
+</div>

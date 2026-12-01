@@ -1,6 +1,7 @@
 import { Component, computed, inject, linkedSignal, Signal, signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { AppErrorService } from '../../../services/app-error.service';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
@@ -36,7 +37,7 @@ export interface LobbyGameSheetData {
 // „Spiel & Regeln“ für den Host: Spielwahl, Einstellungen des Spiels und Kurzregeln
 @Component({
   selector: 'app-lobby-game-sheet',
-  imports: [MatIconModule],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './lobby-game-sheet.html',
   styleUrl: './lobby-game-sheet.scss',
 })

@@ -10,6 +10,7 @@ const ROUNDED_SYMBOLS = [
   'add_reaction',
   'all_inclusive',
   'arrow_back',
+  'arrow_forward',
   'auto_awesome',
   'autorenew',
   'badge',

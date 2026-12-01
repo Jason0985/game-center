@@ -198,6 +198,10 @@
       </div>
       <p class="hint">Zwei Imposter erst ab 5 Spielern, sonst spielt einer.</p>
     </div>
+    <p class="hint">
+      Ihr sitzt zusammen und habt nur ein Handy? Dann nehmt
+      <a routerLink="/collection/imposter" (click)="sheet.dismiss()">Imposter lokal</a>.
+    </p>
   }
   @case ('werwolf') {
     <div class="field">
