@@ -136,9 +136,10 @@
             [attr.aria-label]="dieLabel(i)"
             (click)="toggle(i)"
           >
-            <span class="face">
-              @for (pip of pips[face] ?? []; track $index) {
-                <i [style.grid-area]="pip"></i>
+            <!-- Augen per CSS (data-face): beim Würfeln wechselt nur das Attribut -->
+            <span class="face" [attr.data-face]="face">
+              @for (pip of pips; track pip) {
+                <i [class]="pip"></i>
               }
             </span>
             @if (held()[i] && face) {
