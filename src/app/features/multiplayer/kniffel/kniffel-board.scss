@@ -11,6 +11,8 @@
   --accent: #c9305f;
   --turn: rgba(201, 48, 95, 0.1);
   --die: 52px;
+  // Breite von Block und (auf großen Bildschirmen) Bedienfeld: eine Spalte
+  --column: 620px;
   display: grid;
   min-height: 0;
 }
@@ -69,7 +71,7 @@
 // Rahmen um den Block, an dem die Deko hängt
 .sheet-frame {
   position: relative;
-  max-width: 620px;
+  max-width: var(--column);
   margin: 0 auto;
   border-radius: 10px;
 }
@@ -669,6 +671,48 @@ tr.adding td {
   font-size: 14px;
 }
 
+// Tablet und größer (Bedienfeld unten): Das Bedienfeld schwebt als Karte in derselben Spalte
+// wie der Block, mit gleichem Abstand darüber und darunter. Darunter bleibt Platz für die
+// schwebende App-Navigation; wo der Tisch sie verdeckt (Laptop-Breite), nur der Rand.
+@media (min-width: 700px) {
+  :host {
+    --gap: 16px;
+    --below: calc(var(--bottom-nav-space) - 12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sheet-wrap {
+    padding-bottom: var(--gap);
+  }
+
+  // Zeilen dürfen höher werden, damit der Block den Platz bis zum Bedienfeld genau füllt
+  // (100cqh ist schon ohne Innenabstand; 72 px = Kopf, Linien und dicke Trennstriche)
+  .sheet {
+    --row: clamp(20px, calc((100cqh - 72px) / 16), 52px);
+  }
+
+  .tray {
+    justify-self: center;
+    width: min(calc(100% - 2 * var(--gap)), var(--column));
+    box-sizing: border-box;
+    gap: 12px;
+    margin-bottom: var(--below);
+    padding: 18px 20px 20px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 24px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  }
+
+  .actions {
+    max-width: 400px;
+  }
+}
+
+@media (min-width: 1280px) and (orientation: landscape) {
+  :host {
+    --below: calc(var(--gap) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 // Breiter und hoch genug: größere Würfel
 @media (min-width: 600px) and (min-height: 820px) {
   :host {
@@ -732,8 +776,15 @@ tr.adding td {
     padding-bottom: var(--nav);
   }
 
+  // Leiste rechts: Zeilenhöhe wie gehabt (die große Variante gilt nur mit Bedienfeld unten)
+  .sheet {
+    --row: clamp(20px, calc((100cqh - var(--pad-top) - 86px) / 16), 34px);
+  }
+
   .tray {
+    justify-self: stretch;
     justify-content: center;
+    width: auto;
     gap: 14px;
     margin: 10px 10px 10px 0;
     padding: 16px 14px;
@@ -788,7 +839,7 @@ tr.adding td {
   }
 
   .tray {
-    margin-bottom: 20px;
+    margin-bottom: max(20px, var(--below, 0px));
   }
 }
 

@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
+import { ToastService } from './toast.service';
 
 // Chrome/Edge/Samsung Internet: das gemerkte Ereignis öffnet später den Installationsdialog
 interface BeforeInstallPromptEvent extends Event {
@@ -10,6 +11,10 @@ interface BeforeInstallPromptEvent extends Event {
 const UPDATE_CHECK_MS = 30 * 60 * 1000;
 // So kurz nach dem Start hat noch niemand etwas angefangen: neue Version gleich laden
 const STARTUP_MS = 8000;
+// Hinweis mit „Neu laden“: so lange sichtbar, und im Spiel alle paar Minuten erneut (dort
+// verdeckt der Tisch das Banner unter dem Kopf)
+const UPDATE_TOAST_MS = 20_000;
+const UPDATE_TOAST_AGAIN_MS = 10 * 60 * 1000;
 
 // Wo es keinen Installationsdialog gibt, zeigt die App eine Anleitung
 export type InstallGuide = 'ios' | 'mac-safari' | 'other';
@@ -19,6 +24,8 @@ export type InstallGuide = 'ios' | 'mac-safari' | 'other';
 export class PwaService {
   // Optional: ohne provideServiceWorker (Tests, Entwicklung) gibt es keine Updates
   private readonly swUpdate = inject(SwUpdate, { optional: true });
+  private readonly toast = inject(ToastService);
+  private updateToastAt = 0;
   private installPrompt: BeforeInstallPromptEvent | null = null;
 
   readonly online = signal(globalThis.navigator?.onLine ?? true);
@@ -57,6 +64,7 @@ export class PwaService {
         location.reload();
         return;
       }
+      if (this.updateReady()) this.announceUpdate();
       void this.swUpdate.checkForUpdate().catch(() => undefined);
     };
 
@@ -84,7 +92,11 @@ export class PwaService {
         this.updateReady.set(true);
         // Neue Version still übernehmen, solange niemand mitten in etwas steckt; sonst bleibt
         // das Banner „Neue Version verfügbar“ und beim nächsten Zurückkehren wird geladen
-        if (Date.now() - started < STARTUP_MS && canReloadQuietly()) location.reload();
+        if (Date.now() - started < STARTUP_MS && canReloadQuietly()) {
+          location.reload();
+          return;
+        }
+        this.announceUpdate();
       });
       // Zwischengespeicherte Version kaputt: nur Neuladen hilft
       this.swUpdate.unrecoverable.subscribe(() => {
@@ -105,6 +117,28 @@ export class PwaService {
 
   reload(): void {
     location.reload();
+  }
+
+  // Hinweis, der überall sichtbar ist (auch über dem Spieltisch), mit Knopf zum Neuladen.
+  // Höchstens alle paar Minuten, damit er im Spiel nicht nervt
+  private announceUpdate(): void {
+    const now = Date.now();
+    if (now - this.updateToastAt < UPDATE_TOAST_AGAIN_MS) return;
+    this.updateToastAt = now;
+    const inGame = /\/multiplayer\/[^/?#]+/.test(location.pathname);
+    this.toast.show(
+      {
+        key: 'app-update',
+        tone: 'info',
+        icon: 'system_update',
+        title: 'Neue Version verfügbar',
+        message: inGame
+          ? 'Neu laden dauert nur kurz, du bleibst im Spiel.'
+          : 'Neu laden, um sie zu nutzen.',
+        action: { label: 'Neu laden', run: () => this.reload() },
+      },
+      UPDATE_TOAST_MS,
+    );
   }
 }
 
