@@ -1,271 +1,284 @@
 <div class="sheet-grip" aria-hidden="true"></div>
 <div class="sheet-head">
-  <h2>Spiel &amp; Regeln</h2>
+  @if (settingsMode) {
+    <h2>
+      Einstellungen
+      @if (game(); as current) {
+        <span class="sheet-sub">{{ current.name }}</span>
+      }
+    </h2>
+  } @else {
+    <h2>Spiel wählen</h2>
+  }
   <button type="button" class="done" (click)="sheet.dismiss()">Fertig</button>
 </div>
 
-<div class="group" role="radiogroup" aria-label="Spiel">
-  @for (option of games; track option.key) {
-    <button
-      type="button"
-      role="radio"
-      class="game"
-      [attr.aria-checked]="option.key === gameKey()"
-      [disabled]="locked()"
-      (click)="selectGame(option.key)"
-    >
-      <span class="tile" [style.--tile]="option.tile">
-        <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-      </span>
-      <span class="game-text">
-        <span class="game-name">{{ option.name }}</span>
-        <span class="game-meta">{{ option.meta }}</span>
-      </span>
-      @if (option.key === gameKey()) {
-        <span class="check" aria-hidden="true"><mat-icon>check</mat-icon></span>
-      }
-    </button>
-  }
-</div>
+@if (!settingsMode) {
+  <div class="group" role="radiogroup" aria-label="Spiel">
+    @for (option of games; track option.key) {
+      <button
+        type="button"
+        role="radio"
+        class="game"
+        [attr.aria-checked]="option.key === gameKey()"
+        [disabled]="locked()"
+        (click)="selectGame(option.key)"
+      >
+        <span class="tile" [style.--tile]="option.tile">
+          <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+        </span>
+        <span class="game-text">
+          <span class="game-name">{{ option.name }}</span>
+          <span class="game-meta">{{ option.meta }}</span>
+        </span>
+        @if (option.key === gameKey()) {
+          <span class="check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+        }
+      </button>
+    }
+  </div>
+}
 
-@switch (gameKey()) {
-  @case ('flip-7') {
-    <div class="field">
-      <span class="label" id="lobby-target-label">Punkteziel</span>
-      <div class="segments" role="group" aria-labelledby="lobby-target-label">
-        @for (option of targetOptions; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="target() === option"
-            [disabled]="locked()"
-            (click)="selectTarget(option)"
-          >
-            {{ option }}
-          </button>
-        }
-        <button
-          type="button"
-          [attr.aria-pressed]="target() === null"
-          [disabled]="locked()"
-          (click)="selectTarget(null)"
-        >
-          Offen
-        </button>
-      </div>
-      @if (target() === null) {
-        <p class="hint">Ohne Punkteziel – der Host beendet das Spiel.</p>
-      }
-    </div>
-  }
-  @case ('uno') {
-    <div class="field">
-      <span class="label" id="lobby-rules-label">Hausregeln</span>
-      <div class="group" role="group" aria-labelledby="lobby-rules-label">
-        @for (rule of houseRules; track rule.key) {
-          <button
-            type="button"
-            role="switch"
-            class="switch-row"
-            [attr.aria-checked]="unoRules()[rule.key]"
-            [disabled]="locked()"
-            (click)="toggleHouseRule(rule.key)"
-          >
-            <span>{{ rule.label }}</span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-        }
-      </div>
-    </div>
-  }
-  @case ('blackjack') {
-    <div class="field">
-      <span class="label" id="lobby-money-label">Startgeld</span>
-      <div class="segments" role="group" aria-labelledby="lobby-money-label">
-        @for (option of moneyOptions; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="startMoney() === option"
-            [disabled]="locked()"
-            (click)="selectStartMoney(option)"
-          >
-            {{ formatMoney(option) }}
-          </button>
-        }
-      </div>
-      <p class="hint">Alle starten mit diesem Guthaben. Einsatz 10 bis 500 pro Hand.</p>
-    </div>
-  }
-  @case ('skyjo') {
-    <div class="field">
-      <span class="label" id="lobby-skyjo-end-label">Spielende bei</span>
-      <div class="segments" role="group" aria-labelledby="lobby-skyjo-end-label">
-        @for (option of skyjoEndOptions; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="skyjo().endScore === option"
-            [disabled]="locked()"
-            (click)="selectSkyjoEnd(option)"
-          >
-            {{ option === 100 ? '100 Punkten' : option }}
-          </button>
-        }
-      </div>
-    </div>
-    <div class="field">
-      <span class="label" id="lobby-skyjo-rules-label">Regeln</span>
-      <div class="group" role="group" aria-labelledby="lobby-skyjo-rules-label">
-        @for (rule of skyjoRules; track rule.key) {
-          <button
-            type="button"
-            role="switch"
-            class="switch-row"
-            [attr.aria-checked]="skyjo()[rule.key]"
-            [disabled]="locked()"
-            (click)="toggleSkyjoRule(rule.key)"
-          >
-            <span>{{ rule.label }}</span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-        }
-      </div>
-    </div>
-  }
-  @case ('imposter') {
-    <div class="field">
-      <label class="label" for="lobby-imposter-category">Wörter aus</label>
-      <div class="group">
-        <select
-          id="lobby-imposter-category"
-          class="select"
-          [value]="imposter().category"
-          [disabled]="locked()"
-          (change)="setImposter({ category: $any($event.target).value })"
-        >
-          @for (category of imposterCategories; track category.key) {
-            <option [value]="category.key" [selected]="category.key === imposter().category">
-              {{ category.label }}
-            </option>
+@if (settingsMode) {
+  @switch (gameKey()) {
+    @case ('flip-7') {
+      <div class="field">
+        <span class="label" id="lobby-target-label">Punkteziel</span>
+        <div class="segments" role="group" aria-labelledby="lobby-target-label">
+          @for (option of targetOptions; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="target() === option"
+              [disabled]="locked()"
+              (click)="selectTarget(option)"
+            >
+              {{ option }}
+            </button>
           }
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <span class="label" id="lobby-imposter-help-label">Hilfen</span>
-      <div class="group" role="group" aria-labelledby="lobby-imposter-help-label">
-        @for (option of imposterSwitches; track option.key) {
           <button
             type="button"
-            role="switch"
-            class="switch-row"
-            [attr.aria-checked]="imposter()[option.key]"
+            [attr.aria-pressed]="target() === null"
             [disabled]="locked()"
-            (click)="toggleImposter(option.key)"
+            (click)="selectTarget(null)"
           >
-            <span>{{ option.label }}</span>
-            <span class="switch" aria-hidden="true"></span>
+            Offen
           </button>
+        </div>
+        @if (target() === null) {
+          <p class="hint">Ohne Punkteziel – der Host beendet das Spiel.</p>
         }
       </div>
-    </div>
-    <div class="field">
-      <span class="label" id="lobby-imposter-rounds-label">Hinweisrunden</span>
-      <div class="segments" role="group" aria-labelledby="lobby-imposter-rounds-label">
-        @for (option of [1, 2, 3]; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="imposter().rounds === option"
+    }
+    @case ('uno') {
+      <div class="field">
+        <span class="label" id="lobby-rules-label">Hausregeln</span>
+        <div class="group" role="group" aria-labelledby="lobby-rules-label">
+          @for (rule of houseRules; track rule.key) {
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="unoRules()[rule.key]"
+              [disabled]="locked()"
+              (click)="toggleHouseRule(rule.key)"
+            >
+              <span>{{ rule.label }}</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @case ('blackjack') {
+      <div class="field">
+        <span class="label" id="lobby-money-label">Startgeld</span>
+        <div class="segments" role="group" aria-labelledby="lobby-money-label">
+          @for (option of moneyOptions; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="startMoney() === option"
+              [disabled]="locked()"
+              (click)="selectStartMoney(option)"
+            >
+              {{ formatMoney(option) }}
+            </button>
+          }
+        </div>
+        <p class="hint">Alle starten mit diesem Guthaben. Einsatz 10 bis 500 pro Hand.</p>
+      </div>
+    }
+    @case ('skyjo') {
+      <div class="field">
+        <span class="label" id="lobby-skyjo-end-label">Spielende bei</span>
+        <div class="segments" role="group" aria-labelledby="lobby-skyjo-end-label">
+          @for (option of skyjoEndOptions; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="skyjo().endScore === option"
+              [disabled]="locked()"
+              (click)="selectSkyjoEnd(option)"
+            >
+              {{ option === 100 ? '100 Punkten' : option }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="lobby-skyjo-rules-label">Regeln</span>
+        <div class="group" role="group" aria-labelledby="lobby-skyjo-rules-label">
+          @for (rule of skyjoRules; track rule.key) {
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="skyjo()[rule.key]"
+              [disabled]="locked()"
+              (click)="toggleSkyjoRule(rule.key)"
+            >
+              <span>{{ rule.label }}</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @case ('imposter') {
+      <div class="field">
+        <label class="label" for="lobby-imposter-category">Wörter aus</label>
+        <div class="group">
+          <select
+            id="lobby-imposter-category"
+            class="select"
+            [value]="imposter().category"
             [disabled]="locked()"
-            (click)="setImposter({ rounds: option })"
+            (change)="setImposter({ category: $any($event.target).value })"
           >
-            {{ option }}
-          </button>
+            @for (category of imposterCategories; track category.key) {
+              <option [value]="category.key" [selected]="category.key === imposter().category">
+                {{ category.label }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="lobby-imposter-help-label">Hilfen</span>
+        <div class="group" role="group" aria-labelledby="lobby-imposter-help-label">
+          @for (option of imposterSwitches; track option.key) {
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="imposter()[option.key]"
+              [disabled]="locked()"
+              (click)="toggleImposter(option.key)"
+            >
+              <span>{{ option.label }}</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="lobby-imposter-rounds-label">Hinweisrunden</span>
+        <div class="segments" role="group" aria-labelledby="lobby-imposter-rounds-label">
+          @for (option of [1, 2, 3]; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="imposter().rounds === option"
+              [disabled]="locked()"
+              (click)="setImposter({ rounds: option })"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="lobby-imposter-count-label">Imposter</span>
+        <div class="segments" role="group" aria-labelledby="lobby-imposter-count-label">
+          @for (option of [1, 2]; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="imposter().imposters === option"
+              [disabled]="locked()"
+              (click)="setImposter({ imposters: option })"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+        <p class="hint">Zwei Imposter erst ab 5 Spielern, sonst spielt einer.</p>
+      </div>
+      <p class="hint">
+        Ihr sitzt zusammen und habt nur ein Handy? Dann nehmt
+        <a routerLink="/collection/imposter" (click)="sheet.dismiss()">Imposter lokal</a>.
+      </p>
+    }
+    @case ('werwolf') {
+      <div class="field">
+        <span class="label" id="lobby-wolves-label">Werwölfe</span>
+        <div class="segments" role="group" aria-labelledby="lobby-wolves-label">
+          @for (option of wolfOptions; track option) {
+            <button
+              type="button"
+              [attr.aria-pressed]="werwolf().wolves === option"
+              [disabled]="locked()"
+              (click)="setWerwolf({ wolves: option })"
+            >
+              {{ option === 0 ? 'Auto' : option }}
+            </button>
+          }
+        </div>
+        @if (werwolf().wolves === 0) {
+          <p class="hint">Automatisch: bis 5 Spieler ein Werwolf, sonst zwei.</p>
         }
       </div>
-    </div>
-    <div class="field">
-      <span class="label" id="lobby-imposter-count-label">Imposter</span>
-      <div class="segments" role="group" aria-labelledby="lobby-imposter-count-label">
-        @for (option of [1, 2]; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="imposter().imposters === option"
+      <div class="field">
+        <span class="label" id="lobby-roles-label">Sonderrollen</span>
+        <div class="group" role="group" aria-labelledby="lobby-roles-label">
+          @for (role of werwolfRoles; track role.key) {
+            <button
+              type="button"
+              role="switch"
+              class="switch-row"
+              [attr.aria-checked]="werwolf()[role.key]"
+              [disabled]="locked()"
+              (click)="toggleWerwolfRole(role.key)"
+            >
+              <span>{{ role.label }}</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @case ('skip-bo') {
+      <div class="field">
+        <label class="label" for="lobby-stock">Karten im Spielstapel</label>
+        <div class="group stock">
+          <input
+            id="lobby-stock"
+            type="range"
+            [min]="stockMin"
+            [max]="stockMax"
+            step="1"
+            [value]="stockDraft()"
             [disabled]="locked()"
-            (click)="setImposter({ imposters: option })"
-          >
-            {{ option }}
-          </button>
+            (input)="stockDraft.set(+$any($event.target).value)"
+            (change)="selectStockSize(+$any($event.target).value)"
+          />
+          <output for="lobby-stock">{{ stockDraft() }}</output>
+        </div>
+        @if (stockSize() === null) {
+          <p class="hint">Standard: 30 Karten, ab 5 Spielern 20.</p>
         }
       </div>
-      <p class="hint">Zwei Imposter erst ab 5 Spielern, sonst spielt einer.</p>
-    </div>
-    <p class="hint">
-      Ihr sitzt zusammen und habt nur ein Handy? Dann nehmt
-      <a routerLink="/collection/imposter" (click)="sheet.dismiss()">Imposter lokal</a>.
-    </p>
-  }
-  @case ('werwolf') {
-    <div class="field">
-      <span class="label" id="lobby-wolves-label">Werwölfe</span>
-      <div class="segments" role="group" aria-labelledby="lobby-wolves-label">
-        @for (option of wolfOptions; track option) {
-          <button
-            type="button"
-            [attr.aria-pressed]="werwolf().wolves === option"
-            [disabled]="locked()"
-            (click)="setWerwolf({ wolves: option })"
-          >
-            {{ option === 0 ? 'Auto' : option }}
-          </button>
-        }
-      </div>
-      @if (werwolf().wolves === 0) {
-        <p class="hint">Automatisch: bis 5 Spieler ein Werwolf, sonst zwei.</p>
-      }
-    </div>
-    <div class="field">
-      <span class="label" id="lobby-roles-label">Sonderrollen</span>
-      <div class="group" role="group" aria-labelledby="lobby-roles-label">
-        @for (role of werwolfRoles; track role.key) {
-          <button
-            type="button"
-            role="switch"
-            class="switch-row"
-            [attr.aria-checked]="werwolf()[role.key]"
-            [disabled]="locked()"
-            (click)="toggleWerwolfRole(role.key)"
-          >
-            <span>{{ role.label }}</span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-        }
-      </div>
-    </div>
-  }
-  @case ('skip-bo') {
-    <div class="field">
-      <label class="label" for="lobby-stock">Karten im Spielstapel</label>
-      <div class="group stock">
-        <input
-          id="lobby-stock"
-          type="range"
-          [min]="stockMin"
-          [max]="stockMax"
-          step="1"
-          [value]="stockDraft()"
-          [disabled]="locked()"
-          (input)="stockDraft.set(+$any($event.target).value)"
-          (change)="selectStockSize(+$any($event.target).value)"
-        />
-        <output for="lobby-stock">{{ stockDraft() }}</output>
-      </div>
-      @if (stockSize() === null) {
-        <p class="hint">Standard: 30 Karten, ab 5 Spielern 20.</p>
-      }
-    </div>
+    }
   }
 }
 
-@if (game()?.url) {
+@if (!settingsMode && game()?.url) {
   <p class="hint">{{ game()?.name }} läuft extern – die Lobby zeigt allen den Link.</p>
 }
 

@@ -12,7 +12,11 @@ describe('LobbyGameSheet', () => {
   let setGame: ReturnType<typeof vi.fn>;
   let changed: ReturnType<typeof vi.fn<() => void>>;
 
-  async function render(gameKey: string | null, gameSettings: LobbyGameSettings | null = null) {
+  async function render(
+    gameKey: string | null,
+    gameSettings: LobbyGameSettings | null = null,
+    mode: 'game' | 'settings' = 'game',
+  ) {
     const lobby = { id: 'lobby-1', game_key: gameKey, game_settings: gameSettings } as LobbyDetail;
     setGame = vi.fn().mockResolvedValue({ ok: true });
     changed = vi.fn<() => void>();
@@ -26,6 +30,7 @@ describe('LobbyGameSheet', () => {
             lobby: signal(lobby),
             busy: signal(false),
             changed,
+            mode,
           } satisfies LobbyGameSheetData,
         },
         { provide: MatBottomSheetRef, useValue: { dismiss: vi.fn() } },
@@ -77,7 +82,7 @@ describe('LobbyGameSheet', () => {
   });
 
   it('saves the Flip 7 target', async () => {
-    await render('flip-7', { targetScore: 200 });
+    await render('flip-7', { targetScore: 200 }, 'settings');
 
     const segments = buttons('.segments button');
     expect(segments.map((button) => button.textContent?.trim())).toEqual([
@@ -95,7 +100,7 @@ describe('LobbyGameSheet', () => {
   });
 
   it('saves the Blackjack start money and switches to it with the default', async () => {
-    await render('blackjack', {});
+    await render('blackjack', {}, 'settings');
 
     const segments = buttons('.segments button');
     expect(segments.map((button) => button.textContent?.trim())).toEqual([
@@ -121,7 +126,7 @@ describe('LobbyGameSheet', () => {
 
   it('toggles Uno house rules', async () => {
     const off = { stacking: false, sevenZero: false, drawUntilPlayable: false };
-    await render('uno', off);
+    await render('uno', off, 'settings');
 
     const switches = buttons('[role="switch"]');
     expect(switches.map((button) => button.textContent?.trim())).toEqual([
@@ -135,7 +140,7 @@ describe('LobbyGameSheet', () => {
   });
 
   it('saves the Skyjo end score and rules, starting from the defaults', async () => {
-    await render('skyjo', {});
+    await render('skyjo', {}, 'settings');
 
     const segments = buttons('.segments button');
     expect(segments.map((button) => button.textContent?.trim())).toEqual([
@@ -162,6 +167,19 @@ describe('LobbyGameSheet', () => {
       doubleEnder: false,
     });
     expect(fixture.nativeElement.textContent).not.toContain('zählt doppelt');
+  });
+
+  it('zeigt die Spielliste und die Einstellungen getrennt', async () => {
+    await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false });
+    expect(buttons('[role="radio"]').length).toBeGreaterThan(0);
+    expect(buttons('[role="switch"]')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Spiel wählen');
+
+    TestBed.resetTestingModule();
+    await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false }, 'settings');
+    expect(buttons('[role="radio"]')).toHaveLength(0);
+    expect(buttons('[role="switch"]')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Einstellungen');
   });
 
   it('switches to Skyjo with the default settings', async () => {

@@ -255,6 +255,19 @@ export const GAMES = [
 export const gameOf = (gameKey: string | null | undefined) =>
   GAMES.find((game) => game.key === gameKey) ?? null;
 
+// Spiele mit eigenem Einstellungs-Sheet (Zahnrad in der Lobby); die übrigen haben keine
+const GAMES_WITH_SETTINGS = [
+  'flip-7',
+  'skip-bo',
+  'uno',
+  'blackjack',
+  'skyjo',
+  'imposter',
+  'werwolf',
+];
+export const hasGameSettings = (gameKey: string | null | undefined): boolean =>
+  GAMES_WITH_SETTINGS.includes(gameKey ?? '');
+
 export const gameName = (gameKey: string | null | undefined): string | null =>
   gameOf(gameKey)?.name ?? null;
 
