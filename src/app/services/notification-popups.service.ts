@@ -3,7 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { NotificationItem } from '../features/notifications/notification.model';
-import { notificationTypeConfig } from '../features/notifications/notification-types';
+import {
+  notificationLook,
+  notificationTypeConfig,
+} from '../features/notifications/notification-types';
 import {
   SystemAlertDialog,
   SystemAlertDialogData,
@@ -90,7 +93,7 @@ export class NotificationPopupsService {
     if (item.sender_id && item.sender_id === this.session.user()?.id) return;
 
     this.liveBurst = this.toastService.isVisible(LIVE_TOAST_KEY) ? this.liveBurst + 1 : 1;
-    const config = notificationTypeConfig(item.type);
+    const config = notificationLook(item);
 
     this.toastService.show(
       this.liveBurst === 1
