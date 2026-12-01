@@ -72,7 +72,10 @@ export class SystemNotificationDialog {
 
     if ('error' in result) {
       this.errorMessage.set(result.error);
-      this.appErrors.report(result.error, { title: 'Systembenachrichtigung nicht gesendet', toast: false });
+      this.appErrors.report(result.error, {
+        title: 'Systembenachrichtigung nicht gesendet',
+        toast: false,
+      });
       return;
     }
 

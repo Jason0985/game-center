@@ -1,4 +1,4 @@
-import { NotificationType, SystemNotificationType } from './notification.model';
+import { NotificationItem, NotificationType, SystemNotificationType } from './notification.model';
 
 export type NotificationCategory = 'social' | 'game' | 'system';
 
@@ -71,6 +71,38 @@ export const NOTIFICATION_TYPES: Record<NotificationType, NotificationTypeConfig
 // Unbekannte Typen (z. B. neue DB-Typen vor einem FE-Update) als Info anzeigen
 export function notificationTypeConfig(type: string): NotificationTypeConfig {
   return NOTIFICATION_TYPES[type as NotificationType] ?? NOTIFICATION_TYPES.system_info;
+}
+
+// Routen-Check: Ampel nach Inhalt statt immer orange. Die Titel schreibt die Edge Function
+// route-traffic: "Name (Hinweg): frei, 25 Min.", "Name (Rückweg): +12 Min., 40 Min.",
+// "Stau auf Name (Hinweg)", "Sperrung auf Name"
+const ROUTE_STATE = /\((?:Hinweg|Rückweg)\):\s*(.+)$/;
+const ROUTE_DELAY = /^\+(\d+) Min\./;
+const ROUTE_RED_DELAY_MIN = 15;
+
+export function routeAlertLook(
+  title: string,
+  message: string,
+): Pick<NotificationTypeConfig, 'tone' | 'icon'> {
+  const state = title.match(ROUTE_STATE)?.[1]?.trim() ?? '';
+  if (/^frei\b/i.test(state)) return { tone: 'success', icon: 'check_circle' };
+  if (/^Sperrung\b/.test(title)) return { tone: 'error', icon: 'block' };
+  const delay = Number(state.match(ROUTE_DELAY)?.[1] ?? 0);
+  // Sperrung auf dem Weg (Zeilen der Mitteilung) oder deutlich später: rot
+  if (delay >= ROUTE_RED_DELAY_MIN || /\bSperrung\b|\bgesperrt\b/.test(message)) {
+    return { tone: 'error', icon: 'block' };
+  }
+  return { tone: 'alert', icon: 'traffic' };
+}
+
+/** Darstellung einer Benachrichtigung; Routen-Meldungen je nach Lage grün, orange oder rot. */
+export function notificationLook(
+  item: Pick<NotificationItem, 'type' | 'title' | 'message'>,
+): NotificationTypeConfig {
+  const config = notificationTypeConfig(item.type);
+  return item.type === 'route_alert'
+    ? { ...config, ...routeAlertLook(item.title, item.message) }
+    : config;
 }
 
 export const SYSTEM_NOTIFICATION_OPTIONS: { type: SystemNotificationType; label: string }[] = [

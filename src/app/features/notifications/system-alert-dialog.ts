@@ -20,9 +20,7 @@ export type SystemAlertDialogResult = 'acknowledged' | 'all';
   styleUrl: './system-alert-dialog.scss',
 })
 export class SystemAlertDialog {
-  private readonly dialogRef = inject(
-    MatDialogRef<SystemAlertDialog, SystemAlertDialogResult>,
-  );
+  private readonly dialogRef = inject(MatDialogRef<SystemAlertDialog, SystemAlertDialogResult>);
   readonly data = inject<SystemAlertDialogData>(MAT_DIALOG_DATA);
   readonly config = notificationTypeConfig(this.data.alert.type);
 

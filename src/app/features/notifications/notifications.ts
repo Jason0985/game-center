@@ -11,7 +11,7 @@ import { AppErrorService } from '../../services/app-error.service';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-dialog';
 import { firstValueFrom } from 'rxjs';
 import { NotificationItem } from './notification.model';
-import { notificationTypeConfig } from './notification-types';
+import { notificationLook } from './notification-types';
 import { SystemNotificationDialog } from './system-notification-dialog';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
 import { SkeletonRows } from '../../ui/skeleton-rows';
@@ -49,7 +49,7 @@ export class Notifications {
   private readonly lobbyService = inject(MultiplayerLobbyService);
   private readonly router = inject(Router);
   readonly session = inject(SessionService);
-  readonly typeConfig = notificationTypeConfig;
+  readonly typeConfig = notificationLook;
   readonly notifications = this.notificationsService.notifications;
   readonly loading = this.notificationsService.loading;
   readonly respondingIds = signal<Set<string>>(new Set());
@@ -203,7 +203,7 @@ export class Notifications {
 
   // Anfragen müssen beantwortet werden und lassen sich nicht wegwischen
   isSwipeable(notification: NotificationItem): boolean {
-    return this.typeConfig(notification.type).actions !== 'friend-request';
+    return this.typeConfig(notification).actions !== 'friend-request';
   }
 
   // Wischen wie in iOS-Listen: erst nach ein paar Pixeln seitwärts greift die Karte,

@@ -48,7 +48,7 @@
       }
       <section class="ui-group notification-list" aria-label="Deine Benachrichtigungen">
         @for (notification of notifications(); track notification.id) {
-          @let config = typeConfig(notification.type);
+          @let config = typeConfig(notification);
           @let swipeable = isSwipeable(notification);
           @let side = revealSide(notification.id);
           <div
