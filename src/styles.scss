@@ -110,6 +110,20 @@ body {
   overflow-x: clip;
 }
 
+// Spieltisch offen (GameStage): Seite darunter steht still, die App-Leisten darunter sind aus.
+// iPadOS/iOS 26 blendet über scrollbaren Inhalt an der Oberkante einen Unschärfe-Rand ein,
+// der sonst den Titel im Kopf des Tischs verwischt
+html.game-stage-open,
+html.game-stage-open body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.game-stage-open .top-bar {
+  visibility: hidden;
+}
+
 body {
   min-height: 100%;
   // Nachtblau mit leichtem Schimmer oben (Markenviolett) und unten (Gold), steht beim Scrollen
