@@ -130,6 +130,113 @@
       </div>
     </div>
   }
+  @case ('imposter') {
+    <div class="field">
+      <label class="label" for="lobby-imposter-category">Wörter aus</label>
+      <div class="group">
+        <select
+          id="lobby-imposter-category"
+          class="select"
+          [value]="imposter().category"
+          [disabled]="locked()"
+          (change)="setImposter({ category: $any($event.target).value })"
+        >
+          @for (category of imposterCategories; track category.key) {
+            <option [value]="category.key" [selected]="category.key === imposter().category">
+              {{ category.label }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="lobby-imposter-help-label">Hilfen</span>
+      <div class="group" role="group" aria-labelledby="lobby-imposter-help-label">
+        @for (option of imposterSwitches; track option.key) {
+          <button
+            type="button"
+            role="switch"
+            class="switch-row"
+            [attr.aria-checked]="imposter()[option.key]"
+            [disabled]="locked()"
+            (click)="toggleImposter(option.key)"
+          >
+            <span>{{ option.label }}</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="lobby-imposter-rounds-label">Hinweisrunden</span>
+      <div class="segments" role="group" aria-labelledby="lobby-imposter-rounds-label">
+        @for (option of [1, 2, 3]; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="imposter().rounds === option"
+            [disabled]="locked()"
+            (click)="setImposter({ rounds: option })"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="lobby-imposter-count-label">Imposter</span>
+      <div class="segments" role="group" aria-labelledby="lobby-imposter-count-label">
+        @for (option of [1, 2]; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="imposter().imposters === option"
+            [disabled]="locked()"
+            (click)="setImposter({ imposters: option })"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+      <p class="hint">Zwei Imposter erst ab 5 Spielern, sonst spielt einer.</p>
+    </div>
+  }
+  @case ('werwolf') {
+    <div class="field">
+      <span class="label" id="lobby-wolves-label">Werwölfe</span>
+      <div class="segments" role="group" aria-labelledby="lobby-wolves-label">
+        @for (option of wolfOptions; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="werwolf().wolves === option"
+            [disabled]="locked()"
+            (click)="setWerwolf({ wolves: option })"
+          >
+            {{ option === 0 ? 'Auto' : option }}
+          </button>
+        }
+      </div>
+      @if (werwolf().wolves === 0) {
+        <p class="hint">Automatisch: bis 5 Spieler ein Werwolf, sonst zwei.</p>
+      }
+    </div>
+    <div class="field">
+      <span class="label" id="lobby-roles-label">Sonderrollen</span>
+      <div class="group" role="group" aria-labelledby="lobby-roles-label">
+        @for (role of werwolfRoles; track role.key) {
+          <button
+            type="button"
+            role="switch"
+            class="switch-row"
+            [attr.aria-checked]="werwolf()[role.key]"
+            [disabled]="locked()"
+            (click)="toggleWerwolfRole(role.key)"
+          >
+            <span>{{ role.label }}</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+    </div>
+  }
   @case ('skip-bo') {
     <div class="field">
       <label class="label" for="lobby-stock">Karten im Spielstapel</label>

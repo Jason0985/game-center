@@ -1,0 +1,341 @@
+<app-game-stage
+  gameTitle="Imposter"
+  [subtitle]="subtitle()"
+  [players]="game() ? active().length : null"
+  [loading]="loading()"
+  [hasGame]="!!game()"
+  [isHost]="isHost()"
+  [busy]="busy()"
+  [skipName]="skipName()"
+  [waitingClock]="table.waitingClock()"
+  [finished]="game()?.status === 'finished'"
+  endLabel="Spiel abbrechen"
+  endHint="Zählt nicht · zurück in die Lobby"
+  [rules]="rules"
+  (skip)="table.skip(game()!)"
+  (endGame)="table.endGame(game()!)"
+  (leave)="leave.emit($event)"
+  (backToLobby)="table.backToLobby()"
+>
+  @if (game(); as g) {
+    <div class="board">
+      <div class="column">
+        <!-- Eigene Karte: in der ersten Phase groß, danach zum Nachschauen -->
+        @if (me(); as m) {
+          @if (g.phase === 'reveal' || cardOpen() || g.status === 'finished') {
+            @if (g.status !== 'finished') {
+              <button
+                type="button"
+                class="secret"
+                [class.open]="cardOpen()"
+                [class.danger]="cardOpen() && m.imposter"
+                [attr.aria-label]="cardOpen() ? 'Karte verdecken' : 'Karte aufdecken'"
+                (click)="cardOpen.set(!cardOpen())"
+              >
+                @if (!cardOpen()) {
+                  <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+                  <span class="secret-main">Tippen zum Aufdecken</span>
+                  <span class="secret-sub">Niemand sonst sollte hinschauen</span>
+                } @else if (m.imposter) {
+                  <span class="secret-label">Deine Rolle</span>
+                  <span class="secret-main">Du bist der Imposter</span>
+                  @if (g.category) {
+                    <span class="secret-sub">Kategorie: {{ categoryLabel(g.category) }}</span>
+                  }
+                  @if (m.hint) {
+                    <span class="secret-sub"
+                      >Tipp: <strong>{{ m.hint }}</strong></span
+                    >
+                  } @else {
+                    <span class="secret-sub">Hör gut zu und bluffe!</span>
+                  }
+                } @else {
+                  <span class="secret-label">Das geheime Wort</span>
+                  <span class="secret-main">{{ m.word }}</span>
+                  @if (g.category) {
+                    <span class="secret-sub">Kategorie: {{ categoryLabel(g.category) }}</span>
+                  }
+                }
+              </button>
+            }
+          } @else {
+            <button type="button" class="peek" (click)="cardOpen.set(true)">
+              <span class="material-symbols-rounded" aria-hidden="true">style</span>
+              Meine Karte ansehen
+            </button>
+          }
+        }
+
+        @switch (g.phase) {
+          @case ('reveal') {
+            <section class="panel">
+              <span class="step">Schritt 1 · Karte ansehen</span>
+              @if (me(); as m) {
+                @if (!isSeen(g, m.seat)) {
+                  <p class="muted">
+                    Deck deine Karte auf, merk dir alles und bestätige dann. Danach geht es reihum
+                    mit den Hinweisen los.
+                  </p>
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="primary"
+                      [disabled]="busy() || !cardOpen()"
+                      (click)="seen(g)"
+                    >
+                      <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                      Hab's gesehen
+                    </button>
+                  </div>
+                } @else {
+                  <p class="muted">Warte, bis alle ihre Karte gesehen haben …</p>
+                }
+              }
+              <ul class="players">
+                @for (player of active(); track player.user_id) {
+                  <li class="player">
+                    <span class="avatar" [style.background]="player.name | avatarColor">{{
+                      player.name | initials
+                    }}</span>
+                    <span class="who"
+                      ><span class="name">{{ player.name }}</span></span
+                    >
+                    @if (player.seen) {
+                      <span class="badge good">
+                        <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                        bereit
+                      </span>
+                    } @else {
+                      <span class="badge">schaut noch</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @case ('vote') {
+            <section class="panel">
+              <span class="step">Abstimmung · {{ votedCount() }}/{{ active().length }}</span>
+              <h2>Wer ist der Imposter?</h2>
+              @if (me(); as m) {
+                <p class="muted">
+                  Deine Stimme ist geheim und lässt sich ändern, bis alle abgestimmt haben.
+                </p>
+                <div class="choices">
+                  @for (player of voteTargets(); track player.user_id) {
+                    <button
+                      type="button"
+                      class="choice"
+                      [attr.aria-pressed]="m.vote_seat === player.seat"
+                      [disabled]="busy()"
+                      (click)="vote(g, player.seat)"
+                    >
+                      <span class="avatar" [style.background]="player.name | avatarColor">{{
+                        player.name | initials
+                      }}</span>
+                      {{ player.name }}
+                    </button>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @case ('guess') {
+            <section class="panel">
+              <span class="step">Erwischt!</span>
+              @if (myTurn()) {
+                <h2>Du wurdest erwischt – rate das Wort!</h2>
+                <p class="muted">Liegst du richtig, gewinnst du trotzdem.</p>
+                <div class="choices">
+                  @for (option of g.guess_options ?? []; track option.id) {
+                    <button
+                      type="button"
+                      class="choice"
+                      [disabled]="busy()"
+                      (click)="guess(g, option.id)"
+                    >
+                      {{ option.word }}
+                    </button>
+                  }
+                </div>
+              } @else {
+                <h2>{{ nameOf(g.turn_seat) }} ist ein Imposter!</h2>
+                <p class="muted">Jetzt darf er das Wort aus acht Möglichkeiten raten …</p>
+                <div class="choices">
+                  @for (option of g.guess_options ?? []; track option.id) {
+                    <span class="choice" aria-disabled="true">{{ option.word }}</span>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @case ('done') {
+            @if (g.winner) {
+              <div class="result" [class.lost]="iWon() === false">
+                <span class="material-symbols-rounded" aria-hidden="true">{{
+                  g.winner === 'crew' ? 'groups' : 'theater_comedy'
+                }}</span>
+                <strong>{{
+                  g.winner === 'crew'
+                    ? 'Die Crew gewinnt!'
+                    : imposters().length > 1
+                      ? 'Die Imposter gewinnen!'
+                      : 'Der Imposter gewinnt!'
+                }}</strong>
+                @if (iWon() !== null) {
+                  <span>{{ iWon() ? 'Du hast gewonnen 🎉' : 'Diesmal verloren' }}</span>
+                }
+              </div>
+            } @else {
+              <div class="result lost">
+                <span class="material-symbols-rounded" aria-hidden="true">block</span>
+                <strong>Ohne Wertung beendet</strong>
+                <span>Zu viele Spieler sind gegangen.</span>
+              </div>
+            }
+            <section class="panel">
+              <h3>Auflösung</h3>
+              <ul class="log">
+                <li>
+                  <span class="material-symbols-rounded" aria-hidden="true">key</span>
+                  <span
+                    >Das Wort war <strong>{{ g.word }}</strong> ({{
+                      categoryLabel(g.category)
+                    }})</span
+                  >
+                </li>
+                <li>
+                  <span class="material-symbols-rounded" aria-hidden="true">theater_comedy</span>
+                  <span
+                    >{{ imposters().length > 1 ? 'Imposter waren' : 'Imposter war' }}
+                    <strong>
+                      @for (player of imposters(); track player.user_id; let last = $last) {
+                        {{ player.name }}{{ last ? '' : ' und ' }}
+                      }
+                    </strong></span
+                  >
+                </li>
+                @if (g.accused_seat !== null) {
+                  <li>
+                    <span class="material-symbols-rounded" aria-hidden="true">how_to_vote</span>
+                    <span
+                      >Die meisten Stimmen bekam <strong>{{ nameOf(g.accused_seat) }}</strong></span
+                    >
+                  </li>
+                } @else if (g.winner) {
+                  <li>
+                    <span class="material-symbols-rounded" aria-hidden="true">balance</span>
+                    <span>Gleichstand bei der Abstimmung – niemand wurde erwischt.</span>
+                  </li>
+                }
+                @if (g.guess) {
+                  <li>
+                    <span class="material-symbols-rounded" aria-hidden="true">psychology</span>
+                    <span
+                      >Geraten: <strong>{{ g.guess }}</strong>
+                      {{ g.guess === g.word ? '– richtig!' : '– falsch!' }}</span
+                    >
+                  </li>
+                }
+              </ul>
+            </section>
+            @if (isHost()) {
+              <div class="actions">
+                <button type="button" class="primary" [disabled]="busy()" (click)="restart()">
+                  <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+                  Neue Runde
+                </button>
+                <button
+                  type="button"
+                  class="secondary"
+                  [disabled]="busy()"
+                  (click)="table.backToLobby()"
+                >
+                  Zur Lobby
+                </button>
+              </div>
+            } @else {
+              <p class="muted">Der Host startet die nächste Runde.</p>
+            }
+          }
+        }
+
+        <!-- Hinweise: während der Runden zum Eintippen, danach zum Nachlesen -->
+        @if (g.phase !== 'reveal') {
+          <section class="panel">
+            <span class="step">
+              @if (g.phase === 'clues') {
+                Hinweise · Runde {{ g.round_no }} von {{ g.settings.rounds }}
+              } @else {
+                Hinweise
+              }
+            </span>
+            @if (g.phase === 'clues') {
+              @if (myTurn()) {
+                <h2>Du bist dran!</h2>
+                <form class="input-row" (submit)="$event.preventDefault(); sendClue(g)">
+                  <input
+                    type="text"
+                    autocomplete="off"
+                    enterkeyhint="send"
+                    placeholder="Dein Hinweiswort"
+                    aria-label="Dein Hinweiswort"
+                    [attr.maxlength]="clueMax"
+                    [value]="clueDraft()"
+                    (input)="clueDraft.set($any($event.target).value)"
+                  />
+                  <button type="submit" class="primary" [disabled]="busy() || !clueDraft().trim()">
+                    Senden
+                  </button>
+                </form>
+              } @else {
+                <p class="muted">{{ nameOf(g.turn_seat) }} überlegt sich einen Hinweis …</p>
+              }
+            }
+            <ul class="players">
+              @for (row of clueRows(); track row.player.user_id) {
+                <li
+                  class="player"
+                  [class.turn]="row.turn"
+                  [class.gone]="row.player.state === 'left'"
+                >
+                  <span class="avatar" [style.background]="row.player.name | avatarColor">{{
+                    row.player.name | initials
+                  }}</span>
+                  <span class="who">
+                    <span class="name">{{
+                      row.player.seat === me()?.seat ? 'Du' : row.player.name
+                    }}</span>
+                    <span class="detail">
+                      @for (clue of row.clues; track clue.round_no; let last = $last) {
+                        {{ clue.clue ?? '–' }}{{ last ? '' : ' · ' }}
+                      } @empty {
+                        {{ row.player.state === 'left' ? 'gegangen' : '…' }}
+                      }
+                    </span>
+                  </span>
+                  @if (g.phase === 'vote' && row.player.voted) {
+                    <span class="badge good">abgestimmt</span>
+                  }
+                  @if (g.phase === 'done' || g.phase === 'guess') {
+                    @if (votesFor().get(row.player.seat); as votes) {
+                      <span class="badge"
+                        >{{ votes }} {{ votes === 1 ? 'Stimme' : 'Stimmen' }}</span
+                      >
+                    }
+                  }
+                  @if (row.player.imposter) {
+                    <span class="badge bad">Imposter</span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</app-game-stage>

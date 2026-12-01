@@ -1,0 +1,58 @@
+// Werwölfe: nachts wird der Tisch dunkel, Werwolf-Karte und Sieg der Werwölfe in Blutrot
+.board {
+  transition: background 0.6s ease;
+}
+
+.board.night {
+  background: radial-gradient(ellipse at 50% 20%, #1d2350, #070914);
+}
+
+.secret.compact {
+  min-height: 72px;
+  grid-auto-flow: column;
+  justify-content: center;
+}
+
+.secret.compact .material-symbols-rounded {
+  font-size: 28px;
+}
+
+.sleep {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.sleep .material-symbols-rounded {
+  font-size: 48px;
+  color: var(--color-secondary);
+}
+
+.vision {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(61, 220, 132, 0.15);
+  color: var(--color-success-text);
+  font-weight: 700;
+}
+
+.vision.wolf {
+  background: rgba(240, 82, 90, 0.2);
+  color: var(--color-danger-text);
+}
+
+.news p {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.result.wolves {
+  background: linear-gradient(145deg, #8f1519, #2a0508);
+}

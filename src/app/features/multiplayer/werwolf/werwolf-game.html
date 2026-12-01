@@ -1,0 +1,381 @@
+<app-game-stage
+  gameTitle="Werwölfe"
+  [subtitle]="subtitle()"
+  [players]="game() ? alive().length : null"
+  [loading]="loading()"
+  [hasGame]="!!game()"
+  [isHost]="isHost()"
+  [busy]="busy()"
+  [skipName]="skipName()"
+  [waitingClock]="table.waitingClock()"
+  [finished]="game()?.status === 'finished'"
+  endLabel="Spiel abbrechen"
+  endHint="Zählt nicht · zurück in die Lobby"
+  [rules]="rules"
+  (skip)="table.skip(game()!)"
+  (endGame)="table.endGame(game()!)"
+  (leave)="leave.emit($event)"
+  (backToLobby)="table.backToLobby()"
+>
+  @if (game(); as g) {
+    <div class="board" [class.night]="g.phase === 'night' || g.phase === 'witch'">
+      <div class="column">
+        <!-- Eigene Rolle: verdeckt, bis man sie antippt -->
+        @if (me(); as m) {
+          @if (myRole(); as role) {
+            <button
+              type="button"
+              class="secret"
+              [class.open]="cardOpen()"
+              [class.danger]="cardOpen() && m.role === 'wolf'"
+              [class.compact]="!cardOpen()"
+              [attr.aria-label]="cardOpen() ? 'Rolle verdecken' : 'Rolle aufdecken'"
+              (click)="cardOpen.set(!cardOpen())"
+            >
+              @if (!cardOpen()) {
+                <span class="material-symbols-rounded" aria-hidden="true">badge</span>
+                <span class="secret-sub">Tippen, um deine Rolle zu sehen</span>
+              } @else {
+                <span class="material-symbols-rounded" aria-hidden="true">{{ role.icon }}</span>
+                <span class="secret-label">{{ m.alive ? 'Deine Rolle' : 'Du warst' }}</span>
+                <span class="secret-main">{{ role.name }}</span>
+                <span class="secret-sub">{{ role.text }}</span>
+                @if (m.role === 'wolf' && fellowWolves().length) {
+                  <span class="secret-sub"
+                    >Dein Rudel:
+                    <strong>
+                      @for (wolf of fellowWolves(); track wolf.user_id; let last = $last) {
+                        {{ wolf.name }}{{ wolf.alive ? '' : ' †' }}{{ last ? '' : ', ' }}
+                      }
+                    </strong></span
+                  >
+                }
+                @if (m.role === 'witch' && g.witch; as w) {
+                  <span class="secret-sub"
+                    >Heiltrank {{ w.heal_used ? 'verbraucht' : 'bereit' }} · Gifttrank
+                    {{ w.poison_used ? 'verbraucht' : 'bereit' }}</span
+                  >
+                }
+              }
+            </button>
+          }
+        }
+
+        @switch (g.phase) {
+          @case ('night') {
+            <section class="panel">
+              <span class="step">
+                <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+                Nacht {{ g.day_no }}
+              </span>
+              @if (me(); as m) {
+                @if (m.alive && m.role === 'wolf') {
+                  <h2>Wen holt ihr euch heute Nacht?</h2>
+                  <p class="muted">
+                    Alle Werwölfe stimmen ab; bei Gleichstand entscheidet der Zufall. Du kannst
+                    deine Wahl ändern, bis alle gewählt haben.
+                  </p>
+                  <div class="choices">
+                    @for (player of others(); track player.user_id) {
+                      @if (player.role !== 'wolf') {
+                        <button
+                          type="button"
+                          class="choice"
+                          [attr.aria-pressed]="m.target_seat === player.seat"
+                          [disabled]="busy()"
+                          (click)="night(g, player.seat)"
+                        >
+                          <span class="avatar" [style.background]="player.name | avatarColor">{{
+                            player.name | initials
+                          }}</span>
+                          {{ player.name }}
+                          @if (votesFor().get(player.seat); as n) {
+                            <span class="votes">{{ n }} 🐺</span>
+                          }
+                        </button>
+                      }
+                    }
+                  </div>
+                } @else if (m.alive && m.role === 'seer') {
+                  @if (vision(); as v) {
+                    <h2>Deine Vision</h2>
+                    <p class="vision" [class.wolf]="v.payload.wolf">
+                      <span class="material-symbols-rounded" aria-hidden="true">{{
+                        v.payload.wolf ? 'pets' : 'verified'
+                      }}</span>
+                      {{ nameOf(v.payload.seat) }} ist
+                      {{ v.payload.wolf ? 'ein Werwolf!' : 'kein Werwolf.' }}
+                    </p>
+                    <p class="muted">Warte, bis die Nacht vorbei ist …</p>
+                  } @else {
+                    <h2>Wessen Wesen willst du sehen?</h2>
+                    <div class="choices">
+                      @for (player of others(); track player.user_id) {
+                        <button
+                          type="button"
+                          class="choice"
+                          [disabled]="busy()"
+                          (click)="night(g, player.seat)"
+                        >
+                          <span class="avatar" [style.background]="player.name | avatarColor">{{
+                            player.name | initials
+                          }}</span>
+                          {{ player.name }}
+                        </button>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <div class="sleep">
+                    <span class="material-symbols-rounded" aria-hidden="true">bedtime</span>
+                    <h2>{{ m.alive ? 'Augen zu – das Dorf schläft.' : 'Du siehst still zu.' }}</h2>
+                    <p class="muted">
+                      Die Werwölfe schleichen umher. Leg das Handy weg, bis es Morgen wird.
+                    </p>
+                  </div>
+                }
+              }
+            </section>
+          }
+
+          @case ('witch') {
+            <section class="panel">
+              <span class="step">
+                <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+                Nacht {{ g.day_no }}
+              </span>
+              @if (me()?.role === 'witch' && me()?.alive && g.witch; as w) {
+                <h2>Die Hexe erwacht</h2>
+                @if (w.victim_seat !== null) {
+                  <p class="muted">
+                    Die Werwölfe haben <strong>{{ nameOf(w.victim_seat) }}</strong> gewählt.
+                  </p>
+                } @else {
+                  <p class="muted">Die Werwölfe haben heute niemanden erwischt.</p>
+                }
+                @if (!w.heal_used && w.victim_seat !== null) {
+                  <button
+                    type="button"
+                    class="choice"
+                    [attr.aria-pressed]="heal()"
+                    [disabled]="busy()"
+                    (click)="heal.set(!heal())"
+                  >
+                    <span class="material-symbols-rounded" aria-hidden="true">healing</span>
+                    {{ nameOf(w.victim_seat) }} heilen
+                  </button>
+                }
+                @if (!w.poison_used) {
+                  <span class="step">Gifttrank (optional)</span>
+                  <div class="choices">
+                    @for (player of others(); track player.user_id) {
+                      <button
+                        type="button"
+                        class="choice"
+                        [attr.aria-pressed]="poison() === player.seat"
+                        [disabled]="busy()"
+                        (click)="togglePoison(player.seat)"
+                      >
+                        <span class="material-symbols-rounded" aria-hidden="true">science</span>
+                        {{ player.name }}
+                      </button>
+                    }
+                  </div>
+                }
+                <div class="actions">
+                  <button type="button" class="primary" [disabled]="busy()" (click)="witch(g)">
+                    {{ heal() || poison() !== null ? 'Tränke einsetzen' : 'Nichts tun' }}
+                  </button>
+                </div>
+              } @else {
+                <div class="sleep">
+                  <span class="material-symbols-rounded" aria-hidden="true">bedtime</span>
+                  <h2>Die Nacht ist still …</h2>
+                  <p class="muted">Gleich wird es Morgen.</p>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('day') {
+            @if (morning(); as news) {
+              <section class="panel news">
+                <span class="step">
+                  <span class="material-symbols-rounded" aria-hidden="true">wb_sunny</span>
+                  Morgen {{ g.day_no }}
+                </span>
+                <p>{{ describe(news).text }}</p>
+              </section>
+            }
+            <section class="panel">
+              <span class="step">Abstimmung · {{ votedCount() }}/{{ alive().length }}</span>
+              <h2>Wen verbannt das Dorf?</h2>
+              @if (me(); as m) {
+                @if (m.alive) {
+                  <p class="muted">Diskutiert gemeinsam. Stimmen sind offen und änderbar.</p>
+                  <div class="choices">
+                    @for (player of others(); track player.user_id) {
+                      <button
+                        type="button"
+                        class="choice"
+                        [attr.aria-pressed]="m.target_seat === player.seat"
+                        [disabled]="busy()"
+                        (click)="vote(g, player.seat)"
+                      >
+                        <span class="avatar" [style.background]="player.name | avatarColor">{{
+                          player.name | initials
+                        }}</span>
+                        {{ player.name }}
+                        @if (votesFor().get(player.seat); as n) {
+                          <span class="votes">{{ n }}</span>
+                        }
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="choice"
+                      [attr.aria-pressed]="m.target_seat === -1"
+                      [disabled]="busy()"
+                      (click)="vote(g, -1)"
+                    >
+                      <span class="material-symbols-rounded" aria-hidden="true">block</span>
+                      Niemand
+                      @if (votesFor().get(-1); as n) {
+                        <span class="votes">{{ n }}</span>
+                      }
+                    </button>
+                  </div>
+                } @else {
+                  <p class="muted">Du bist tot und darfst nicht mehr mitreden – nur zuschauen.</p>
+                }
+              }
+            </section>
+          }
+
+          @case ('hunter') {
+            <section class="panel">
+              <span class="step">
+                <span class="material-symbols-rounded" aria-hidden="true">gps_fixed</span>
+                Der letzte Schuss
+              </span>
+              @if (g.hunter_seat === me()?.seat) {
+                <h2>Du stirbst – wen nimmst du mit?</h2>
+                <div class="choices">
+                  @for (player of others(); track player.user_id) {
+                    <button
+                      type="button"
+                      class="choice"
+                      [disabled]="busy()"
+                      (click)="shoot(g, player.seat)"
+                    >
+                      <span class="avatar" [style.background]="player.name | avatarColor">{{
+                        player.name | initials
+                      }}</span>
+                      {{ player.name }}
+                    </button>
+                  }
+                </div>
+              } @else {
+                <h2>Der Jäger {{ nameOf(g.hunter_seat) }} legt an …</h2>
+                <p class="muted">Gleich fällt ein Schuss.</p>
+              }
+            </section>
+          }
+
+          @case ('done') {
+            @if (g.winner) {
+              <div
+                class="result"
+                [class.lost]="iWon() === false"
+                [class.wolves]="g.winner === 'wolves'"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">{{
+                  g.winner === 'village' ? 'cottage' : 'pets'
+                }}</span>
+                <strong>{{
+                  g.winner === 'village' ? 'Das Dorf gewinnt!' : 'Die Werwölfe gewinnen!'
+                }}</strong>
+                @if (iWon() !== null) {
+                  <span>{{ iWon() ? 'Du hast gewonnen 🎉' : 'Diesmal verloren' }}</span>
+                }
+              </div>
+            } @else {
+              <div class="result lost">
+                <span class="material-symbols-rounded" aria-hidden="true">block</span>
+                <strong>Ohne Wertung beendet</strong>
+              </div>
+            }
+            @if (isHost()) {
+              <div class="actions">
+                <button
+                  type="button"
+                  class="primary"
+                  [disabled]="busy()"
+                  (click)="table.backToLobby()"
+                >
+                  <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+                  Zur Lobby (neue Runde)
+                </button>
+              </div>
+            } @else {
+              <p class="muted">Der Host bringt alle zurück in die Lobby.</p>
+            }
+          }
+        }
+
+        <section class="panel">
+          <h3>Dorf</h3>
+          <ul class="players">
+            @for (player of g.players; track player.user_id) {
+              <li
+                class="player"
+                [class.dead]="!player.alive"
+                [class.gone]="player.state === 'left' || !player.alive"
+                [class.turn]="g.phase === 'hunter' && player.seat === g.hunter_seat"
+              >
+                <span class="avatar" [style.background]="player.name | avatarColor">{{
+                  player.name | initials
+                }}</span>
+                <span class="who">
+                  <span class="name">{{ player.name }}</span>
+                  <span class="detail">{{ playerDetail(g, player) }}</span>
+                </span>
+                @if (player.role) {
+                  <span class="badge" [class.bad]="player.role === 'wolf'">
+                    <span class="material-symbols-rounded" aria-hidden="true">{{
+                      roles[player.role].icon
+                    }}</span>
+                  </span>
+                }
+                @if (g.phase === 'day' && player.alive && player.target_seat !== null) {
+                  <span class="badge good">abgestimmt</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+
+        @if (log().length) {
+          <section class="panel">
+            <button type="button" class="peek" (click)="showLog.set(!showLog())">
+              <span class="material-symbols-rounded" aria-hidden="true">history</span>
+              {{ showLog() ? 'Verlauf ausblenden' : 'Verlauf zeigen' }}
+            </button>
+            @if (showLog()) {
+              <ul class="log">
+                @for (entry of log(); track $index) {
+                  <li>
+                    <span class="material-symbols-rounded" aria-hidden="true">{{
+                      entry.icon
+                    }}</span>
+                    <span>{{ entry.text }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+</app-game-stage>

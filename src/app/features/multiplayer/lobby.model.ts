@@ -7,13 +7,21 @@ import { NIMM6_RULES } from './nimm6/nimm6.model';
 import { SKYJO_DEFAULT_SETTINGS, skyjoRules, SkyjoSettings } from './skyjo/skyjo.model';
 import { KNIFFEL_RULES } from './kniffel/kniffel.model';
 import { MENSCH_RULES } from './mensch/mensch.model';
+import {
+  categoryLabel,
+  IMPOSTER_DEFAULT_SETTINGS,
+  IMPOSTER_RULES,
+  ImpSettings,
+} from './imposter/imposter.model';
+import { WERWOLF_DEFAULT_SETTINGS, WERWOLF_RULES, WwSettings } from './werwolf/werwolf.model';
 
 export type LobbyStatus = 'open' | 'started';
 
 // Rahmenbedingungen des Spiels (set_lobby_game). Flip 7: targetScore null = offen ohne
 // Punkteziel; Uno: die drei Hausregeln; Skip-Bo: stockSize 5–50, ohne = Standard;
 // Blackjack: startMoney 100–10.000, ohne = 1.000; Skyjo: endScore 50/100/150 und zwei
-// Regeln, ohne = 100 und beide an
+// Regeln, ohne = 100 und beide an; Imposter: Tipp, Kategorie, Imposter- und Rundenzahl;
+// Werwölfe: Anzahl Werwölfe (0 = automatisch) und die drei Sonderrollen
 export interface LobbyGameSettings {
   targetScore?: number | null;
   stockSize?: number;
@@ -24,6 +32,15 @@ export interface LobbyGameSettings {
   endScore?: number;
   clearColumns?: boolean;
   doubleEnder?: boolean;
+  hints?: boolean;
+  showCategory?: boolean;
+  imposters?: number;
+  rounds?: number;
+  category?: string;
+  wolves?: number;
+  seer?: boolean;
+  witch?: boolean;
+  hunter?: boolean;
 }
 
 // Gleiche Grenze wie in der DB (_add_lobby_member); die Mindestzahl hängt vom Spiel ab
@@ -197,6 +214,30 @@ export const GAMES = [
     maxPlayers: 4,
     url: null,
   },
+  // Rede-Spiele: geheime Rollen, die App ist der Erzähler
+  {
+    key: 'imposter',
+    tile: 'var(--tile-orange)',
+    tagline: 'Wer kennt das Wort nicht?',
+    name: 'Imposter',
+    icon: 'theater_comedy',
+    blurb:
+      'Alle kennen das geheime Wort – nur der Imposter nicht. Hinweise geben, bluffen und entlarven.',
+    minPlayers: 3,
+    maxPlayers: LOBBY_MAX_MEMBERS,
+    url: null,
+  },
+  {
+    key: 'werwolf',
+    tile: 'var(--tile-gray)',
+    tagline: 'Nachts fressen, tagsüber lügen',
+    name: 'Werwölfe',
+    icon: 'pets',
+    blurb: 'Werwölfe, Seherin, Hexe und Jäger – die App erzählt, ihr diskutiert und stimmt ab.',
+    minPlayers: 4,
+    maxPlayers: LOBBY_MAX_MEMBERS,
+    url: null,
+  },
   // Läuft extern; die Lobby zeigt nur den Link
   {
     key: 'monopoly',
@@ -255,6 +296,27 @@ export function settingsLabel(
     ].filter(Boolean);
     return [`bis ${skyjo.endScore} Punkte`, ...off].join(', ');
   }
+  if (gameKey === 'imposter') {
+    const imposter = imposterSettingsOf(settings);
+    return [
+      categoryLabel(imposter.category),
+      imposter.hints ? 'mit Tipp' : 'ohne Tipp',
+      `${imposter.rounds} ${imposter.rounds === 1 ? 'Runde' : 'Runden'}`,
+      imposter.imposters > 1 && '2 Imposter',
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+  if (gameKey === 'werwolf') {
+    const werwolf = werwolfSettingsOf(settings);
+    const specials = [
+      werwolf.seer && 'Seherin',
+      werwolf.witch && 'Hexe',
+      werwolf.hunter && 'Jäger',
+    ].filter(Boolean);
+    const wolves = werwolf.wolves ? `${werwolf.wolves} Werw.` : 'Werwölfe auto';
+    return [wolves, ...specials].join(', ');
+  }
   if (gameKey !== 'flip-7') return null;
 
   const target = settings?.targetScore;
@@ -287,6 +349,23 @@ export const skyjoSettingsOf = (settings: LobbyGameSettings | null | undefined):
   doubleEnder: settings?.doubleEnder ?? SKYJO_DEFAULT_SETTINGS.doubleEnder,
 });
 
+export const imposterSettingsOf = (
+  settings: LobbyGameSettings | null | undefined,
+): ImpSettings => ({
+  hints: settings?.hints ?? IMPOSTER_DEFAULT_SETTINGS.hints,
+  showCategory: settings?.showCategory ?? IMPOSTER_DEFAULT_SETTINGS.showCategory,
+  imposters: settings?.imposters ?? IMPOSTER_DEFAULT_SETTINGS.imposters,
+  rounds: settings?.rounds ?? IMPOSTER_DEFAULT_SETTINGS.rounds,
+  category: settings?.category ?? IMPOSTER_DEFAULT_SETTINGS.category,
+});
+
+export const werwolfSettingsOf = (settings: LobbyGameSettings | null | undefined): WwSettings => ({
+  wolves: settings?.wolves ?? WERWOLF_DEFAULT_SETTINGS.wolves,
+  seer: settings?.seer ?? WERWOLF_DEFAULT_SETTINGS.seer,
+  witch: settings?.witch ?? WERWOLF_DEFAULT_SETTINGS.witch,
+  hunter: settings?.hunter ?? WERWOLF_DEFAULT_SETTINGS.hunter,
+});
+
 export const unoRulesOf = (settings: LobbyGameSettings | null | undefined): UnoSettings => ({
   stacking: settings?.stacking ?? UNO_DEFAULT_SETTINGS.stacking,
   sevenZero: settings?.sevenZero ?? UNO_DEFAULT_SETTINGS.sevenZero,
@@ -304,6 +383,8 @@ export function rulesOf(
   if (gameKey === 'nimm-6') return NIMM6_RULES;
   if (gameKey === 'kniffel') return KNIFFEL_RULES;
   if (gameKey === 'mensch') return MENSCH_RULES;
+  if (gameKey === 'imposter') return IMPOSTER_RULES;
+  if (gameKey === 'werwolf') return WERWOLF_RULES;
   if (gameKey === 'skyjo') return skyjoRules(skyjoSettingsOf(settings));
   if (gameKey !== 'uno') return [];
   const active = unoRulesOf(settings);
