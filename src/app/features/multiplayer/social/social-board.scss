@@ -1,0 +1,24 @@
+@use 'social-ui';
+
+// Gemeinsamer Tisch der Rede-Spiele (Imposter, Werwölfe): eine scrollende Spalte auf dem
+// Spieltisch mit Karte, Spielerliste und Aktionen. Farben aus den App-Tokens.
+:host {
+  display: grid;
+  min-height: 0;
+}
+
+.board {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 50% 30%, var(--table-center), var(--table-edge));
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 auto;
+}

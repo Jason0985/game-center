@@ -55,6 +55,8 @@ describe('LobbyGameSheet', () => {
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–4 Spieler'),
+      expect.stringContaining('3–8 Spieler'),
+      expect.stringContaining('4–8 Spieler'),
       expect.stringContaining('richup.io'),
     ]);
     expect(games[1].getAttribute('aria-checked')).toBe('true');

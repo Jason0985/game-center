@@ -28,16 +28,32 @@ const GROUP_ORDER: CollectionGroup[] = ['Werkzeuge', 'Racing', 'Punkte & Tabelle
 // Abschnitte zum Auf- und Zuklappen; anfangs ist nur Multiplayer zu
 const INITIALLY_CLOSED: CollectionGroup[] = ['Multiplayer'];
 // Alle Online-Spiele aus der Lobby-Liste: führen in die Lobbys, externe direkt zum Anbieter
-const MULTIPLAYER_ITEMS: CollectionItem[] = GAMES.map((game) => ({
-  title: game.name,
-  tile: game.tile,
-  group: 'Multiplayer',
-  category: 'Multiplayer',
-  description: game.blurb,
-  icon: game.icon,
-  path: '/multiplayer',
-  href: game.url ?? undefined,
-}));
+// Imposter gibt es zusätzlich lokal an einem Handy (ohne Lobby), direkt nach dem Online-Spiel
+const MULTIPLAYER_ITEMS: CollectionItem[] = GAMES.flatMap((game): CollectionItem[] => {
+  const online: CollectionItem = {
+    title: game.name,
+    tile: game.tile,
+    group: 'Multiplayer',
+    category: 'Multiplayer',
+    description: game.blurb,
+    icon: game.icon,
+    path: '/multiplayer',
+    href: game.url ?? undefined,
+  };
+  if (game.key !== 'imposter') return [online];
+  return [
+    online,
+    {
+      title: 'Imposter lokal',
+      tile: game.tile,
+      group: 'Multiplayer',
+      category: 'Ein Handy',
+      description: 'Ein Handy für alle: Namen eintragen, reihum aufdecken und weitergeben.',
+      icon: 'smartphone',
+      path: '/collection/imposter',
+    },
+  ];
+});
 
 @Component({
   selector: 'app-collection',

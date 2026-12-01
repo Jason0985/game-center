@@ -94,3 +94,29 @@ describe('eveningWinners', () => {
     expect(eveningWinners({ members: members(2, 0), wins: {} })).toBeNull();
   });
 });
+
+describe('Imposter und Werwölfe in der Lobby', () => {
+  it('beschreibt die Einstellungen kurz', () => {
+    expect(gameLabel('imposter', {})).toBe('Imposter · Alles gemischt, mit Tipp, 2 Runden');
+    expect(
+      gameLabel('imposter', {
+        hints: false,
+        showCategory: true,
+        imposters: 2,
+        rounds: 1,
+        category: 'tiere',
+      }),
+    ).toBe('Imposter · Tiere, ohne Tipp, 1 Runde, 2 Imposter');
+    expect(gameLabel('werwolf', {})).toBe('Werwölfe · Werwölfe auto, Seherin, Hexe, Jäger');
+    expect(gameLabel('werwolf', { wolves: 2, seer: true, witch: false, hunter: false })).toBe(
+      'Werwölfe · 2 Werw., Seherin',
+    );
+  });
+
+  it('braucht genug Spieler', () => {
+    expect(startBlocker('imposter', 2)).toBe('Imposter braucht mindestens 3 Spieler.');
+    expect(startBlocker('imposter', 3)).toBeNull();
+    expect(startBlocker('werwolf', 3)).toBe('Werwölfe braucht mindestens 4 Spieler.');
+    expect(startBlocker('werwolf', 8)).toBeNull();
+  });
+});

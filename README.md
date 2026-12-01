@@ -46,6 +46,9 @@ Der Produktionsbuild verwendet den Live-Unterpfad `/game-center/`.
 - Suche nach anderen Profilen über Benutzername oder Anzeigename
 - Ranking-Spiele werden für angemeldete Nutzer in `ranking_games` gespeichert
 - Paddle-Table-Spiel mit lokaler Spielerliste und Schuldenverwaltung
+- Rede-Spiele in der Lobby: Imposter (eigene Wortliste mit Imposter-Tipps in
+  `imposter_words`, Tipps und Kategorie abschaltbar) und Werwölfe (App als Erzähler,
+  Seherin, Hexe, Jäger); Geheimnisse liefert nur `imposter_load` bzw. `werwolf_load`
 - Angular-PWA mit Service Worker und GitHub-Pages-Deployment
 
 ### Noch nicht fertig

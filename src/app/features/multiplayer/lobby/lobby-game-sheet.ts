@@ -1,19 +1,24 @@
 import { Component, computed, inject, linkedSignal, Signal, signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { AppErrorService } from '../../../services/app-error.service';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
   flip7TargetOf,
   gameOf,
   GAMES,
+  imposterSettingsOf,
   LobbyDetail,
   LobbyGameSettings,
   rulesOf,
   skyjoSettingsOf,
   startMoneyOf,
   unoRulesOf,
+  werwolfSettingsOf,
 } from '../lobby.model';
+import { IMPOSTER_CATEGORIES, ImpSettings } from '../imposter/imposter.model';
+import { WERWOLF_WOLF_OPTIONS, WwSettings } from '../werwolf/werwolf.model';
 import { formatMoney, START_MONEY_OPTIONS } from '../blackjack/blackjack.model';
 import { FLIP7_TARGET_OPTIONS } from '../flip7/flip7.model';
 import { UNO_HOUSE_RULES, UnoSettings } from '../uno/uno.model';
@@ -32,7 +37,7 @@ export interface LobbyGameSheetData {
 // „Spiel & Regeln“ für den Host: Spielwahl, Einstellungen des Spiels und Kurzregeln
 @Component({
   selector: 'app-lobby-game-sheet',
-  imports: [MatIconModule],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './lobby-game-sheet.html',
   styleUrl: './lobby-game-sheet.scss',
 })
@@ -56,6 +61,17 @@ export class LobbyGameSheet {
   readonly skyjoEndOptions = SKYJO_END_OPTIONS;
   readonly skyjoRules = SKYJO_HOUSE_RULES;
   readonly formatMoney = formatMoney;
+  readonly imposterCategories = IMPOSTER_CATEGORIES;
+  readonly imposterSwitches = [
+    { key: 'hints', label: 'Tipp für den Imposter (Kategorie + Hilfswort)' },
+    { key: 'showCategory', label: 'Kategorie für alle anzeigen' },
+  ] as const;
+  readonly wolfOptions = WERWOLF_WOLF_OPTIONS;
+  readonly werwolfRoles = [
+    { key: 'seer', label: 'Seherin' },
+    { key: 'witch', label: 'Hexe' },
+    { key: 'hunter', label: 'Jäger' },
+  ] as const;
   readonly saving = signal(false);
   readonly locked = computed(() => this.data.busy() || this.saving());
 
@@ -71,6 +87,8 @@ export class LobbyGameSheet {
   readonly stockDraft = linkedSignal(() => this.stockSize() ?? SKIPBO_STOCK_DEFAULT);
   readonly startMoney = linkedSignal(() => startMoneyOf(this.settings()));
   readonly skyjo = linkedSignal(() => skyjoSettingsOf(this.settings()));
+  readonly imposter = linkedSignal(() => imposterSettingsOf(this.settings()));
+  readonly werwolf = linkedSignal(() => werwolfSettingsOf(this.settings()));
   readonly rules = computed(() =>
     rulesOf(this.gameKey(), this.gameKey() === 'skyjo' ? this.skyjo() : this.unoRules()),
   );
@@ -101,6 +119,22 @@ export class LobbyGameSheet {
     await this.save('skyjo', { skyjo: { ...this.skyjo(), [key]: !this.skyjo()[key] } });
   }
 
+  async setImposter(change: Partial<ImpSettings>): Promise<void> {
+    await this.save('imposter', { imposter: { ...this.imposter(), ...change } });
+  }
+
+  async toggleImposter(key: 'hints' | 'showCategory'): Promise<void> {
+    await this.setImposter({ [key]: !this.imposter()[key] });
+  }
+
+  async toggleWerwolfRole(key: 'seer' | 'witch' | 'hunter'): Promise<void> {
+    await this.setWerwolf({ [key]: !this.werwolf()[key] });
+  }
+
+  async setWerwolf(change: Partial<WwSettings>): Promise<void> {
+    await this.save('werwolf', { werwolf: { ...this.werwolf(), ...change } });
+  }
+
   async toggleHouseRule(key: keyof UnoSettings): Promise<void> {
     await this.save('uno', { unoRules: { ...this.unoRules(), [key]: !this.unoRules()[key] } });
   }
@@ -115,6 +149,8 @@ export class LobbyGameSheet {
       stockSize?: number;
       startMoney?: number;
       skyjo?: SkyjoSettings;
+      imposter?: ImpSettings;
+      werwolf?: WwSettings;
     },
   ): Promise<void> {
     if (this.locked()) return;
@@ -126,6 +162,8 @@ export class LobbyGameSheet {
       stockSize: this.stockSize(),
       startMoney: this.startMoney(),
       skyjo: this.skyjo(),
+      imposter: this.imposter(),
+      werwolf: this.werwolf(),
     };
     const switching = gameKey !== previous.gameKey;
     this.gameKey.set(gameKey);
@@ -134,6 +172,8 @@ export class LobbyGameSheet {
     if (change.stockSize !== undefined) this.stockSize.set(change.stockSize);
     if (change.startMoney !== undefined) this.startMoney.set(change.startMoney);
     if (change.skyjo) this.skyjo.set(change.skyjo);
+    if (change.imposter) this.imposter.set(change.imposter);
+    if (change.werwolf) this.werwolf.set(change.werwolf);
     this.saving.set(true);
     const result = await this.lobbyService.setGame(
       this.data.lobbyId,
@@ -150,6 +190,8 @@ export class LobbyGameSheet {
       this.stockDraft.set(previous.stockSize ?? SKIPBO_STOCK_DEFAULT);
       this.startMoney.set(previous.startMoney);
       this.skyjo.set(previous.skyjo);
+      this.imposter.set(previous.imposter);
+      this.werwolf.set(previous.werwolf);
       this.appErrors.report(result.message, { title: 'Lobby' });
     }
     this.data.changed();
@@ -162,6 +204,8 @@ export class LobbyGameSheet {
     if (gameKey === 'uno') return { ...this.unoRules() };
     if (gameKey === 'blackjack' && !switching) return { startMoney: this.startMoney() };
     if (gameKey === 'skyjo' && !switching) return { ...this.skyjo() };
+    if (gameKey === 'imposter' && !switching) return { ...this.imposter() };
+    if (gameKey === 'werwolf' && !switching) return { ...this.werwolf() };
     const stockSize = this.stockSize();
     if (gameKey === 'skip-bo' && !switching && stockSize !== null) return { stockSize };
     return {};

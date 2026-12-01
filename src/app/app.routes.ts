@@ -36,6 +36,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'collection/imposter',
+    loadComponent: () =>
+      import('./features/collection/imposter-local/imposter-local').then(
+        (module) => module.ImposterLocal,
+      ),
+  },
+  {
     path: 'collection/table-tennis',
     loadComponent: () =>
       import('./features/collection/table-tennis/tt-counter').then((module) => module.TtCounter),

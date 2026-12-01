@@ -53,6 +53,8 @@ import { Nimm6GameView } from '../nimm6/nimm6-game';
 import { SkyjoGameView } from '../skyjo/skyjo-game';
 import { KniffelGameView } from '../kniffel/kniffel-game';
 import { MenschGameView } from '../mensch/mensch-game';
+import { ImposterGameView } from '../imposter/imposter-game';
+import { WerwolfGameView } from '../werwolf/werwolf-game';
 
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 
@@ -71,6 +73,8 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
     SkyjoGameView,
     KniffelGameView,
     MenschGameView,
+    ImposterGameView,
+    WerwolfGameView,
     InitialsPipe,
     AvatarColorPipe,
   ],
