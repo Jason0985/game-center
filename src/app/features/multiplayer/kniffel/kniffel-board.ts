@@ -35,15 +35,8 @@ import {
   upperSum,
 } from './kniffel.model';
 
-// Augen je Wert als Rasterplatz (Zeile / Spalte im 3×3-Raster)
-const PIPS: Record<number, string[]> = {
-  1: ['2 / 2'],
-  2: ['1 / 1', '3 / 3'],
-  3: ['1 / 1', '2 / 2', '3 / 3'],
-  4: ['1 / 1', '1 / 3', '3 / 1', '3 / 3'],
-  5: ['1 / 1', '1 / 3', '2 / 2', '3 / 1', '3 / 3'],
-  6: ['1 / 1', '2 / 1', '3 / 1', '1 / 3', '2 / 3', '3 / 3'],
-};
+// Die sieben möglichen Augen eines Würfels; welche zu sehen sind, steuert data-face im CSS
+const PIPS = ['tl', 'tr', 'ml', 'c', 'mr', 'bl', 'br'];
 const NO_HOLD = [false, false, false, false, false];
 
 // Wurf-Animation in zwei Teilen: Sammeln (Würfel in den Becher, der Becher schüttelt, bis der
@@ -52,12 +45,14 @@ const NO_HOLD = [false, false, false, false, false];
 // auf das Netz. Bewegt wird nur per transform/opacity, das rechnet auch Safari auf der GPU.
 const GATHER_MS = 320;
 const SHAKE_MS = 420;
-const THROW_MS = 1400;
+const THROW_MS = 1900;
 // Anteile von THROW_MS: Würfel tauchen auf, landen, liegen bis BACK, dann zurück in die Reihe
 const APPEAR = 0.08;
-const LAND = 0.38;
-const LANDED = 0.48;
-const BACK = 0.76;
+const LAND = 0.4;
+const LANDED = 0.5;
+const BACK = 0.74;
+// So oft wechseln die Augen in der Luft (ms); direkt am Element, ohne Angular neu zu rendern
+const SHUFFLE_MS = 110;
 // Kommt der Wurf so lange nicht, hört der Becher auf zu schütteln
 const GATHER_TIMEOUT_MS = 10_000;
 // Ist die eigene Aktion fertig, ohne dass der Wurf da ist, kommt er oft noch per Realtime:
@@ -671,13 +666,21 @@ export class KniffelBoard {
               offset: APPEAR,
               opacity: 1,
               transform: move(slot, thrown, { rotate: -540, scale: 0.6 }),
-              easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)',
+              // Steigen: schnell los, oben langsam
+              easing: 'cubic-bezier(0.25, 0.6, 0.45, 1)',
             },
             {
-              offset: 0.25,
-              transform: move(slot, middle, { dy: side ? -80 : -50, rotate: -200, scale: 1.2 }),
+              offset: 0.24,
+              transform: move(slot, middle, { dy: side ? -80 : -50, rotate: -260, scale: 1.2 }),
+              // Fallen: langsam los, beim Aufprall am schnellsten
+              easing: 'cubic-bezier(0.55, 0, 0.85, 0.45)',
             },
-            { offset: LAND, transform: move(slot, bounce, { rotate: tilt - 25 }) },
+            {
+              offset: LAND,
+              transform: move(slot, bounce, { rotate: tilt - 25 }),
+              // Ausrollen
+              easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)',
+            },
             { offset: LANDED, transform: move(slot, land, { rotate: tilt }) },
             {
               offset: BACK,
@@ -698,19 +701,21 @@ export class KniffelBoard {
         .forEach((animation) => animation.cancel());
     }
 
-    // In der Luft wechseln die Augen, beim Aufsetzen zeigen sie den neuen Wurf
+    // In der Luft wechseln die Augen, beim Aufsetzen zeigen sie den neuen Wurf. Nur das
+    // data-face-Attribut ändern: kein Neuzeichnen der ganzen Seite mitten in der Animation
+    const faceEls = moving.map((i) => els[i].querySelector<HTMLElement>('.face'));
     let shuffle: ReturnType<typeof setInterval> | undefined;
     this.timers.push(
       setTimeout(() => {
         shuffle = setInterval(() => {
-          this.faces.update((faces) =>
-            this.slots.map((i) => (moving.includes(i) ? randomFace() : faces[i])),
-          );
-        }, 70);
+          for (const face of faceEls) face?.setAttribute('data-face', String(randomFace()));
+        }, SHUFFLE_MS);
         this.timers.push(shuffle);
       }, THROW_MS * APPEAR),
       setTimeout(() => {
         clearInterval(shuffle);
+        // Angular kennt die Zwischenwerte nicht: Attribut selbst zurücksetzen, dann der Wurf
+        moving.forEach((i, k) => faceEls[k]?.setAttribute('data-face', String(dice[i] ?? 0)));
         this.faces.set(dice);
       }, THROW_MS * LAND),
     );
