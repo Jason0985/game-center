@@ -124,6 +124,20 @@ html.game-stage-open .top-bar {
   visibility: hidden;
 }
 
+// Hell: Die Statusleiste hat weiße Schrift (black-translucent); dahinter ein dunkler Streifen
+// in der Höhe der Statusleiste, damit Uhrzeit und Akku lesbar bleiben
+html[data-theme='light']::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2000;
+  height: env(safe-area-inset-top, 0px);
+  background: #111528;
+  pointer-events: none;
+}
+
 body {
   min-height: 100%;
   // Nachtblau mit leichtem Schimmer oben (Markenviolett) und unten (Gold), steht beim Scrollen
