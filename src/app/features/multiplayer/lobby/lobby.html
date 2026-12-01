@@ -141,22 +141,38 @@
               </section>
             }
 
-            <button
-              type="button"
-              class="lobby-card lobby-game"
-              [disabled]="busy()"
-              [attr.aria-label]="'Spiel und Regeln: ' + (game()?.name ?? 'Spiel wählen')"
-              (click)="openGameSheet()"
-            >
-              <span class="lobby-game-tile" [style.--tile]="game()?.tile">
-                <mat-icon aria-hidden="true">{{ game()?.icon ?? 'casino' }}</mat-icon>
-              </span>
-              <span class="ui-row-text">
-                <span class="lobby-game-name">{{ game()?.name ?? 'Spiel wählen' }}</span>
-                <span class="lobby-game-sub">{{ gameSummary() }}</span>
-              </span>
-              <span class="lobby-game-tune"><mat-icon aria-hidden="true">tune</mat-icon></span>
-            </button>
+            <!-- Karte: Spiel wählen; Zahnrad-Chip rechts: Einstellungen des Spiels (eigenes Sheet) -->
+            <div class="lobby-card lobby-game">
+              <button
+                type="button"
+                class="lobby-game-pick"
+                [disabled]="busy()"
+                [attr.aria-label]="'Spiel wählen: ' + (game()?.name ?? 'noch keins')"
+                (click)="openGameSheet()"
+              >
+                <span class="lobby-game-tile" [style.--tile]="game()?.tile">
+                  <mat-icon aria-hidden="true">{{ game()?.icon ?? 'casino' }}</mat-icon>
+                </span>
+                <span class="ui-row-text">
+                  <span class="lobby-game-name">{{ game()?.name ?? 'Spiel wählen' }}</span>
+                  <span class="lobby-game-sub">{{ gameSummary() }}</span>
+                </span>
+                @if (!hasSettings()) {
+                  <mat-icon class="lobby-game-chevron" aria-hidden="true">chevron_right</mat-icon>
+                }
+              </button>
+              @if (hasSettings()) {
+                <button
+                  type="button"
+                  class="lobby-settings-chip"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Einstellungen für ' + game()?.name"
+                  (click)="openSettingsSheet()"
+                >
+                  <mat-icon aria-hidden="true">settings</mat-icon>Einstellungen
+                </button>
+              }
+            </div>
 
             @if (game()?.url; as url) {
               <a class="lobby-card lobby-external" [href]="url" target="_blank" rel="noopener">

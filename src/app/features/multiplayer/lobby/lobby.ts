@@ -31,6 +31,7 @@ import {
   LobbyDetail,
   LobbyMember,
   rulesOf,
+  hasGameSettings,
   settingsLabel,
   startBlocker,
   startMoneyOf,
@@ -142,6 +143,8 @@ export class Lobby {
   );
 
   readonly game = computed(() => gameOf(this.lobby()?.game_key));
+  // Zahnrad-Chip neben dem Spiel nur, wenn es etwas einzustellen gibt
+  readonly hasSettings = computed(() => hasGameSettings(this.lobby()?.game_key));
   // Host: Kurzbeschreibung und Einstellungen in einer Zeile
   readonly gameSummary = computed(() => {
     const game = this.game();
@@ -328,16 +331,25 @@ export class Lobby {
   }
 
   openGameSheet(): void {
+    this.openSheet('game', 'Spiel wählen');
+  }
+
+  openSettingsSheet(): void {
+    this.openSheet('settings', 'Einstellungen');
+  }
+
+  private openSheet(mode: 'game' | 'settings', ariaLabel: string): void {
     this.bottomSheet.open<LobbyGameSheet, LobbyGameSheetData>(LobbyGameSheet, {
       data: {
         lobbyId: this.lobbyId,
         lobby: this.lobby,
         busy: this.busy,
         changed: () => this.reload(),
+        mode,
       },
       panelClass: 'app-sheet-panel',
       backdropClass: 'app-sheet-backdrop',
-      ariaLabel: 'Spiel und Regeln',
+      ariaLabel,
       autoFocus: 'dialog',
     });
   }

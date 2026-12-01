@@ -32,9 +32,12 @@ export interface LobbyGameSheetData {
   busy: Signal<boolean>;
   // Gespeichert: die Lobby lädt neu
   changed: () => void;
+  // game: Spiel wählen (Standard); settings: nur die Einstellungen des gewählten Spiels
+  mode?: 'game' | 'settings';
 }
 
-// „Spiel & Regeln“ für den Host: Spielwahl, Einstellungen des Spiels und Kurzregeln
+// Für den Host, als Bottom-Sheet: „Spiel wählen“ (Liste und Kurzregeln) bzw. über das Zahnrad
+// in der Lobby „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
 @Component({
   selector: 'app-lobby-game-sheet',
   imports: [MatIconModule, RouterLink],
@@ -46,6 +49,7 @@ export class LobbyGameSheet {
   private readonly appErrors = inject(AppErrorService);
   private readonly data = inject<LobbyGameSheetData>(MAT_BOTTOM_SHEET_DATA);
   readonly sheet = inject(MatBottomSheetRef);
+  readonly settingsMode = this.data.mode === 'settings';
 
   readonly games = GAMES.map((game) => ({
     ...game,

@@ -305,3 +305,11 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+
+// Unterzeile im Kopf der Einstellungen: welches Spiel
+.sheet-sub {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
