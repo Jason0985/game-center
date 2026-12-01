@@ -114,7 +114,14 @@ export class GameStage {
   }
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.pingTimer));
+    // Solange der Tisch offen ist, scrollt die Seite darunter nicht. Sonst legt iPadOS/iOS 26
+    // seinen Unschärfe-Rand (Scroll-Kante unter der Statusleiste) über den Kopf des Tischs
+    const root = document.documentElement;
+    root.classList.add('game-stage-open');
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.pingTimer);
+      root.classList.remove('game-stage-open');
+    });
   }
 
   pingChat(): void {
