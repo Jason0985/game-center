@@ -4,13 +4,16 @@
     <meta name="mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-title" content="Game Center"/>
-    <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+    <!-- Durchsichtige Statusleiste: die App zeichnet selbst darunter (Kopf mit Abstand
+         env(safe-area-inset-top)). Mit "default" legt iPadOS/iOS 26 seinen Unschärfe-Rand über
+         den oberen Teil der Seite. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
     <meta charset="utf-8"/>
     <link rel="manifest" href="manifest.webmanifest"/>
     <meta name="theme-color" content="#111528"/>
     <title>Game Center</title>
     <base href="/game-center/"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <script>
       // Gespeichertes Farbschema vor dem ersten Rendern setzen (kein Aufblitzen)
       try {
@@ -36,9 +39,9 @@
     <!-- Icon-Schriften liegen in public/fonts, damit keine Daten an Google gehen.
          Neues Symbol für die Spieltische: in scripts/update-icon-fonts.mjs ergänzen -->
     <link rel="stylesheet" href="fonts/icons.css"/>
-  <link rel="stylesheet" href="/game-center/styles-UGTODFBY.css"></head>
+  <link rel="stylesheet" href="/game-center/styles-GPJAKHAC.css"></head>
 
   <body>
     <app-root></app-root>
-  <script src="/game-center/main-IB26EHQI.js" type="module"></script></body>
+  <script src="/game-center/main-C5CTI37M.js" type="module"></script></body>
 </html>
