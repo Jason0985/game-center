@@ -4,6 +4,9 @@
   } @else if (decor() === 'halloween') {
     <app-halloween-backdrop />
   }
+  <!-- Feste Leiste oben in Kopf-Farbe: iPadOS/iOS 26 erkennt daran eine Kopfleiste und legt
+       keinen Unschärfe-Rand über den Titel (ein bildschirmfüllendes fixed-Element zählt nicht) -->
+  <div class="edge" aria-hidden="true"></div>
   <header class="head">
     @if (decor() === 'christmas') {
       <app-christmas-snowbank />
