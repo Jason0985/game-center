@@ -71,6 +71,10 @@ const CLOSE_FALLBACK_MS = 400;
       padding: 0;
       border: 0;
       background: var(--color-overlay-dim, rgba(0, 0, 0, 0.45));
+      /* Wie bei den Sheets (Direktvergleich usw.): abdunkeln und unscharf; blendet mit der
+         Deckkraft weich ein und aus */
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       opacity: 0;
       transition: opacity 0.3s ease;
       cursor: default;

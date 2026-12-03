@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.1.1 – 3. Dezember 2026
+
+- Hinter den Mitteilungen wird die Seite wie bei den Sheets unscharf, nicht nur dunkler.
+- Tab-Leiste: beim Antippen von Home und Profil blitzt kein eckiges Rechteck mehr über den
+  runden Enden auf.
+
 ## 6.1.0 – 3. Dezember 2026
 
 - Mitteilungen fahren als Panel von oben über die aktuelle Seite, statt eine eigene Seite zu
