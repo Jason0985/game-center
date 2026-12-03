@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { Collection } from './collection';
+import { CLOSED_GROUPS_KEY, Collection } from './collection';
 
 describe('Collection', () => {
   let component: Collection;
   let fixture: ComponentFixture<Collection>;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Collection],
       providers: [provideRouter([])],
@@ -59,5 +60,34 @@ describe('Collection', () => {
       title: 'Ranking',
       path: '/ranking',
     });
+  });
+
+  it('merkt sich auf- und zugeklappte Abschnitte über das Neuladen hinaus', async () => {
+    const toggle = (title: string, open: boolean) =>
+      component.toggleGroup(title as never, { target: { open } } as unknown as Event);
+    const openOf = (c: Collection, title: string) =>
+      c.groups().find((group) => group.title === title)!.open;
+
+    toggle('Multiplayer', true);
+    toggle('Racing', false);
+    expect(JSON.parse(localStorage.getItem(CLOSED_GROUPS_KEY)!)).toEqual(['Racing']);
+
+    // „Neu laden“: neue Komponente liest den gespeicherten Zustand
+    const reloaded = TestBed.createComponent(Collection).componentInstance;
+    expect(openOf(reloaded, 'Multiplayer')).toBe(true);
+    expect(openOf(reloaded, 'Racing')).toBe(false);
+    expect(openOf(reloaded, 'Werkzeuge')).toBe(true);
+  });
+
+  it('ändert beim Suchen nichts am gespeicherten Zustand', () => {
+    component.searchTerm.set('uno');
+    component.toggleGroup('Multiplayer' as never, { target: { open: false } } as unknown as Event);
+    expect(localStorage.getItem(CLOSED_GROUPS_KEY)).toBeNull();
+  });
+
+  it('fängt bei kaputtem Eintrag mit dem Anfangszustand an', () => {
+    localStorage.setItem(CLOSED_GROUPS_KEY, '{kaputt');
+    const fresh = TestBed.createComponent(Collection).componentInstance;
+    expect(fresh.groups().find((group) => group.title === 'Multiplayer')!.open).toBe(false);
   });
 });

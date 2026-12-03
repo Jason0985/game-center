@@ -25,8 +25,31 @@ interface CollectionItem {
 type CollectionGroup = 'Punkte & Tabellen' | 'Racing' | 'Werkzeuge' | 'Multiplayer';
 
 const GROUP_ORDER: CollectionGroup[] = ['Werkzeuge', 'Racing', 'Punkte & Tabellen', 'Multiplayer'];
-// Abschnitte zum Auf- und Zuklappen; anfangs ist nur Multiplayer zu
+// Abschnitte zum Auf- und Zuklappen; anfangs ist nur Multiplayer zu. Was man danach auf- oder
+// zuklappt, bleibt auf dem Gerät gespeichert (auch nach dem Neuladen)
 const INITIALLY_CLOSED: CollectionGroup[] = ['Multiplayer'];
+export const CLOSED_GROUPS_KEY = 'collection-closed-groups';
+
+// Gespeicherte zugeklappte Abschnitte; ohne (gültigen) Eintrag der Anfangszustand
+function loadClosedGroups(): Set<CollectionGroup> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(CLOSED_GROUPS_KEY) ?? 'null');
+    if (Array.isArray(stored)) {
+      return new Set(GROUP_ORDER.filter((group) => stored.includes(group)));
+    }
+  } catch {
+    // Kaputter Eintrag oder kein Speicher (privater Modus): Anfangszustand
+  }
+  return new Set(INITIALLY_CLOSED);
+}
+
+function saveClosedGroups(closed: Set<CollectionGroup>): void {
+  try {
+    localStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify([...closed]));
+  } catch {
+    // Ohne Speicher gilt der Zustand nur bis zum Neuladen
+  }
+}
 // Alle Online-Spiele aus der Lobby-Liste: führen in die Lobbys, externe direkt zum Anbieter
 // Imposter gibt es zusätzlich lokal an einem Handy (ohne Lobby), direkt nach dem Online-Spiel
 const MULTIPLAYER_ITEMS: CollectionItem[] = GAMES.flatMap((game): CollectionItem[] => {
@@ -151,7 +174,7 @@ export class Collection {
     },
     ...MULTIPLAYER_ITEMS,
   ];
-  private readonly closed = signal(new Set<CollectionGroup>(INITIALLY_CLOSED));
+  private readonly closed = signal(loadClosedGroups());
 
   readonly filteredItems = computed(() => {
     const searchTerm = this.searchTerm().trim().toLowerCase();
@@ -191,6 +214,7 @@ export class Collection {
       const next = new Set(closed);
       if (open) next.delete(title);
       else next.add(title);
+      saveClosedGroups(next);
       return next;
     });
   }
