@@ -5,7 +5,7 @@ import { DECOR_OPTIONS, THEME_OPTIONS, ThemeService } from '../../services/theme
 import { PushService } from '../../services/push.service';
 import { PwaService } from '../../services/pwa.service';
 import { FeedbackService } from '../../services/feedback.service';
-// Wird bei npm run deploy hochgezählt (predeploy in package.json)
+// Wird beim Release hochgezählt (release:patch/minor/major in package.json)
 import { version } from '../../../../package.json';
 
 @Component({
@@ -21,6 +21,11 @@ export class Settings {
   readonly push = inject(PushService);
   readonly pwa = inject(PwaService);
   readonly feedback = inject(FeedbackService);
-  // 5.2.0 → 5.2
-  readonly version = version.split('.').slice(0, 2).join('.');
+  readonly version = displayVersion(version);
+}
+
+// 6.0.0 → 6.0, Bugfix-Releases mit Patch: 6.0.1 → 6.0.1
+export function displayVersion(full: string): string {
+  const [major, minor, patch] = full.split('.');
+  return patch && patch !== '0' ? `${major}.${minor}.${patch}` : `${major}.${minor}`;
 }

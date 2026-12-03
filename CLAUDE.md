@@ -21,8 +21,12 @@ Vom Owner dauerhaft freigegeben: Pushen und Deployen ohne Rückfrage, immer vom 
 1. Auf `new-games` committen und pushen.
 2. PR `new-games` → `main` öffnen und mergen (über `gh api`, falls `gh pr` / `npm run ship`
    nicht gehen).
-3. Auf `main` (aktueller Stand von `origin/main`) `npm run deploy` ausführen: zählt die
-   Version hoch (`npm version minor`), baut und veröffentlicht auf GitHub Pages (`gh-pages`).
+3. Auf `main` (aktueller Stand von `origin/main`) das passende Release ausführen – es zählt
+   die Version hoch, baut und veröffentlicht auf GitHub Pages (`gh-pages`):
+   - `npm run release:patch` für Bugfixes und kleine Korrekturen,
+   - `npm run release:minor` für neue Funktionen (`npm run deploy` ist dasselbe),
+   - `npm run release:major` nur für große Releases, die der Owner so haben will.
+   Nur Doku (README, CHANGELOG, CLAUDE.md) braucht kein Release.
 4. Ist der direkte Push von `main` blockiert, den Versions-Commit nach `new-games`
    vorspulen, pushen und per zweitem PR nach `main` mergen.
 5. Zurück auf `new-games`.
@@ -35,5 +39,6 @@ Voraussetzungen:
 - Vor dem Deploy: `npm test` und `npm run build` müssen fehlerfrei laufen.
 - Datenbankänderungen als Migration in `supabase/migrations/` ablegen und im Live-Projekt
   einspielen, bevor das Frontend, das sie braucht, live geht.
-- Können Versions-Tags (`v5.xx.0`) nicht gepusht werden, dem Owner den Befehl zum
+- Jedes Release in `CHANGELOG.md` eintragen (Versionsschema steht dort).
+- Können Versions-Tags (`v6.x.y`) nicht gepusht werden, dem Owner den Befehl zum
   Nachziehen nennen.

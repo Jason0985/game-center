@@ -13,6 +13,18 @@ export interface FriendRelation {
   outgoing: boolean;
 }
 
+// Direktvergleich mit einem Freund (friend_head_to_head): gemeinsame Online-Spiele
+export interface HeadToHead {
+  played: number;
+  my_wins: number;
+  their_wins: number;
+  // Besser bzw. schlechter platziert als der Freund
+  ahead: number;
+  behind: number;
+  last_played: string | null;
+  games: { game_key: string; played: number; my_wins: number; their_wins: number }[];
+}
+
 interface FriendshipRow {
   id: string;
   requester_id: string;
@@ -78,6 +90,38 @@ export class FriendsService {
     return error
       ? failure('Freundschaftsanfrage konnte nicht gesendet werden.', error)
       : { ok: true };
+  }
+
+  // Eingehende Anfrage annehmen oder ablehnen (ablehnen löscht sie, dann kann später neu
+  // angefragt werden). Die Benachrichtigungen räumt die Datenbank auf.
+  async answerRequest(friendshipId: string, accept: boolean): Promise<ActionResult> {
+    const request = accept
+      ? supabase
+          .from('friendships')
+          .update({ status: 'accepted', updated_at: new Date().toISOString() })
+      : supabase.from('friendships').delete();
+
+    const { data, error } = await request
+      .eq('id', friendshipId)
+      .eq('status', 'pending')
+      .select('id');
+
+    if (error) {
+      return failure('Freundschaftsanfrage konnte nicht beantwortet werden.', error);
+    }
+    return data?.length
+      ? { ok: true }
+      : { ok: false, message: 'Diese Anfrage ist nicht mehr offen.' };
+  }
+
+  // null = Laden fehlgeschlagen
+  async headToHead(friendId: string): Promise<HeadToHead | null> {
+    const { data, error } = await supabase.rpc('friend_head_to_head', { p_friend_id: friendId });
+    if (error) {
+      console.error('Direktvergleich konnte nicht geladen werden.', error);
+      return null;
+    }
+    return data as HeadToHead;
   }
 
   // Freund entfernen (oder offene Anfrage zurückziehen)

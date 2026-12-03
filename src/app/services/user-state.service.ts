@@ -4,7 +4,13 @@ import { SessionService } from './session.service';
 import { AppErrorService } from './app-error.service';
 import { describeSupabaseError } from './supabase-errors';
 
-export type UserStateKey = 'paddle' | 'arrival-planner' | 'arrival-planner-train';
+export type UserStateKey =
+  | 'paddle'
+  | 'arrival-planner'
+  | 'arrival-planner-train'
+  | 'tt-counter'
+  | 'tt-tournament'
+  | 'imposter-local';
 
 // Werkzeug-Stände im Konto (Tabelle user_app_state); localStorage bleibt Zwischenspeicher
 // für Gäste und offline

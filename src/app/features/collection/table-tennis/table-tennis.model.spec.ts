@@ -9,6 +9,8 @@ import {
   Side,
   tournamentRounds,
   tournamentSummary,
+  parseCounterMatch,
+  parseTournament,
 } from './table-tennis.model';
 
 const match = (rallies: Side[], bestOf = 3): CounterMatch => ({
@@ -202,5 +204,23 @@ describe('tournament', () => {
       'Halbfinale',
       'Finale',
     ]);
+  });
+});
+
+describe('Stand aus dem Konto', () => {
+  it('nimmt nur gültige Zähler-Stände', () => {
+    const match = { names: ['A', 'B'], bestOf: 3, firstServer: 1, rallies: [0, 1, 1] };
+    expect(parseCounterMatch(match)).toEqual(match);
+    expect(parseCounterMatch({ ...match, bestOf: 4 })).toBeNull();
+    expect(parseCounterMatch({ ...match, rallies: [2] })).toBeNull();
+    expect(parseCounterMatch(null)).toBeNull();
+  });
+
+  it('nimmt Turniere und „kein Turnier“', () => {
+    const tournament = { players: ['A', 'B'], bestOf: 3, draw: [0, 1], results: {} };
+    expect(parseTournament({ tournament })).toEqual({ tournament });
+    expect(parseTournament({ tournament: null })).toEqual({ tournament: null });
+    expect(parseTournament({ tournament: { players: 'kaputt' } })).toBeNull();
+    expect(parseTournament({})).toBeNull();
   });
 });

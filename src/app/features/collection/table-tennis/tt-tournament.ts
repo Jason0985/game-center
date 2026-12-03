@@ -9,6 +9,7 @@ import {
   BEST_OF_OPTIONS,
   createTournament,
   loadLocal,
+  parseTournament,
   roundName,
   saveLocal,
   setResult,
@@ -21,6 +22,7 @@ import {
   tournamentSummary,
 } from './table-tennis.model';
 import { TtResultSheet, TtResultSheetData } from './tt-result-sheet';
+import { UserStateService } from '../../../services/user-state.service';
 
 // v2: Ergebnisse als Punkte je Satz statt nur Sätze
 const STORAGE_KEY = 'game-center-tt-tournament-v2';
@@ -36,6 +38,7 @@ const defaultName = (index: number) => `Spieler ${index + 1}`;
 export class TtTournament {
   private readonly dialog = inject(MatDialog);
   private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly userState = inject(UserStateService);
 
   readonly bestOfOptions = BEST_OF_OPTIONS;
   readonly minPlayers = TOURNAMENT_MIN_PLAYERS;
@@ -62,6 +65,20 @@ export class TtTournament {
     return { done: games.filter((game) => game.score).length, total: games.length };
   });
   constructor() {
+    // Mit Konto: Turnier im Konto (gewinnt beim Öffnen), sonst nur lokal
+    this.userState.connect<{ tournament: Tournament }>(
+      'tt-tournament',
+      () => {
+        const tournament = this.tournament();
+        return tournament ? { tournament } : null;
+      },
+      (value) => {
+        const stored = parseTournament(value);
+        if (stored) this.tournament.set(stored.tournament);
+      },
+    );
+    // Erster Lauf ist das Laden selbst: nicht gleich ins Konto schreiben
+    let loaded = false;
     effect(() => {
       const tournament = this.tournament();
       if (tournament) saveLocal(STORAGE_KEY, tournament);
@@ -69,6 +86,8 @@ export class TtTournament {
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch {}
+      if (loaded) this.userState.save('tt-tournament', { tournament });
+      loaded = true;
     });
   }
 

@@ -292,6 +292,42 @@ export function tournamentSummary(tournament: Tournament): TournamentSummary | n
   };
 }
 
+// Stand aus dem Konto prüfen (user_app_state); Unpassendes = null, dann bleibt der lokale
+const isSide = (value: unknown): value is Side => value === 0 || value === 1;
+
+export function parseCounterMatch(value: unknown): CounterMatch | null {
+  const match = value as Partial<CounterMatch> | null;
+  if (
+    !match ||
+    !Array.isArray(match.names) ||
+    match.names.length !== 2 ||
+    !match.names.every((name) => typeof name === 'string') ||
+    !BEST_OF_OPTIONS.includes(match.bestOf as never) ||
+    !isSide(match.firstServer) ||
+    !Array.isArray(match.rallies) ||
+    !match.rallies.every(isSide)
+  ) {
+    return null;
+  }
+  return match as CounterMatch;
+}
+
+// Im Konto als { tournament }, weil „kein Turnier“ (null) auch ein Stand ist
+export function parseTournament(value: unknown): { tournament: Tournament | null } | null {
+  if (!value || typeof value !== 'object' || !('tournament' in value)) return null;
+  const tournament = (value as { tournament: unknown }).tournament as Tournament | null;
+  if (tournament === null) return { tournament: null };
+  const ok =
+    typeof tournament === 'object' &&
+    Array.isArray(tournament.players) &&
+    tournament.players.every((name) => typeof name === 'string') &&
+    typeof tournament.bestOf === 'number' &&
+    Array.isArray(tournament.draw) &&
+    !!tournament.results &&
+    typeof tournament.results === 'object';
+  return ok ? { tournament } : null;
+}
+
 // Lokal speichern (Gäste, offline); kaputte oder fehlende Daten = Standard
 export function loadLocal<T>(key: string, fallback: T): T {
   try {

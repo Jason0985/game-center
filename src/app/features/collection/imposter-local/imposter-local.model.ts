@@ -160,3 +160,26 @@ export function restoreLocalState(raw: unknown): LocalState {
       : { kind: 'setup' },
   };
 }
+
+// Was ins Konto geht: Spieler, Einstellungen und zuletzt gespielte Wörter – nicht die laufende
+// Runde (das geheime Wort bleibt auf dem Handy, das gerade herumgeht)
+export type LocalAccountState = Pick<LocalState, 'players' | 'settings' | 'recent'>;
+
+export const accountStateOf = (state: LocalState): LocalAccountState => ({
+  players: state.players,
+  settings: state.settings,
+  recent: state.recent,
+});
+
+// Stand aus dem Konto übernehmen. Ändern sich dabei die Spieler, passt eine laufende Runde
+// nicht mehr: dann zurück zur Einrichtung.
+export function applyAccountState(state: LocalState, value: unknown): LocalState {
+  if (!value || typeof value !== 'object') return state;
+  const stored = restoreLocalState(value);
+  const samePlayers =
+    stored.players.length === state.players.length &&
+    stored.players.every((name, i) => name === state.players[i]);
+  return samePlayers
+    ? { ...state, settings: stored.settings, recent: stored.recent }
+    : { ...state, ...accountStateOf(stored), round: null, phase: { kind: 'setup' } };
+}
