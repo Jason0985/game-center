@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.0.1 – 3. Dezember 2026
+
+- Homescreen aktualisiert: „Neu in 6.0“ statt des veralteten Entwicklungsstands, Hilfetexte
+  auf dem aktuellen Stand (Am Tisch spielen, Routen-Check, Freunde, Mitteilungen).
+
 ## 6.0.0 – 3. Dezember 2026
 
 Das große Aufräum-Release: Freunde komplett, alle Werkzeuge im Konto und ein neues

@@ -98,6 +98,24 @@
       </div>
     </section>
 
+    <section class="ui-section" aria-labelledby="home-news-title">
+      <h2 id="home-news-title" class="ui-section-title">Neu in {{ releaseNotes.version }}</h2>
+      <div class="ui-group ui-group--icons">
+        @for (item of releaseNotes.highlights; track item.title) {
+          <a class="ui-row" [routerLink]="item.link ?? '/'">
+            <span class="ui-row-icon" [style.--tile]="item.tile">
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            </span>
+            <span class="ui-row-text">
+              <span class="ui-row-title">{{ item.title }}</span>
+              <span class="ui-row-sub">{{ item.text }}</span>
+            </span>
+            <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        }
+      </div>
+    </section>
+
     <!-- Kurze Erklärung der App: Themen zum Aufklappen, immer nur eins offen -->
     <section class="ui-section" aria-labelledby="home-help-title">
       <h2 id="home-help-title" class="ui-section-title">So funktioniert's</h2>
@@ -110,7 +128,7 @@
             <span class="ui-row-text">
               <span class="ui-row-title">Was kann ich spielen?</span>
               <span class="ui-row-sub"
-                >{{ games.length }} Spiele online, Blackjack auch allein</span
+                >{{ onlineGames }} Spiele online, dazu Monopoly über richup.io</span
               >
             </span>
             <mat-icon class="ui-chevron help-chevron" aria-hidden="true">expand_more</mat-icon>
@@ -195,32 +213,6 @@
           </span>
           <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
         </a>
-      </div>
-    </section>
-
-    <section class="ui-section" aria-labelledby="home-status-title">
-      <h2 id="home-status-title" class="ui-section-title">Entwicklungsstand</h2>
-      <div class="ui-group">
-        <div class="ui-row">
-          <span class="ui-row-text">
-            <span class="ui-row-title">Bereits verfügbar</span>
-            <span class="ui-row-sub">
-              Konto &amp; Profil, Freunde, Live-Benachrichtigungen, Ranking, F1-Strategie,
-              Multiplayer (Flip 7, Skip-Bo, UNO) und Statistik. Paddle Tabelle und Ankunftsplaner
-              speichern mit Konto in der Cloud.
-            </span>
-          </span>
-        </div>
-        <div class="ui-row">
-          <span class="ui-row-text">
-            <span class="ui-row-title">Neu</span>
-            <span class="ui-row-sub">
-              Push-Nachrichten aufs Handy, einstellbar pro Art. Installierbar als App mit
-              Offline-Start und Hinweis auf neue Versionen. Skip-Bo mit einstellbarer Kartenzahl im
-              Spielstapel (5–50).
-            </span>
-          </span>
-        </div>
       </div>
     </section>
   </div>

@@ -5,6 +5,7 @@ import { SessionService } from '../../services/session.service';
 import { PwaService } from '../../services/pwa.service';
 import { GameResult, GameResultsService, resultGameName } from '../profile/stats/game-stats';
 import { GAMES } from '../multiplayer/lobby.model';
+import { RELEASE_NOTES } from '../../release-notes';
 
 interface HelpTopic {
   icon: string;
@@ -25,19 +26,21 @@ const HELP_TOPICS: HelpTopic[] = [
     points: [
       'Mit Konto eröffnest du eine Lobby und lädst Freunde ein – oder teilst Code bzw. Link.',
       'Ohne Konto trittst du mit dem Code als Gast bei.',
-      'Der Host wählt das Spiel. Sobald alle bereit sind, kann er starten.',
-      'Jeder spielt am eigenen Handy, alles läuft live.',
+      'Der Host wählt das Spiel und stellt es über „Einstellungen“ ein. Sobald alle bereit sind, kann er starten.',
+      'Jeder spielt am eigenen Handy, alles läuft live – mit Chat und Reaktionen.',
+      'Bei Imposter und Werwölfe ist die App der Erzähler: Geheimes sieht nur, wer es sehen darf.',
     ],
     link: { label: 'Zu den Lobbys', path: '/multiplayer' },
   },
   {
-    icon: 'leaderboard',
+    icon: 'table_restaurant',
     tile: 'var(--tile-blue)',
-    title: 'Ranking am Tisch',
-    sub: 'Punkte für Spiele mit echten Karten',
+    title: 'Am Tisch spielen',
+    sub: 'Ranking, Imposter an einem Handy, Tischtennis',
     points: [
-      'Spieler anlegen, nach jeder Runde Punkte eintragen.',
-      'Die Rangliste sortiert sich selbst, am Ende gibt es den Endstand.',
+      'Ranking: Spieler anlegen, nach jeder Runde Punkte eintragen – am Ende gibt es den Endstand.',
+      'Imposter lokal: Namen eintragen, das Handy reihum weitergeben, jeder deckt seine Karte auf.',
+      'Tischtennis: Punkte und Sätze zählen oder ein K.-o.-Turnier ausspielen.',
     ],
     link: { label: 'Neues Ranking', path: '/ranking' },
   },
@@ -45,9 +48,10 @@ const HELP_TOPICS: HelpTopic[] = [
     icon: 'apps',
     tile: 'var(--tile-green)',
     title: 'Sammlung & Werkzeuge',
-    sub: 'F1-Strategie, Paddle Tabelle, Ankunftsplaner',
+    sub: 'Routen-Check, F1-Strategie, Paddle Tabelle und mehr',
     points: [
-      'Helfer für bestimmte Spiele und Abende.',
+      'Alle Spiele und Helfer an einem Ort, nach Bereichen sortiert und durchsuchbar.',
+      'Routen-Check meldet Stau, Baustellen und Sperrungen auf deinen Strecken.',
       'Mit Konto liegen Paddle Tabelle, Tischtennis, Imposter lokal und Ankunftsplaner in der Cloud – auf jedem Gerät gleich.',
     ],
     link: { label: 'Zur Sammlung', path: '/collection' },
@@ -58,8 +62,9 @@ const HELP_TOPICS: HelpTopic[] = [
     title: 'Konto, Freunde & Statistik',
     sub: 'Was du mit einem Konto zusätzlich hast',
     points: [
-      'Freunde hinzufügen und direkt in die Lobby einladen.',
-      'Tippe auf einen Freund für den Direktvergleich: wer wie oft gewonnen hat.',
+      'Freunde suchen und anfragen; Anfragen im Profil oder in den Mitteilungen beantworten.',
+      'Freunde direkt in die Lobby einladen.',
+      'Tippe auf einen Freund für den Direktvergleich: wer bei welchem Spiel öfter gewinnt.',
       'Deine Online-Spiele zählen in der Statistik: Siege, Serien, Spieleabende.',
     ],
     link: { label: 'Zum Profil', path: '/profile' },
@@ -71,7 +76,8 @@ const HELP_TOPICS: HelpTopic[] = [
     sub: 'Installieren und nichts verpassen',
     points: [
       'Zum Home-Bildschirm hinzufügen: eigenes Icon, Vollbild, startet auch offline.',
-      'Push-Nachrichten bei Einladungen und wenn du dran bist – einstellbar.',
+      'Push-Nachrichten bei Einladungen, Freundschaftsanfragen und wenn du dran bist – einstellbar.',
+      'Gibt es eine neue Version, zeigt die App einen Hinweis zum Aktualisieren.',
     ],
     link: { label: 'Push-Nachrichten', path: '/settings/push' },
   },
@@ -93,6 +99,9 @@ export class Home {
   readonly gameName = resultGameName;
   readonly helpTopics = HELP_TOPICS;
   readonly games = GAMES;
+  // Ohne Monopoly (läuft extern auf richup.io)
+  readonly onlineGames = GAMES.filter((game) => !game.url).length;
+  readonly releaseNotes = RELEASE_NOTES;
   private readonly resultsService = inject(GameResultsService);
 
   constructor() {

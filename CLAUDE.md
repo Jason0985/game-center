@@ -40,5 +40,6 @@ Voraussetzungen:
 - Datenbankänderungen als Migration in `supabase/migrations/` ablegen und im Live-Projekt
   einspielen, bevor das Frontend, das sie braucht, live geht.
 - Jedes Release in `CHANGELOG.md` eintragen (Versionsschema steht dort).
+- Bei Minor- und Major-Releases auch `src/app/release-notes.ts` anpassen (Homescreen „Neu in …“).
 - Können Versions-Tags (`v6.x.y`) nicht gepusht werden, dem Owner den Befehl zum
   Nachziehen nennen.
