@@ -12,3 +12,28 @@ Rules:
 - For review impact on changed files, use `npx graphify review-delta --graph .graphify/graph.json` instead of generic traversal
 - Read `.graphify/GRAPH_REPORT.md` only for broad architecture review or when `query` / `path` / `explain` do not surface enough context
 - After modifying code files in this session, run `npx graphify hook-rebuild` to keep the graph current
+
+## Deployment und Pushes
+
+Vom Owner dauerhaft freigegeben: Pushen und Deployen ohne Rückfrage, immer vom Branch
+`new-games` aus. Ablauf für jedes Update:
+
+1. Auf `new-games` committen und pushen.
+2. PR `new-games` → `main` öffnen und mergen (über `gh api`, falls `gh pr` / `npm run ship`
+   nicht gehen).
+3. Auf `main` (aktueller Stand von `origin/main`) `npm run deploy` ausführen: zählt die
+   Version hoch (`npm version minor`), baut und veröffentlicht auf GitHub Pages (`gh-pages`).
+4. Ist der direkte Push von `main` blockiert, den Versions-Commit nach `new-games`
+   vorspulen, pushen und per zweitem PR nach `main` mergen.
+5. Zurück auf `new-games`.
+
+Voraussetzungen:
+- `src/environments/environment.ts` ist nicht versioniert. Vor dem Deploy prüfen, dass sie
+  auf das Live-Projekt `game-center-live` zeigt (gleiche Supabase-URL und Publishable-Key wie
+  im aktuellen `gh-pages`-Build). Mit der Vorlage aus `environment.example.ts` geht die
+  Live-Seite kaputt. Nie committen.
+- Vor dem Deploy: `npm test` und `npm run build` müssen fehlerfrei laufen.
+- Datenbankänderungen als Migration in `supabase/migrations/` ablegen und im Live-Projekt
+  einspielen, bevor das Frontend, das sie braucht, live geht.
+- Können Versions-Tags (`v5.xx.0`) nicht gepusht werden, dem Owner den Befehl zum
+  Nachziehen nennen.
