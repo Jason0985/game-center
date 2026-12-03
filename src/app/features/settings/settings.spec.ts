@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { displayVersion, Settings } from './settings';
+import { PwaService } from '../../services/pwa.service';
 
 describe('Settings', () => {
   let component: Settings;
@@ -20,6 +21,14 @@ describe('Settings', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('zeigt im Status, wenn eine neue Version bereitliegt', async () => {
+    const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text()).not.toContain('Neue Version bereit');
+    TestBed.inject(PwaService).updateReady.set(true);
+    await fixture.whenStable();
+    expect(text()).toContain('Neue Version bereit');
   });
 });
 

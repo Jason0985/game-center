@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.0.3 – 3. Dezember 2026
+
+- Der Banner „Neue Version verfügbar“ oben ist weg; er hat die Seite nach unten geschoben und
+  doppelt zur Mitteilung mit „Neu laden“ angezeigt, die bleibt. In den Einstellungen steht
+  unter „Status“, wenn eine neue Version bereitliegt.
+
 ## 6.0.2 – 3. Dezember 2026
 
 - „Zurück“ in Mitteilungen, Einstellungen und Push-Einstellungen führt zur Seite, von der

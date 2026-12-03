@@ -11,8 +11,8 @@ interface BeforeInstallPromptEvent extends Event {
 const UPDATE_CHECK_MS = 30 * 60 * 1000;
 // So kurz nach dem Start hat noch niemand etwas angefangen: neue Version gleich laden
 const STARTUP_MS = 8000;
-// Hinweis mit „Neu laden“: so lange sichtbar, und im Spiel alle paar Minuten erneut (dort
-// verdeckt der Tisch das Banner unter dem Kopf)
+// Hinweis mit „Neu laden“ (der einzige Update-Hinweis): so lange sichtbar, danach beim
+// Zurückkehren in die App bzw. im Spiel höchstens alle paar Minuten erneut
 const UPDATE_TOAST_MS = 20_000;
 const UPDATE_TOAST_AGAIN_MS = 10 * 60 * 1000;
 
@@ -90,8 +90,8 @@ export class PwaService {
       this.swUpdate.versionUpdates.subscribe((event) => {
         if (event.type !== 'VERSION_READY') return;
         this.updateReady.set(true);
-        // Neue Version still übernehmen, solange niemand mitten in etwas steckt; sonst bleibt
-        // das Banner „Neue Version verfügbar“ und beim nächsten Zurückkehren wird geladen
+        // Neue Version still übernehmen, solange niemand mitten in etwas steckt; sonst kommt
+        // die Mitteilung „Neue Version verfügbar“ und beim nächsten Zurückkehren wird geladen
         if (Date.now() - started < STARTUP_MS && canReloadQuietly()) {
           location.reload();
           return;

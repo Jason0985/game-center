@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { App } from './app';
 import { HeaderChatService } from './services/header-chat.service';
+import { PwaService } from './services/pwa.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -41,5 +42,14 @@ describe('App', () => {
     expect(button.nextElementSibling?.getAttribute('href')).toBe('/notifications');
     button.click();
     expect(open).toHaveBeenCalled();
+  });
+
+  it('zeigt bei neuer Version keinen Banner mehr (dafür gibt es die Mitteilung)', async () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.inject(PwaService).updateReady.set(true);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.app-banner')).toBeNull();
+    expect(compiled.textContent).not.toContain('Neue Version verfügbar');
   });
 });
