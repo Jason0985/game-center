@@ -132,12 +132,20 @@
         </div>
         <div class="ui-row">
           <span class="ui-row-text"><span class="ui-row-title">Status</span></span>
-          <span class="ui-row-value settings-status"><span></span>Bereit</span>
+          <span
+            class="ui-row-value settings-status"
+            [class.settings-status--update]="pwa.updateReady()"
+            ><span></span>{{ pwa.updateReady() ? 'Neue Version bereit' : 'Bereit' }}</span
+          >
         </div>
         <button type="button" class="ui-row" (click)="pwa.reload()">
           <span class="ui-row-text">
             <span class="ui-row-title">App neu laden</span>
-            <span class="ui-row-sub">Hilft, wenn etwas hängt oder veraltet aussieht</span>
+            <span class="ui-row-sub">{{
+              pwa.updateReady()
+                ? 'Lädt die neue Version'
+                : 'Hilft, wenn etwas hängt oder veraltet aussieht'
+            }}</span>
           </span>
           <mat-icon class="ui-chevron" aria-hidden="true">refresh</mat-icon>
         </button>
