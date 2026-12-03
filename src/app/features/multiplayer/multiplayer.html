@@ -132,7 +132,7 @@
               <p>Eröffne den ersten Raum für deine Spielrunde.</p>
             </div>
           } @else {
-            <div class="ui-group lobby-list" aria-label="Offene Lobbys">
+            <div class="ui-group lobby-list ui-stagger" aria-label="Offene Lobbys">
               @for (lobby of lobbies(); track lobby.id) {
                 <article class="lobby-card">
                   <div class="lobby-card-main">

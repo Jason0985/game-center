@@ -138,7 +138,7 @@
 
         @if (incoming().length || outgoing().length) {
           <h3 class="friends-subtitle">Anfragen</h3>
-          <div class="ui-group ui-group--avatars friends-requests">
+          <div class="ui-group ui-group--avatars friends-requests ui-stagger">
             @for (request of incoming(); track request.friendshipId) {
               @let name = request.profile.display_name || request.profile.username;
               <div class="ui-row friend-row">
@@ -164,7 +164,7 @@
                 </button>
                 <button
                   type="button"
-                  class="friend-accept"
+                  class="friend-accept ui-hit"
                   [disabled]="answering() !== null"
                   [attr.aria-label]="'Anfrage von ' + name + ' annehmen'"
                   (click)="answerRequest(request, true)"
@@ -188,7 +188,7 @@
                 </span>
                 <button
                   type="button"
-                  class="friend-withdraw"
+                  class="friend-withdraw ui-hit"
                   [disabled]="answering() !== null"
                   [attr.aria-label]="'Anfrage an ' + name + ' zurückziehen'"
                   (click)="withdrawRequest(request)"
@@ -201,7 +201,7 @@
           <h3 class="friends-subtitle">Deine Freunde</h3>
         }
 
-        <div class="ui-group ui-group--avatars" aria-live="polite">
+        <div class="ui-group ui-group--avatars ui-stagger" aria-live="polite">
           @if (friendsLoading()) {
             <app-skeleton-rows lead="avatar" label="Freunde werden geladen" />
           } @else if (!friends().length) {

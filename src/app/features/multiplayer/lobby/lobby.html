@@ -164,7 +164,7 @@
               @if (hasSettings()) {
                 <button
                   type="button"
-                  class="lobby-settings-chip"
+                  class="lobby-settings-chip ui-hit"
                   [disabled]="busy()"
                   [attr.aria-label]="'Einstellungen für ' + game()?.name"
                   (click)="openSettingsSheet()"

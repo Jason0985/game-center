@@ -43,3 +43,10 @@ Voraussetzungen:
 - Bei Minor- und Major-Releases auch `src/app/release-notes.ts` anpassen (Homescreen „Neu in …“).
 - Können Versions-Tags (`v6.x.y`) nicht gepusht werden, dem Owner den Befehl zum
   Nachziehen nennen.
+
+## Frontend: Bewegung und UX
+
+Bei jeder Arbeit im Frontend (neue Komponenten, Seiten, Sheets, Gesten, Animationen) den Skill
+`ux-motion` anwenden (`.claude/skills/ux-motion/SKILL.md`): 19 UX- und Animationsprinzipien
+mit den Kurven, Dauern und Bausteinen dieser App. Aussehen bleibt, wie es ist.
+
