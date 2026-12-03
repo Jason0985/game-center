@@ -1,9 +1,9 @@
 <div class="ui-page-root">
   <div class="ui-page">
     <header class="ui-page-head">
-      <a class="ui-back-link" appBackLink="/">
-        <mat-icon aria-hidden="true">chevron_left</mat-icon>Zurück
-      </a>
+      <button type="button" class="ui-back-link notifications-close" (click)="panel.hide()">
+        <mat-icon aria-hidden="true">expand_less</mat-icon>Zurück
+      </button>
       <h1 class="ui-large-title">Mitteilungen</h1>
     </header>
 

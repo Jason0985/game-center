@@ -265,3 +265,16 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+// Im Panel: der große Titel folgt nicht dem Scrollen der Seite darunter (scroll(root))
+.ui-large-title {
+  animation: none;
+}
+
+// „Zurück“ schließt das Panel: als Knopf, aber aussehen wie die anderen Zurück-Links
+.notifications-close {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}

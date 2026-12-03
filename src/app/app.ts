@@ -26,6 +26,8 @@ import {
 } from './ui/halloween/halloween-decor';
 
 import { NavigationHistory } from './services/navigation-history.service';
+import { NotificationsPanel } from './services/notifications-panel.service';
+import { NotificationsPanelView } from './features/notifications/notifications-panel';
 @Component({
   selector: 'app-root',
   imports: [
@@ -40,12 +42,14 @@ import { NavigationHistory } from './services/navigation-history.service';
     HalloweenBackdrop,
     HalloweenLights,
     HalloweenPumpkins,
+    NotificationsPanelView,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   readonly notifications = inject(NotificationsService);
+  readonly notificationsPanel = inject(NotificationsPanel);
   readonly headerChat = inject(HeaderChatService);
   readonly session = inject(SessionService);
   readonly pwa = inject(PwaService);

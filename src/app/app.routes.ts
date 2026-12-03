@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { lobbyGuard, roleGuard } from './role-guard';
 import { rankingResumeGuard } from './features/ranking/ranking-resume-guard';
+import { openNotificationsPanel } from './services/notifications-panel.guard';
 
 export const routes: Routes = [
   {
@@ -185,8 +186,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/licenses').then((module) => module.Licenses),
   },
   {
+    // Mitteilungen sind ein Panel über der aktuellen Seite. Links auf /notifications
+    // (Hinweise, Push-Nachrichten, „Alle“) öffnen es: mitten in der App über der Seite,
+    // beim direkten Aufruf über Home.
     path: 'notifications',
-    loadComponent: () =>
-      import('./features/notifications/notifications').then((module) => module.Notifications),
+    canActivate: [openNotificationsPanel],
+    children: [],
   },
 ];

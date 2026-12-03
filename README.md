@@ -35,7 +35,8 @@ Welche Version was gebracht hat, steht in [CHANGELOG.md](CHANGELOG.md).
   ablehnen, eigene zurückziehen. Direktvergleich mit jedem Freund
   (`friend_head_to_head`: gemeinsame Online-Spiele, Siege je Spiel).
 - Statistik: Siege, Serien, Spieleabende, Platzierungen, Lieblingsspiel.
-- Mitteilungen in der App und als Push-Nachricht (Einladungen, Anfragen, du bist dran).
+- Mitteilungen als Panel von oben über der aktuellen Seite und als Push-Nachricht
+  (Einladungen, Anfragen, du bist dran).
 
 ### Werkzeuge in der Sammlung
 

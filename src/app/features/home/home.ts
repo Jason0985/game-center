@@ -76,6 +76,7 @@ const HELP_TOPICS: HelpTopic[] = [
     sub: 'Installieren und nichts verpassen',
     points: [
       'Zum Home-Bildschirm hinzufügen: eigenes Icon, Vollbild, startet auch offline.',
+      'Die Glocke oben öffnet deine Mitteilungen über der Seite – nach oben wischen schließt sie.',
       'Push-Nachrichten bei Einladungen, Freundschaftsanfragen und wenn du dran bist – einstellbar.',
       'Gibt es eine neue Version, zeigt die App einen Hinweis zum Aktualisieren.',
     ],
