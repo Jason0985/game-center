@@ -7,10 +7,11 @@ import { PwaService } from '../../services/pwa.service';
 import { FeedbackService } from '../../services/feedback.service';
 // Wird beim Release hochgezählt (release:patch/minor/major in package.json)
 import { version } from '../../../../package.json';
+import { BackLink } from '../../ui/back-link';
 
 @Component({
   selector: 'app-settings',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink, BackLink],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.0.2 – 3. Dezember 2026
+
+- „Zurück“ in Mitteilungen, Einstellungen und Push-Einstellungen führt zur Seite, von der
+  man kam, statt immer zum Homescreen bzw. Profil. Direkt geöffnet (Link, Push-Nachricht)
+  geht es wie bisher zur Standard-Seite.
+
 ## 6.0.1 – 3. Dezember 2026
 
 - Homescreen aktualisiert: „Neu in 6.0“ statt des veralteten Entwicklungsstands, Hilfetexte

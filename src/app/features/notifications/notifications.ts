@@ -15,6 +15,7 @@ import { notificationLook } from './notification-types';
 import { SystemNotificationDialog } from './system-notification-dialog';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
 import { SkeletonRows } from '../../ui/skeleton-rows';
+import { BackLink } from '../../ui/back-link';
 
 const MARK_SEEN_DELAY_MS = 2000;
 const UNDO_TOAST_KEY = 'notification-undo';
@@ -37,7 +38,7 @@ interface DragState {
 
 @Component({
   selector: 'app-notifications',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink, SkeletonRows],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink, SkeletonRows, BackLink],
   templateUrl: './notifications.html',
   styleUrl: './notifications.scss',
 })
