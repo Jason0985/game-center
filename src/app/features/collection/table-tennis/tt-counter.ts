@@ -1,4 +1,4 @@
-import { Component, computed, effect, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import {
@@ -6,10 +6,12 @@ import {
   counterState,
   CounterMatch,
   loadLocal,
+  parseCounterMatch,
   saveLocal,
   setsToWin,
   Side,
 } from './table-tennis.model';
+import { UserStateService } from '../../../services/user-state.service';
 
 const STORAGE_KEY = 'game-center-tt-counter';
 const NEW_MATCH: CounterMatch = {
@@ -27,6 +29,7 @@ const NEW_MATCH: CounterMatch = {
   styleUrl: './tt-counter.scss',
 })
 export class TtCounter {
+  private readonly userState = inject(UserStateService);
   readonly bestOfOptions = BEST_OF_OPTIONS;
   readonly match = signal<CounterMatch>(loadLocal(STORAGE_KEY, NEW_MATCH));
   readonly state = computed(() => counterState(this.match()));
@@ -38,7 +41,23 @@ export class TtCounter {
   readonly sides = computed<Side[]>(() => (this.swapped() ? [1, 0] : [0, 1]));
 
   constructor() {
-    effect(() => saveLocal(STORAGE_KEY, this.match()));
+    // Mit Konto: Stand im Konto (gewinnt beim Öffnen), sonst nur lokal
+    this.userState.connect<CounterMatch>(
+      'tt-counter',
+      () => (this.match() === NEW_MATCH ? null : this.match()),
+      (value) => {
+        const match = parseCounterMatch(value);
+        if (match) this.match.set(match);
+      },
+    );
+    // Erster Lauf ist das Laden selbst: nicht gleich ins Konto schreiben
+    let loaded = false;
+    effect(() => {
+      const match = this.match();
+      saveLocal(STORAGE_KEY, match);
+      if (loaded) this.userState.save('tt-counter', match);
+      loaded = true;
+    });
   }
 
   point(side: Side): void {

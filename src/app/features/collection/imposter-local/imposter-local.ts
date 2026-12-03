@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { supabase } from '../../../supabase.client';
 import { FeedbackService } from '../../../services/feedback.service';
+import { UserStateService } from '../../../services/user-state.service';
 import { categoryLabel, IMPOSTER_CATEGORIES } from '../../multiplayer/imposter/imposter.model';
 import {
   dealRound,
@@ -16,6 +17,9 @@ import {
   parseWordList,
   rememberWord,
   restoreLocalState,
+  accountStateOf,
+  applyAccountState,
+  LocalAccountState,
   turnOrder,
 } from './imposter-local.model';
 
@@ -49,6 +53,7 @@ function writeJson(key: string, value: unknown): void {
 })
 export class ImposterLocal {
   private readonly feedback = inject(FeedbackService);
+  private readonly userState = inject(UserStateService);
 
   readonly categories = IMPOSTER_CATEGORIES;
   readonly categoryLabel = categoryLabel;
@@ -91,8 +96,27 @@ export class ImposterLocal {
     };
   });
 
+  // Nur Spieler, Einstellungen und gespielte Wörter gehen ins Konto; ändert sich nur die
+  // Runde, wird nichts hochgeladen
+  private readonly accountState = computed(() => accountStateOf(this.state()), {
+    equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  });
+
   constructor() {
     effect(() => writeJson(STATE_KEY, this.state()));
+    // Mit Konto: Spielerliste und Einstellungen auf allen Geräten
+    this.userState.connect<LocalAccountState>(
+      'imposter-local',
+      () => (this.players().length ? this.accountState() : null),
+      (value) => this.state.update((state) => applyAccountState(state, value)),
+    );
+    // Erster Lauf ist das Laden selbst: nicht gleich ins Konto schreiben
+    let loaded = false;
+    effect(() => {
+      const account = this.accountState();
+      if (loaded) this.userState.save('imposter-local', account);
+      loaded = true;
+    });
     void this.loadWords();
   }
 

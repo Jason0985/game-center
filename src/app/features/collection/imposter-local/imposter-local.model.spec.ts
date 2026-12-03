@@ -1,5 +1,7 @@
 import {
+  applyAccountState,
   dealRound,
+  initialLocalState,
   imposterCount,
   LOCAL_DEFAULT_SETTINGS,
   LocalWord,
@@ -81,5 +83,31 @@ describe('Imposter lokal', () => {
     expect(restored.round).toBeNull();
     expect(restored.phase).toEqual({ kind: 'setup' });
     expect(restoreLocalState('quatsch').players).toEqual([]);
+  });
+
+  it('übernimmt Spieler und Einstellungen aus dem Konto', () => {
+    const playing = {
+      ...initialLocalState(),
+      players: ['A', 'B', 'C'],
+      round: { word: words[0], imposters: [1], starter: 0 },
+      phase: { kind: 'play' as const },
+    };
+    // Gleiche Spieler: Runde läuft weiter, Einstellungen kommen aus dem Konto
+    const same = applyAccountState(playing, {
+      players: ['A', 'B', 'C'],
+      settings: { hints: false },
+      recent: ['Hund'],
+    });
+    expect(same.phase).toEqual({ kind: 'play' });
+    expect(same.settings.hints).toBe(false);
+    expect(same.recent).toEqual(['Hund']);
+
+    // Andere Spieler: zurück zur Einrichtung
+    const other = applyAccountState(playing, { players: ['X', 'Y', 'Z'] });
+    expect(other.players).toEqual(['X', 'Y', 'Z']);
+    expect(other.round).toBeNull();
+    expect(other.phase).toEqual({ kind: 'setup' });
+
+    expect(applyAccountState(playing, null)).toBe(playing);
   });
 });

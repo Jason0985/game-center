@@ -60,6 +60,65 @@
   padding-right: 6px;
 }
 
+.friends-subtitle {
+  margin: 4px 4px 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.friends-requests {
+  margin-bottom: 16px;
+}
+
+// Name eines Freundes: öffnet den Direktvergleich
+.friend-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-open:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.friend-accept,
+.friend-withdraw {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.friend-accept {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.friend-withdraw {
+  background: var(--color-fill);
+  color: var(--color-text);
+}
+
+.friend-accept:disabled,
+.friend-withdraw:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .friends-message {
   margin: 0;
   padding: 16px;

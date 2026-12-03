@@ -1,7 +1,60 @@
 # Game Center
 
-Game Center ist eine Angular-PWA zum Verwalten von Spielern, Rankings und
-verschiedenen Brettspielen. Das Angular-Projekt liegt direkt im Repository-Root.
+Game Center ist eine Angular-PWA für Spieleabende: Online-Spiele in Lobbys, Punkte und
+Ranglisten für Spiele am Tisch, Freunde und Statistik sowie eine Sammlung von Werkzeugen.
+Das Backend ist Supabase (Auth, Postgres mit RLS, Realtime, Edge Functions). Das
+Angular-Projekt liegt direkt im Repository-Root.
+
+Welche Version was gebracht hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+## Funktionsumfang
+
+### Online spielen (Lobby)
+
+- Lobby eröffnen, Freunde direkt einladen oder Code bzw. Link teilen; ohne Konto als Gast
+  beitreten. Lobby-Chat mit Lesebestätigungen und Spielvorschlägen, Reaktionen im Spiel.
+- Spiele: Flip 7, Skip-Bo, Uno, Blackjack, Nimm 6, Skyjo, Kniffel, Mensch ärgere dich
+  nicht, Imposter, Werwölfe; Monopoly als Link zu richup.io.
+- Der Host wählt das Spiel, Einstellungen öffnen sich über „⚙ Einstellungen“ an der
+  Spielkarte. Alle Regeln laufen in der Datenbank (security-definer-Funktionen), Clients
+  sehen nur, was sie sehen dürfen – bei Imposter und Werwölfe liefert das `imposter_load`
+  bzw. `werwolf_load`.
+- Siege zählen in der Statistik und für den Abend-Sieger der Lobby.
+
+### Am Tisch
+
+- **Ranking:** Spieler anlegen, Punkte je Runde, Endstand; mit Konto in `ranking_games`.
+- **Imposter lokal:** ein Handy wird herumgereicht, ohne Lobby und ohne Anmeldung.
+- **Tischtennis:** Punktezähler mit Aufschlaganzeige und K.-o.-Turnier.
+- **Paddle Tabelle:** Siege und Schulden einer Paddle-Runde.
+
+### Konto, Freunde, Statistik
+
+- Registrierung und Anmeldung über Supabase Auth, Profil mit Anzeigename, Konto löschen.
+- Freunde suchen und anfragen; Anfragen im Profil oder in den Mitteilungen annehmen bzw.
+  ablehnen, eigene zurückziehen. Direktvergleich mit jedem Freund
+  (`friend_head_to_head`: gemeinsame Online-Spiele, Siege je Spiel).
+- Statistik: Siege, Serien, Spieleabende, Platzierungen, Lieblingsspiel.
+- Mitteilungen in der App und als Push-Nachricht (Einladungen, Anfragen, du bist dran).
+
+### Werkzeuge in der Sammlung
+
+- Routen-Check (Stau, Baustellen, Sperrungen; nach Rapla-Stundenplan, pausierbar),
+  Ankunftsplaner, F1-Strategie, Rennergebnisse (OCR-Import), Bauplaner.
+- Einige Werkzeuge sind nur für bestimmte Rollen sichtbar (Rollenverwaltung im Admin-Bereich).
+
+### Gespeichert im Konto
+
+Paddle Tabelle, Ankunftsplaner, Tischtennis (Zähler und Turnier) und die Spielerliste von
+Imposter lokal liegen mit Konto in `user_app_state` und sind auf allen Geräten gleich.
+`localStorage` bleibt Zwischenspeicher für Gäste und offline; beim Anmelden gewinnt der
+Stand im Konto. Gerätebezogene Kleinigkeiten (z. B. auf- und zugeklappte Abschnitte der
+Sammlung) bleiben nur im Browser.
+
+### App
+
+- PWA mit Service Worker: installierbar, startet offline, Update-Hinweis bei neuer Version.
+- Helles und dunkles Schema, saisonale Deko (Weihnachten, Halloween).
 
 ## Entwicklung
 
@@ -12,97 +65,67 @@ npm start
 
 Die App ist danach unter `http://localhost:4200/` erreichbar.
 
-Für die lokale Supabase-Konfiguration wird die von Git ignorierte Datei
-`src/environments/environment.ts` benötigt. Als Vorlage dient
-`src/environments/environment.example.ts`. Der verwendete Key muss ein
+Für Supabase wird die von Git ignorierte Datei `src/environments/environment.ts`
+benötigt; Vorlage ist `src/environments/environment.example.ts`. Der Key muss ein
 Supabase-Publishable-Key sein, niemals ein `service_role`-Key.
 
-## Build, Tests und Deployment
+## Tests, Build und Release
 
 ```bash
-npm run build
 npm test
-npm run deploy
+npm run build
 ```
 
-Der Produktionsbuild wird unter `dist/frontend` erzeugt. `npm run deploy` baut
-die App mit dem GitHub-Pages-Unterpfad `/game-center/` und veröffentlicht
-`dist/frontend/browser` auf dem Branch `gh-pages`.
+Releases folgen **Major.Minor.Patch** (Details in [CHANGELOG.md](CHANGELOG.md)):
 
-In GitHub unter **Settings > Pages** auswählen:
+| Befehl                  | Wann                     | Beispiel      |
+| ----------------------- | ------------------------ | ------------- |
+| `npm run ship -- patch` | Bugfix, kleine Korrektur | 6.0.0 → 6.0.1 |
+| `npm run ship -- minor` | neue Funktion (Standard) | 6.0.1 → 6.1.0 |
+| `npm run ship -- major` | großes Release           | 6.1.0 → 7.0.0 |
 
-- **Source:** Deploy from a branch
-- **Branch:** `gh-pages`
-- **Folder:** `/ (root)`
+`npm run ship` mergt den aktuellen Branch per PR in `main`, wechselt auf `main` und führt
+`npm run release:<art>` aus: Version hochzählen (Commit und Tag), mit dem
+GitHub-Pages-Unterpfad `/game-center/` bauen, `dist/frontend/browser` auf `gh-pages`
+veröffentlichen und `main` samt Tag pushen. Danach geht es zurück auf den Branch.
 
-Der Produktionsbuild verwendet den Live-Unterpfad `/game-center/`.
+Vor einem Release muss `environment.ts` auf das Live-Projekt zeigen. GitHub Pages:
+**Settings > Pages**, Source „Deploy from a branch“, Branch `gh-pages`, Ordner `/ (root)`.
+Für direkte Aufrufe tieferer Seiten legt der Deploy eine `404.html` an, die die App lädt.
 
-## Aktueller Funktionsumfang
+## Supabase
 
-### Funktioniert
+- Projekte: `game-center-live` (Produktion) und `game-center-beta` (Staging, derzeit nicht
+  auf dem aktuellen Stand).
+- `supabase/migrations/20260918220000_core_schema.sql` baut alles auf einem leeren Projekt
+  auf und lässt sich gefahrlos erneut ausführen. Jede Änderung kommt als eigene Datei
+  `<JJJJMMTTHHMMSS>_<was>.sql` daneben und wird in dieser Reihenfolge ausgeführt.
+- Datenbankänderungen zuerst im Live-Projekt einspielen, dann das Frontend veröffentlichen,
+  das sie braucht.
+- Edge Functions in `supabase/functions`: `send-push`, `delete-account`, `route-traffic`,
+  `train-connections`, `rapla-lectures`, `race-result-ocr`.
+- Push braucht die Vault-Secrets `project_url` und `push_webhook_secret` sowie die
+  Edge-Function-Secrets `PUSH_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+  (siehe Abschnitt Push im Core-Schema).
 
-- Registrierung und Anmeldung über Supabase Auth
-- Profile mit Benutzername und Anzeigename
-- Suche nach anderen Profilen über Benutzername oder Anzeigename
-- Ranking-Spiele werden für angemeldete Nutzer in `ranking_games` gespeichert
-- Paddle-Table-Spiel mit lokaler Spielerliste und Schuldenverwaltung
-- Rede-Spiele in der Lobby: Imposter (eigene Wortliste mit Imposter-Tipps in
-  `imposter_words`, Tipps und Kategorie abschaltbar) und Werwölfe (App als Erzähler,
-  Seherin, Hexe, Jäger); Geheimnisse liefert nur `imposter_load` bzw. `werwolf_load`
-- Angular-PWA mit Service Worker und GitHub-Pages-Deployment
+Die GitHub-Pages-URL ist kein Zugriffsschutz: Alles, was im Browser läuft, ist einsehbar.
+Berechtigungen setzen RLS und die Datenbankfunktionen durch.
 
-### Noch nicht fertig
+## Noch offen
 
-Paddle-Table-Daten liegen noch im `localStorage` und werden nicht zwischen
-Geräten synchronisiert. Beim Löschen der Browserdaten können sie verloren gehen.
-
-- Freundschaftsanfragen können gesucht, aber noch nicht erfolgreich hinzugefügt
-  bzw. vollständig verarbeitet werden.
-- Benachrichtigungen, Home-Statistiken, Einstellungen und einige Profilbereiche
-  verwenden noch Mock-Daten oder sind nur teilweise funktionsfähig.
-- Es gibt noch keinen vollständigen Offline-Modus mit IndexedDB und
-  Synchronisationswarteschlange.
-- Direkte Aufrufe verschachtelter Angular-Routen müssen auf GitHub Pages noch
-  getestet werden, da ein Browser-Refresh sonst zu einem 404 führen kann.
-
-## Supabase-Datenbank
-
-Die Datenbank steckt in `supabase/migrations/20260918220000_core_schema.sql`. Die Datei
-baut alles auf einem leeren Supabase-Projekt auf: Profile, Rollen, Freunde, Mitteilungen,
-Lobbys mit Gästen, Flip 7, Skip-Bo, Uno, Statistik, Push-Nachrichten, Fehler-Überwachung
-und Namensfilter. Sie lässt sich gefahrlos erneut ausführen.
-
-Neue Änderungen kommen als kleine Datei `<JJJJMMTTHHMMSS>_<was>.sql` daneben und werden
-nach dem Core-Schema ausgeführt. Für Push zusätzlich die Vault-Secrets `project_url` und
-`push_webhook_secret` anlegen (siehe Abschnitt Push im Schema).
-
-Die Migrationen wurden als Grundlage für ein getrenntes Staging- und
-Produktionsprojekt erstellt. Für Live sollte Entwicklung nicht dauerhaft gegen
-dieselbe Datenbank wie die produktive Seite testen.
-
-## Vor dem Livegang
-
-- Staging- und Produktions-Supabase-Projekt trennen
-- Migrationen im Produktionsprojekt ausführen und RLS prüfen
-- Supabase Site URL und Redirect URLs für GitHub Pages konfigurieren
-- Environment-Konfiguration im Build-System bereitstellen, da
-  `environment.ts` nicht versioniert wird
-- Freundschaftsanfragen und Mock-Daten durch echte Backend-Funktionen ersetzen
-- Tests reparieren und den Produktionsbuild ohne kritische Warnungen prüfen
-- Datenbank-Backups und eine Möglichkeit zur Kontolöschung einrichten
-
-Die GitHub-Pages-URL ist kein Zugriffsschutz. Alles, was im Browser ausgeführt
-wird, kann von Benutzern eingesehen werden. RLS und Authentifizierung müssen
-deshalb im Backend durchgesetzt werden.
+- Impressum und Datenschutz: Platzhalter in `src/app/features/legal/legal-info.ts`
+  ausfüllen (Adresse, E-Mail, Supabase-Region – das Live-Projekt liegt in `eu-west-1`).
+- Staging-Projekt `game-center-beta` auf den Stand der Migrationen bringen und Änderungen
+  dort testen, bevor sie live gehen.
+- Kein vollständiger Offline-Modus: Online-Spiele und Speichern im Konto brauchen eine
+  Verbindung (es gibt keine Warteschlange für Änderungen ohne Netz).
+- Datenbank-Backups prüfen (Supabase-Tarif bzw. eigene Sicherung).
 
 ## Rechtliches
 
-- Vor dem Veröffentlichen die Platzhalter in
-  `src/app/features/legal/legal-info.ts` ausfüllen (Impressum und Datenschutz).
-- Die Icon-Schriften liegen in `public/fonts`, damit keine Verbindung zu Google
-  entsteht. Ein neues Symbol für die Spieltische in
-  `scripts/update-icon-fonts.mjs` ergänzen und `node scripts/update-icon-fonts.mjs`
-  ausführen.
+Die Icon-Schriften liegen in `public/fonts`, damit keine Verbindung zu Google entsteht. Ein
+neues Symbol in `scripts/update-icon-fonts.mjs` alphabetisch ergänzen und
+`node scripts/update-icon-fonts.mjs` ausführen, sonst erscheint sein Name als Text.
 
 ## Lizenz
 

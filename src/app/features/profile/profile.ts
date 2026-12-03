@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { AuthService } from '../../services/auth.service';
@@ -13,6 +14,7 @@ import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-d
 import { Profile as UserProfile } from './profile.model';
 import { ProfileEditDialog, ProfileEditDialogData } from './profile-edit-dialog';
 import { FriendAddDialog, FriendAddDialogData } from './friend-add-dialog';
+import { FriendCompareSheet, FriendCompareSheetData } from './friend-compare-sheet';
 import { AccountDeleteDialog, AccountDeleteDialogData } from './account-delete-dialog';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 import { SkeletonRows } from '../../ui/skeleton-rows';
@@ -52,6 +54,7 @@ export class Profile {
   private readonly friendsService = inject(FriendsService);
   private readonly resultsService = inject(GameResultsService);
   private readonly dialog = inject(MatDialog);
+  private readonly bottomSheet = inject(MatBottomSheet);
   private readonly toastService = inject(ToastService);
   private readonly appErrors = inject(AppErrorService);
   private readonly router = inject(Router);
@@ -68,6 +71,16 @@ export class Profile {
       .filter((relation) => relation.status === 'accepted')
       .sort((a, b) => this.nameOf(a).localeCompare(this.nameOf(b), 'de')),
   );
+
+  // Offene Anfragen: an mich (annehmen/ablehnen) und von mir (zurückziehen)
+  readonly incoming = computed(() =>
+    this.relations().filter((relation) => relation.status === 'pending' && !relation.outgoing),
+  );
+  readonly outgoing = computed(() =>
+    this.relations().filter((relation) => relation.status === 'pending' && relation.outgoing),
+  );
+  // Gerade beantwortete Anfrage (Buttons sperren)
+  readonly answering = signal<string | null>(null);
 
   readonly filteredFriends = computed(() => {
     const filter = this.friendFilter().trim().toLowerCase();
@@ -152,6 +165,52 @@ export class Profile {
       })
       .afterClosed()
       .subscribe(() => void this.loadRelations(userId));
+  }
+
+  async answerRequest(request: FriendRelation, accept: boolean): Promise<void> {
+    if (this.answering()) return;
+    this.answering.set(request.friendshipId);
+    const result = await this.friendsService.answerRequest(request.friendshipId, accept);
+    this.answering.set(null);
+
+    if (!result.ok) {
+      this.appErrors.report(result.message);
+    } else if (accept) {
+      this.toastService.success(
+        'Anfrage angenommen',
+        `${this.nameOf(request)} ist jetzt dein Freund.`,
+      );
+    }
+    // Neu laden: angenommen = jetzt Freund, abgelehnt/veraltet = weg
+    const userId = this.session.user()?.id;
+    if (userId) await this.loadRelations(userId);
+  }
+
+  async withdrawRequest(request: FriendRelation): Promise<void> {
+    if (this.answering()) return;
+    this.answering.set(request.friendshipId);
+    const result = await this.friendsService.removeFriendship(request.friendshipId);
+    this.answering.set(null);
+    if (!result.ok) this.appErrors.report(result.message);
+    this.relations.update((relations) =>
+      relations.filter((relation) => relation.friendshipId !== request.friendshipId),
+    );
+  }
+
+  openCompare(friend: FriendRelation): void {
+    const me = this.session.profile();
+    this.bottomSheet.open<FriendCompareSheet, FriendCompareSheetData>(FriendCompareSheet, {
+      data: {
+        friendId: friend.profile.id,
+        name: this.nameOf(friend),
+        username: friend.profile.username,
+        myName: me?.display_name || me?.username || 'Du',
+      },
+      panelClass: 'app-sheet-panel',
+      backdropClass: 'app-sheet-backdrop',
+      ariaLabel: `Direktvergleich mit ${this.nameOf(friend)}`,
+      autoFocus: 'dialog',
+    });
   }
 
   removeFriend(friend: FriendRelation): void {

@@ -1,0 +1,55 @@
+# Releases
+
+Übersicht über die Versionen von Game Center. Die Versionsnummer steht in den
+Einstellungen der App ganz unten.
+
+## Versionsschema
+
+Ab 6.0 gilt **Major.Minor.Patch**:
+
+| Art       | Wann                                              | Beispiel      | Befehl                  |
+| --------- | ------------------------------------------------- | ------------- | ----------------------- |
+| **Patch** | Bugfix, kleine Korrektur, Text, Feinschliff       | 6.0.0 → 6.0.1 | `npm run ship -- patch` |
+| **Minor** | neue Funktion, neues Spiel, neues Werkzeug        | 6.0.1 → 6.1.0 | `npm run ship -- minor` |
+| **Major** | großes Release mit vielen Umstellungen auf einmal | 6.1.0 → 7.0.0 | `npm run ship -- major` |
+
+`npm run ship` ohne Angabe ist ein Minor-Release. Nur Dokumentation (README,
+CHANGELOG, CLAUDE.md) braucht kein Release. Die App zeigt die Version als „6.0“ bzw. bei
+Bugfixes als „6.0.1“.
+
+Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
+hohen 5er-Nummern.
+
+## 6.0.0 – 3. Dezember 2026
+
+Das große Aufräum-Release: Freunde komplett, alle Werkzeuge im Konto und ein neues
+Versionsschema.
+
+**Freunde**
+
+- Offene Anfragen direkt im Profil: eingehende annehmen oder ablehnen, gesendete
+  zurückziehen (bisher nur über die Mitteilungen).
+- Direktvergleich: Ein Tipp auf einen Freund zeigt, wie viele Online-Spiele ihr zusammen
+  gespielt habt, wer wie oft gewonnen hat und wie es je Spiel steht.
+
+**Alles im Konto**
+
+- Tischtennis-Zähler, Tischtennis-Turnier und die Spielerliste von Imposter lokal werden
+  mit Konto gespeichert, wie schon Paddle Tabelle und Ankunftsplaner – auf jedem Gerät
+  gleich und nicht mehr weg, wenn die Browserdaten gelöscht werden. Ohne Konto bleibt alles
+  wie bisher auf dem Gerät.
+
+**Release & Doku**
+
+- Neues Versionsschema mit Patch-, Minor- und Major-Releases (siehe oben); diese Übersicht.
+- README auf den aktuellen Stand gebracht.
+
+## 5.x – Oktober bis Dezember 2026 (Auswahl)
+
+- **5.78** – Sammlung merkt sich auf- und zugeklappte Abschnitte.
+- **5.77** – Lobby: Einstellungen des Spiels als eigenes Sheet über „⚙ Einstellungen“.
+- **5.76** – Neue Spiele Imposter (online und lokal an einem Handy) und Werwölfe.
+- **5.7x** – Spieltisch auf iPad/iOS 26 ohne Unschärfe-Rand, Kniffel-Bedienfeld als Karte.
+- **November** – Routen-Check (Stau, Baustellen, Sperrungen, Rapla-Stundenplan, Pausieren),
+  Lobby-Chat mit Lesebestätigungen, Mitteilungen mit Rückgängig, Bauplaner-Import.
+- **Oktober** – Mensch ärgere dich nicht, Kniffel, überarbeitete Lobby mit Chat.

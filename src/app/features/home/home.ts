@@ -48,7 +48,7 @@ const HELP_TOPICS: HelpTopic[] = [
     sub: 'F1-Strategie, Paddle Tabelle, Ankunftsplaner',
     points: [
       'Helfer für bestimmte Spiele und Abende.',
-      'Mit Konto werden Paddle Tabelle und Ankunftsplaner in der Cloud gespeichert.',
+      'Mit Konto liegen Paddle Tabelle, Tischtennis, Imposter lokal und Ankunftsplaner in der Cloud – auf jedem Gerät gleich.',
     ],
     link: { label: 'Zur Sammlung', path: '/collection' },
   },
@@ -59,6 +59,7 @@ const HELP_TOPICS: HelpTopic[] = [
     sub: 'Was du mit einem Konto zusätzlich hast',
     points: [
       'Freunde hinzufügen und direkt in die Lobby einladen.',
+      'Tippe auf einen Freund für den Direktvergleich: wer wie oft gewonnen hat.',
       'Deine Online-Spiele zählen in der Statistik: Siege, Serien, Spieleabende.',
     ],
     link: { label: 'Zum Profil', path: '/profile' },
