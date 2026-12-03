@@ -151,3 +151,16 @@
     animation: none;
   }
 }
+
+// Erfolg: der Haken federt nach dem Hereinfallen noch einmal rein (Peak-End, Prinzip 19)
+.toast[data-tone='success'] .toast-icon mat-icon {
+  animation: toast-success-check 520ms var(--ease-spring) 180ms both;
+}
+
+@keyframes toast-success-check {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -25deg;
+  }
+}

@@ -717,6 +717,56 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   animation: ui-pop-in 420ms var(--ease-spring) both;
 }
 
+// Staffelung: Einträge einer geladenen Liste kommen kurz nacheinander statt auf einmal
+// (UX-Skill ux-motion, Prinzip 3). Kurz gehalten, weil Listen oft geöffnet werden (18);
+// ab dem 8. Eintrag ohne Verzögerung. Auf den Container setzen.
+.ui-stagger > * {
+  animation: ui-stagger-in 280ms var(--ease-ios) both;
+}
+
+@for $i from 2 through 8 {
+  .ui-stagger > :nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 30}ms;
+  }
+}
+
+.ui-stagger > :nth-child(n + 9) {
+  animation-delay: 240ms;
+}
+
+@keyframes ui-stagger-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+// Größere Tippfläche ohne andere Optik (Fitts, Prinzip 8): unsichtbar mindestens 44 px hoch
+.ui-hit {
+  position: relative;
+}
+
+.ui-hit::after {
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2)) -4px;
+  content: '';
+}
+
+// Neue Zahl im Badge: kurz aufpoppen (Nebenaktion, Prinzip 16). Das Element wird je Zahl neu
+// angelegt (@for … track), damit es bei jeder Änderung erneut poppt.
+.ui-badge-pop {
+  animation: ui-badge-pop 420ms var(--ease-spring) both;
+}
+
+@keyframes ui-badge-pop {
+  from {
+    scale: 0.4;
+  }
+  55% {
+    scale: 1.18;
+  }
+}
+
 @media (min-width: 600px) {
   .ui-container {
     padding-inline: var(--page-padding-desktop);

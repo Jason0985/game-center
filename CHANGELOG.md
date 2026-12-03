@@ -20,6 +20,19 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.2.2 – 3. Dezember 2026
+
+Bewegung nach den UX- und Animationsregeln des neuen Skills `ux-motion` (Aussehen unverändert):
+
+- Listen, die nachgeladen werden (Lobbys, Freunde, Anfragen, Statistik), erscheinen kurz
+  gestaffelt statt auf einmal.
+- Die Zahl an Glocke und Lobby-Chat poppt bei jeder neuen Mitteilung kurz auf.
+- Erfolgs-Hinweise enden mit einem Haken, der hineinfedert.
+- Mitteilung wegwischen: hinter der Löschschwelle folgt die Zeile mit Widerstand
+  (Gummiband).
+- Kleine Knöpfe (Einstellungen in der Lobby, Annehmen/Zurückziehen, „Alle“) haben eine
+  größere Tippfläche, ohne anders auszusehen.
+
 ## 6.2.1 – 3. Dezember 2026
 
 - Tab-Leiste: beim Wechsel zwischen den Tabs (sichtbar bei Home und Profil) blitzt keine

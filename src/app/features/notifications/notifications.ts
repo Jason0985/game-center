@@ -25,6 +25,8 @@ const COMMIT_FRACTION = 0.38;
 // px/ms; schnelles Wischen löscht auch unter der Schwelle
 const FLICK_VELOCITY = 0.6;
 const FLY_OUT_MS = 240;
+// Anteil der Fingerbewegung, dem die Zeile hinter der Löschschwelle noch folgt
+const RUBBER_BAND = 0.35;
 
 interface DragState {
   id: string;
@@ -250,8 +252,11 @@ export class Notifications {
     if (drag.samples.length > 5) drag.samples.shift();
 
     const offset = event.clientX - drag.startX;
-    this.dragX.set(offset);
-    const armed = Math.abs(offset) >= drag.width * COMMIT_FRACTION;
+    // Über die Löschschwelle hinaus folgt die Zeile nur noch mit Widerstand (Gummiband)
+    const limit = drag.width * COMMIT_FRACTION;
+    const beyond = Math.abs(offset) - limit;
+    this.dragX.set(beyond > 0 ? Math.sign(offset) * (limit + beyond * RUBBER_BAND) : offset);
+    const armed = Math.abs(offset) >= limit;
     if (armed !== this.armed()) {
       this.armed.set(armed);
       navigator.vibrate?.(8);
