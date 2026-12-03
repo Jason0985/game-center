@@ -9,8 +9,16 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.0',
+  version: '6.1',
   highlights: [
+    {
+      icon: 'notifications',
+      tile: 'var(--tile-pink)',
+      title: 'Mitteilungen von oben',
+      text: 'Die Glocke öffnet die Mitteilungen über der Seite – nach oben wischen schließt sie.',
+      // Öffnet das Panel über dem Homescreen
+      link: '/notifications',
+    },
     {
       icon: 'group_add',
       tile: 'var(--tile-purple)',
@@ -31,13 +39,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Mehr im Konto',
       text: 'Tischtennis und Imposter lokal speichern mit Konto – auf jedem Gerät gleich.',
       link: '/collection',
-    },
-    {
-      icon: 'theater_comedy',
-      tile: 'var(--tile-orange)',
-      title: 'Imposter & Werwölfe',
-      text: 'Die Rede-Spiele online in der Lobby, Imposter auch an einem Handy.',
-      link: '/multiplayer',
     },
   ],
 };

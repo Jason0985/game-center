@@ -33,10 +33,12 @@
           }
         </button>
       }
-      <a
+      <button
+        type="button"
         class="header-icon-button"
-        routerLink="/notifications"
-        routerLinkActive="header-icon-button--active"
+        [class.header-icon-button--active]="notificationsPanel.isOpen()"
+        [attr.aria-expanded]="notificationsPanel.isOpen()"
+        (click)="notificationsPanel.toggle()"
         [attr.aria-label]="
           notifications.unreadCount()
             ? 'Benachrichtigungen, ' + notifications.unreadCount() + ' neu'
@@ -47,7 +49,7 @@
         @if (notifications.unreadCount(); as count) {
           <span class="notification-badge" aria-hidden="true">{{ count > 9 ? '9+' : count }}</span>
         }
-      </a>
+      </button>
     </div>
   </header>
   @if (decor() === 'christmas') {
@@ -57,6 +59,11 @@
   }
 
   <app-toast-host />
+
+  <!-- Mitteilungen fahren von oben über die aktuelle Seite -->
+  @if (notificationsPanel.visible()) {
+    <app-notifications-panel />
+  }
 
   <!-- Neue Version: Mitteilung mit „Neu laden“ (PwaService), kein Banner mehr -->
   @if (!pwa.online()) {

@@ -124,6 +124,14 @@ html.game-stage-open .top-bar {
   visibility: hidden;
 }
 
+// Mitteilungen offen (Panel von oben): Seite darunter scrollt nicht mit, bleibt aber an ihrer
+// Stelle (kein height: 100% wie beim Spieltisch, das würde nach oben springen)
+html.notifications-panel-open,
+html.notifications-panel-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 // Hell: Die Statusleiste hat weiße Schrift (black-translucent); dahinter ein dunkler Streifen
 // in der Höhe der Statusleiste, damit Uhrzeit und Akku lesbar bleiben
 html[data-theme='light']::after {

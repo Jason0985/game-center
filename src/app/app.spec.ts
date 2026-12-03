@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import { App } from './app';
 import { HeaderChatService } from './services/header-chat.service';
 import { PwaService } from './services/pwa.service';
+import { NotificationsPanel } from './services/notifications-panel.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -39,7 +40,7 @@ describe('App', () => {
     const button = header.querySelector('button.header-icon-button') as HTMLButtonElement;
     expect(button.getAttribute('aria-label')).toBe('Lobby-Chat, 3 neu');
     expect(button.textContent).toContain('3');
-    expect(button.nextElementSibling?.getAttribute('href')).toBe('/notifications');
+    expect(button.nextElementSibling?.getAttribute('aria-label')).toBe('Benachrichtigungen');
     button.click();
     expect(open).toHaveBeenCalled();
   });
@@ -51,5 +52,26 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.app-banner')).toBeNull();
     expect(compiled.textContent).not.toContain('Neue Version verfügbar');
+  });
+
+  it('öffnet die Mitteilungen mit der Glocke als Panel über der Seite', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const bell = compiled.querySelector('[aria-label="Benachrichtigungen"]') as HTMLButtonElement;
+    expect(compiled.querySelector('app-notifications-panel')).toBeNull();
+
+    bell.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(NotificationsPanel).isOpen()).toBe(true);
+    expect(compiled.querySelector('app-notifications-panel')).not.toBeNull();
+    expect(bell.getAttribute('aria-expanded')).toBe('true');
+
+    // Fährt hoch und ist danach weg
+    TestBed.inject(NotificationsPanel).hide();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    TestBed.inject(NotificationsPanel).finishClosing();
+    await fixture.whenStable();
+    expect(compiled.querySelector('app-notifications-panel')).toBeNull();
   });
 });

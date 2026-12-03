@@ -13,6 +13,7 @@ import {
   SystemAlertDialogResult,
 } from '../features/notifications/system-alert-dialog';
 import { NotificationsService } from './notifications.service';
+import { NotificationsPanel } from './notifications-panel.service';
 import { SessionService } from './session.service';
 import { ToastService } from './toast.service';
 
@@ -23,10 +24,11 @@ const LIVE_TOAST_KEY = 'incoming-notification';
 // - App-Start/Login: ungelesene "Wichtig"-Systemnachrichten als Dialog (einmal),
 //   ungelesene "Info"-Systemnachrichten als Toast
 // - Live: jede neue Benachrichtigung als Toast, mehrere kurz hintereinander gebündelt
-// - Nie auf der Benachrichtigungsseite (dort sieht man sie ohnehin)
+// - Nie bei offenen Mitteilungen (dort sieht man sie ohnehin)
 @Injectable({ providedIn: 'root' })
 export class NotificationPopupsService {
   private readonly notificationsService = inject(NotificationsService);
+  private readonly panel = inject(NotificationsPanel);
   private readonly session = inject(SessionService);
   private readonly toastService = inject(ToastService);
   private readonly dialog = inject(MatDialog);
@@ -116,7 +118,8 @@ export class NotificationPopupsService {
     );
   }
 
+  // Mitteilungen gerade offen (Panel)
   private onNotificationsPage(): boolean {
-    return this.router.url.startsWith(NOTIFICATIONS_ROUTE);
+    return this.panel.isOpen();
   }
 }

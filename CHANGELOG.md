@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.1.0 – 3. Dezember 2026
+
+- Mitteilungen fahren als Panel von oben über die aktuelle Seite, statt eine eigene Seite zu
+  öffnen. Schließen mit „Zurück“, durch Hochwischen am Griff, Tippen daneben oder die
+  Zurück-Taste. Die Seite darunter bleibt, wo sie war – samt Scrollposition und Tab-Leiste.
+- Links auf die Mitteilungen (Hinweise, Push-Nachrichten, „Alle“ auf dem Homescreen) öffnen
+  das Panel; direkt aufgerufen liegt der Homescreen darunter.
+
 ## 6.0.3 – 3. Dezember 2026
 
 - Der Banner „Neue Version verfügbar“ oben ist weg; er hat die Seite nach unten geschoben und
