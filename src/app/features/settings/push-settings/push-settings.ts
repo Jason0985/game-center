@@ -1,6 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
 import { supabase } from '../../../supabase.client';
 import { SessionService } from '../../../services/session.service';
 import { PushService } from '../../../services/push.service';
@@ -9,6 +8,7 @@ import { ToastService } from '../../../services/toast.service';
 import { describeSupabaseError } from '../../../services/supabase-errors';
 import { NOTIFICATION_TYPES } from '../../notifications/notification-types';
 import { NotificationType } from '../../notifications/notification.model';
+import { BackLink } from '../../../ui/back-link';
 
 type PushType = Exclude<NotificationType, 'app_error'>;
 
@@ -54,7 +54,7 @@ const PUSH_TYPES: { type: PushType; title: string; sub: string; tile: string }[]
 
 @Component({
   selector: 'app-push-settings',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, BackLink],
   templateUrl: './push-settings.html',
   styleUrl: './push-settings.scss',
 })

@@ -25,6 +25,7 @@ import {
   HalloweenPumpkins,
 } from './ui/halloween/halloween-decor';
 
+import { NavigationHistory } from './services/navigation-history.service';
 @Component({
   selector: 'app-root',
   imports: [
@@ -81,6 +82,8 @@ export class App {
     inject(PushService);
     // Töne fürs Spiel mit dem ersten Tippen freischalten (Safari)
     inject(FeedbackService);
+    // Zählt ab der ersten Seite mit, wohin „Zurück“ führen kann
+    inject(NavigationHistory);
 
     const onScroll = () => this.scrolled.set(window.scrollY > 4);
     addEventListener('scroll', onScroll, { passive: true });
