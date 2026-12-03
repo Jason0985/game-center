@@ -20,6 +20,18 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.2.1 – 3. Dezember 2026
+
+- Tab-Leiste: beim Wechsel zwischen den Tabs (sichtbar bei Home und Profil) blitzt keine
+  eckige Fläche mehr hinter den runden Enden auf. Der Glas-Filter der Leiste ist dafür nur
+  während des Seitenwechsels aus; davor und danach sieht sie genau gleich aus.
+- Tippfehler im Offline-Hinweis korrigiert.
+
+## 6.2.0 – 3. Dezember 2026
+
+- Kleine Textänderung im Offline-Hinweis (über `npm run ship` ohne Angabe veröffentlicht,
+  daher Minor statt Patch).
+
 ## 6.1.1 – 3. Dezember 2026
 
 - Hinter den Mitteilungen wird die Seite wie bei den Sheets unscharf, nicht nur dunkler.

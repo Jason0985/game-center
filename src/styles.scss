@@ -1609,6 +1609,15 @@ html.vt-bars-off .bottom-nav {
   z-index: 2;
 }
 
+// Während eines Seitenwechsels ist die Tab-Leiste nur ein abfotografiertes Bild; der
+// Glas-Filter dahinter wird dann über das ganze Rechteck gelegt statt nur über die runde Form
+// (eckige Fläche an den Enden, sichtbar bei Home und Profil). Er kann in dieser Zeit ohnehin
+// nichts unscharf machen, also bis zum Ende des Wechsels aus (data-nav, page-transitions.ts).
+html[data-nav] .bottom-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 html[data-nav='forward']::view-transition-old(root) {
   animation-name: vt-push-out;
 }
