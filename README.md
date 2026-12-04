@@ -122,6 +122,13 @@ Berechtigungen setzen RLS und die Datenbankfunktionen durch.
   Verbindung (es gibt keine Warteschlange für Änderungen ohne Netz).
 - Datenbank-Backups prüfen (Supabase-Tarif bzw. eigene Sicherung).
 
+## Logo
+
+Das Logo „Fächer“ (drei Karten, vorne der Stern, auf Magenta) entsteht komplett aus
+`scripts/make-icons.mjs`: SVGs für Header und Tab, `favicon.ico`, alle App-Icons und die
+weiße Push-Silhouette. Farben oder Form dort ändern und `node scripts/make-icons.mjs`
+ausführen (braucht Playwright mit Chromium).
+
 ## Rechtliches
 
 Die Icon-Schriften liegen in `public/fonts`, damit keine Verbindung zu Google entsteht. Ein

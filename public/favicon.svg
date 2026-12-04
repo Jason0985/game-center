@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d64479"/><stop offset="1" stop-color="#a93a86"/></linearGradient></defs><rect width="64" height="64" fill="url(#bg)"/><g transform="translate(0 1.5)"><polygon points="32,9 34,14.25 39.61,14.53 35.23,18.05 36.7,23.47 32,20.4 27.3,23.47 28.77,18.05 24.39,14.53 30,14.25" fill="#ffffff"/><rect x="12" y="36" width="12" height="16" fill="#ffffff" fill-opacity="0.72"/><rect x="26" y="28" width="12" height="24" fill="#ffffff"/><rect x="40" y="40" width="12" height="12" fill="#ffffff" fill-opacity="0.72"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f4508c"/><stop offset="1" stop-color="#9b2a8e"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <svg x="5" y="6" width="54" height="54" viewBox="0 0 64 64">
+    <rect x="21" y="14" width="22" height="32" rx="4" fill="#f5c451" stroke="#741f6b" stroke-width="2.5" transform="rotate(-20 32 54)"/>
+    <rect x="21" y="14" width="22" height="32" rx="4" fill="#6450f0" stroke="#741f6b" stroke-width="2.5" transform="rotate(20 32 54)"/>
+    <rect x="21" y="13" width="22" height="32" rx="4" fill="#ffffff" stroke="#741f6b" stroke-width="2.5"/>
+    <polygon points="32.00,22.50 33.59,26.82 38.18,26.99 34.57,29.83 35.82,34.26 32.00,31.70 28.18,34.26 29.43,29.83 25.82,26.99 30.41,26.82" fill="#9b2a8e"/>
+  </svg>
+</svg>

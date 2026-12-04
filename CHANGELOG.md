@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.2.3 – 4. Dezember 2026
+
+- Neues Logo „Fächer“: drei Karten, vorne der Stern, auf Magenta – im Header, auf der
+  Anmeldeseite, als App-Icon (iPhone, Android, Desktop), im Browser-Tab und als weiße
+  Silhouette bei Push-Nachrichten. Alle Dateien entstehen aus `scripts/make-icons.mjs`.
+- Alte, nicht mehr genutzte Logo-Dateien entfernt.
+
 ## 6.2.2 – 3. Dezember 2026
 
 Bewegung nach den UX- und Animationsregeln des neuen Skills `ux-motion` (Aussehen unverändert):
