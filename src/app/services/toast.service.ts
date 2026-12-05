@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { FeedbackService } from './feedback.service';
 import { NotificationTone } from '../features/notifications/notification-types';
 
 export interface Toast {
@@ -22,6 +23,7 @@ const MAX_VISIBLE = 3;
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
+  private readonly feedback = inject(FeedbackService);
   readonly toasts = signal<Toast[]>([]);
   private nextId = 1;
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -41,12 +43,15 @@ export class ToastService {
     return toast.id;
   }
 
+  // Erfolg und Fehler spürt man auch (Doppel-Tick bzw. kräftiger Impuls)
   success(title: string, message?: string): number {
+    this.feedback.haptic('success');
     return this.show({ tone: 'success', icon: 'check_circle', title, message });
   }
 
   // Fehler bleiben etwas länger stehen
   error(message: string, title = 'Das hat nicht geklappt'): number {
+    this.feedback.haptic('warning');
     return this.show({ tone: 'error', icon: 'error', title, message }, 6000);
   }
 

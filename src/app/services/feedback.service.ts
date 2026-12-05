@@ -4,12 +4,33 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 // win: man hat gewonnen; bust: bei Flip 7 rausgeflogen
 export type FeedbackCue = 'tap' | 'turn' | 'alert' | 'win' | 'bust';
 
+// Haptik ohne Ton, wie die System-Haptik am Handy: tick = Taste, Schalter, Zurück (sehr kurz);
+// success = etwas hat geklappt; warning = Fehler oder Schwelle beim Wischen
+export type HapticKind = 'tick' | 'success' | 'warning';
+
+// Android: kurze Impulse wie Samsungs Tasten-Haptik. iPhone kennt keine Muster, dort ist jede
+// Art ein System-Tick (siehe iosTick)
+const HAPTICS: Record<HapticKind, number | number[]> = {
+  tick: 12,
+  success: [14, 70, 22],
+  warning: [30, 60, 30],
+};
+// Mehrere Auslöser für dasselbe Tippen (Taste und Spielzug) spürt man nur einmal
+const HAPTIC_DEDUPE_MS = 80;
+
+// Antippbare Elemente, die beim Tippen einen Tick geben (data-haptic="off" schaltet ab)
+const TAPPABLE =
+  'button, a[href], summary, label, select, [role="button"], [role="switch"], [role="tab"], ' +
+  '[role="radio"], [role="checkbox"], [role="menuitem"], [role="option"], input[type="checkbox"], ' +
+  'input[type="radio"]';
+
 // Ton: Frequenz (Hz), Start und Dauer (s) ab Abspielbeginn
 type Note = [hz: number, at: number, duration: number];
 
 // Vibration in ms (an, Pause, an …); unter ~30 ms spüren viele Handys nichts
 const CUES: Record<FeedbackCue, { vibrate: number | number[]; notes: Note[] }> = {
-  tap: { vibrate: 35, notes: [[880, 0, 0.05]] },
+  // Der eigene Zug ist ein Tippen: derselbe kurze Tick wie bei jeder Taste
+  tap: { vibrate: HAPTICS.tick, notes: [[880, 0, 0.05]] },
   turn: {
     vibrate: [150, 100, 150],
     notes: [
@@ -46,30 +67,69 @@ const CUES: Record<FeedbackCue, { vibrate: number | number[]; notes: Note[] }> =
 const VOLUME = 0.18;
 const STORAGE_KEY = 'game-center-feedback';
 
-// Töne und Vibration am Spieltisch; beides abschaltbar, gilt nur für dieses Gerät
+// Töne am Spieltisch und Haptik überall (jede Taste gibt einen kurzen Tick); beides
+// abschaltbar, gilt nur für dieses Gerät
 @Injectable({ providedIn: 'root' })
 export class FeedbackService {
   private readonly stored = readStored();
   readonly sound = signal(this.stored.sound ?? true);
   readonly vibration = signal(this.stored.vibration ?? true);
-  // iPhone/iPad und Desktop-Browser vibrieren nicht
-  readonly canVibrate = typeof globalThis.navigator?.vibrate === 'function';
+  // Android: Vibration; iPhone/iPad (ab iOS 18): System-Haptik über einen Schalter (iosTick).
+  // Desktop-Browser vibrieren nicht
+  private readonly vibrateApi = typeof globalThis.navigator?.vibrate === 'function';
+  private readonly ios = isIos();
+  readonly canVibrate = this.vibrateApi || this.ios;
   private audio: AudioContext | null = null;
+  private lastHaptic = 0;
 
   constructor() {
+    // Jede Taste, jeder Link, Schalter und Tab gibt beim Tippen einen kurzen Tick. Im Klick
+    // selbst, weil Browser Haptik nur direkt nach einer Berührung erlauben
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0) return;
+      const target = (event.target as Element | null)?.closest?.(TAPPABLE);
+      // Der unsichtbare iPhone-Schalter (in <head>) löst keinen weiteren Tick aus
+      if (!target || target.closest('head, [data-haptic="off"]')) return;
+      if (
+        (target as HTMLButtonElement).disabled ||
+        target.getAttribute('aria-disabled') === 'true'
+      ) {
+        return;
+      }
+      this.haptic('tick');
+    };
+    addEventListener('click', onClick, { capture: true, passive: true });
+
     // Browser (vor allem Safari) spielen Töne erst nach einem Tippen; der Zug-Ton kommt
     // aber per Realtime, darum jedes Tippen nutzen, um den Ton freizuschalten
     const unlock = () => {
       if (this.sound()) void this.context()?.resume();
     };
     addEventListener('pointerdown', unlock, { capture: true, passive: true });
-    inject(DestroyRef).onDestroy(() => removeEventListener('pointerdown', unlock, true));
+    inject(DestroyRef).onDestroy(() => {
+      removeEventListener('pointerdown', unlock, true);
+      removeEventListener('click', onClick, true);
+    });
   }
 
   play(cue: FeedbackCue): void {
     const { vibrate, notes } = CUES[cue];
-    if (this.vibration() && this.canVibrate) navigator.vibrate(vibrate);
+    this.vibrate(vibrate);
     if (this.sound()) this.tone(notes);
+  }
+
+  // Nur Haptik, kein Ton (Tasten, Erfolg, Schwellen beim Wischen)
+  haptic(kind: HapticKind): void {
+    this.vibrate(HAPTICS[kind]);
+  }
+
+  private vibrate(pattern: number | number[]): void {
+    if (!this.vibration() || !this.canVibrate) return;
+    const now = Date.now();
+    if (now - this.lastHaptic < HAPTIC_DEDUPE_MS) return;
+    this.lastHaptic = now;
+    if (this.vibrateApi) navigator.vibrate(pattern);
+    else if (this.ios) iosTick();
   }
 
   setSound(on: boolean): void {
@@ -128,5 +188,35 @@ function readStored(): { sound?: boolean; vibration?: boolean } {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {};
   } catch {
     return {};
+  }
+}
+
+// iPhone/iPad (auch iPadOS, das sich als Mac meldet)
+function isIos(): boolean {
+  const nav = globalThis.navigator;
+  if (!nav) return false;
+  return (
+    /iPhone|iPad|iPod/.test(nav.userAgent) ||
+    (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1)
+  );
+}
+
+// Safari hat kein navigator.vibrate. Ab iOS 18 löst aber das Umschalten eines System-Schalters
+// (<input type="checkbox" switch>) über sein Label die echte iOS-Haptik aus – auch unsichtbar.
+// Wirkt nur direkt nach einer Berührung; ältere Systeme ignorieren es einfach.
+function iosTick(): void {
+  try {
+    const label = document.createElement('label');
+    label.ariaHidden = 'true';
+    label.style.display = 'none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    label.appendChild(input);
+    document.head.appendChild(label);
+    label.click();
+    label.remove();
+  } catch {
+    // Kein Feedback ist besser als ein Fehler
   }
 }
