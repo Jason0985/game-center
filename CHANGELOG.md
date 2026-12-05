@@ -20,6 +20,16 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.3.0 – 5. Dezember 2026
+
+- Haptisches Feedback überall, wie die System-Haptik am Handy: jede Taste, jeder Link, Tab,
+  Schalter und „Zurück“ gibt einen kurzen Tick (12 ms). Erfolgsmeldungen enden mit einem
+  Doppel-Tick, Fehler mit einem kräftigeren Impuls.
+- Auf dem iPhone und iPad (ab iOS 18) gibt es jetzt überhaupt Haptik – Safari kennt keine
+  Web-Vibration, die App nutzt dafür die System-Haptik eines unsichtbaren Schalters.
+- Spielzüge vibrieren nicht mehr doppelt (Taste und Zug), der Zug-Tick ist kürzer.
+- Einstellung „Vibration“ gilt für alles und erscheint jetzt auch auf dem iPhone.
+
 ## 6.2.3 – 4. Dezember 2026
 
 - Neues Logo „Fächer“: drei Karten, vorne der Stern, auf Magenta – im Header, auf der

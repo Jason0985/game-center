@@ -16,6 +16,7 @@ import { SystemNotificationDialog } from './system-notification-dialog';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
 import { SkeletonRows } from '../../ui/skeleton-rows';
 import { NotificationsPanel } from '../../services/notifications-panel.service';
+import { FeedbackService } from '../../services/feedback.service';
 
 const MARK_SEEN_DELAY_MS = 2000;
 const UNDO_TOAST_KEY = 'notification-undo';
@@ -51,6 +52,7 @@ export class Notifications {
   private readonly appErrors = inject(AppErrorService);
   private readonly lobbyService = inject(MultiplayerLobbyService);
   private readonly router = inject(Router);
+  private readonly feedback = inject(FeedbackService);
   readonly panel = inject(NotificationsPanel);
   readonly session = inject(SessionService);
   readonly typeConfig = notificationLook;
@@ -259,7 +261,7 @@ export class Notifications {
     const armed = Math.abs(offset) >= limit;
     if (armed !== this.armed()) {
       this.armed.set(armed);
-      navigator.vibrate?.(8);
+      this.feedback.haptic('tick');
     }
   }
 

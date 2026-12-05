@@ -9,8 +9,21 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.1',
+  version: '6.3',
   highlights: [
+    {
+      icon: 'vibration',
+      tile: 'var(--tile-purple)',
+      title: 'Spürbares Feedback',
+      text: 'Jede Taste gibt einen kurzen Tick – jetzt auch auf dem iPhone. Abschaltbar in den Einstellungen.',
+      link: '/settings',
+    },
+    {
+      icon: 'style',
+      tile: 'var(--tile-pink)',
+      title: 'Neues Logo',
+      text: 'Drei Karten im Fächer, auf dem iPhone nach erneutem Hinzufügen zum Home-Bildschirm.',
+    },
     {
       icon: 'notifications',
       tile: 'var(--tile-pink)',
@@ -20,25 +33,11 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       link: '/notifications',
     },
     {
-      icon: 'group_add',
-      tile: 'var(--tile-purple)',
-      title: 'Anfragen im Profil',
-      text: 'Freundschaftsanfragen direkt im Profil annehmen, ablehnen oder zurückziehen.',
-      link: '/profile',
-    },
-    {
       icon: 'compare_arrows',
       tile: 'var(--tile-blue)',
       title: 'Direktvergleich',
       text: 'Tippe auf einen Freund und sieh, wer bei welchem Spiel öfter gewinnt.',
       link: '/profile',
-    },
-    {
-      icon: 'cloud_done',
-      tile: 'var(--tile-teal)',
-      title: 'Mehr im Konto',
-      text: 'Tischtennis und Imposter lokal speichern mit Konto – auf jedem Gerät gleich.',
-      link: '/collection',
     },
   ],
 };

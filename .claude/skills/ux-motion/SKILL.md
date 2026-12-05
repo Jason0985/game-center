@@ -69,8 +69,10 @@ geklappt? Sonst weglassen. Aussehen (Farben, Formen, Layout) ändert dieser Skil
     zweites Tippen mitten drin umkehrt (Panel, Pille, Switch). Gesten folgen dem Finger 1:1
     und übernehmen beim Loslassen die Geschwindigkeit (Flick).
 16. **Nebenaktion** – kleine Begleitbewegung, die die Hauptaktion bestätigt: Badge poppt,
-    Haken erscheint, Zahl zählt hoch, leichte Vibration (`navigator.vibrate?.(8)`) bei
-    Schwellen.
+    Haken erscheint, Zahl zählt hoch. Haptik nur über `FeedbackService`: jede Taste gibt
+    automatisch einen Tick (nichts tun; `data-haptic="off"` schaltet ab), `haptic('tick')`
+    bei Schwellen in Gesten, `haptic('success'|'warning')` bei Ergebnis – nie
+    `navigator.vibrate` direkt (iPhone braucht den Schalter-Trick, Einstellung „Vibration“).
 17. **Volumen** – Dinge behalten Größe und Form beim Bewegen (keine verzerrten Skalierungen),
     Schatten und Ebenen bleiben stimmig; Glas/Unschärfe nur, wo sie abtasten kann (nicht in
     View-Transition-Bildern).
