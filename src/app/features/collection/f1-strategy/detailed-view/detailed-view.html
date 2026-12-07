@@ -1,42 +1,42 @@
 @if (track(); as selectedTrack) {
   <div class="detail-root ui-page-root">
-    <header class="detail-header ui-hero">
-      <div class="ui-nav-bar">
-        <a class="ui-back-link" routerLink="/collection/f1-strategy">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>Strecken
-        </a>
-        <div class="ui-nav-actions">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection/f1-strategy">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Strecken
+      </a>
+      <div class="ui-nav-actions">
+        <button
+          class="ui-nav-action"
+          type="button"
+          aria-label="Allgemeine Infos"
+          title="Allgemeine Infos"
+          (click)="openInfoSheet(selectedTrack)"
+        >
+          <mat-icon aria-hidden="true">info</mat-icon>
+        </button>
+        @if (session.isLoggedIn()) {
           <button
             class="ui-nav-action"
             type="button"
-            aria-label="Allgemeine Infos"
-            title="Allgemeine Infos"
-            (click)="openInfoSheet(selectedTrack)"
+            aria-label="Setup aus Discord einfügen"
+            title="Setup einfügen"
+            (click)="openSetupSheet()"
           >
-            <mat-icon aria-hidden="true">info</mat-icon>
+            <mat-icon aria-hidden="true">content_paste</mat-icon>
           </button>
-          @if (session.isLoggedIn()) {
-            <button
-              class="ui-nav-action"
-              type="button"
-              aria-label="Setup aus Discord einfügen"
-              title="Setup einfügen"
-              (click)="openSetupSheet()"
-            >
-              <mat-icon aria-hidden="true">content_paste</mat-icon>
-            </button>
-          }
-          <button
-            class="ui-nav-action"
-            type="button"
-            aria-label="Streckenwerte bearbeiten"
-            title="Streckenwerte bearbeiten"
-            (click)="openEditDialog(selectedTrack)"
-          >
-            <mat-icon aria-hidden="true">edit</mat-icon>
-          </button>
-        </div>
+        }
+        <button
+          class="ui-nav-action"
+          type="button"
+          aria-label="Streckenwerte bearbeiten"
+          title="Streckenwerte bearbeiten"
+          (click)="openEditDialog(selectedTrack)"
+        >
+          <mat-icon aria-hidden="true">edit</mat-icon>
+        </button>
       </div>
+    </div>
+    <header class="detail-header ui-hero">
       <div class="detail-heading">
         <div
           class="detail-flag"

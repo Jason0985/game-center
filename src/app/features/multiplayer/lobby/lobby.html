@@ -1,18 +1,18 @@
 <div class="lobby-root ui-page-root" [class.ui-page-root--spacious]="!started()">
   <!-- Im Spiel hat der Spieltisch seinen eigenen Kopf (flip7-game, skipbo-game, uno-game, blackjack-game, nimm6-game, skyjo-game, kniffel-game, mensch-game, imposter-game, werwolf-game) -->
   @if (!started()) {
+    <div class="ui-nav-bar lobby-block">
+      <a class="ui-back-link" routerLink="/multiplayer">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Lobbys
+      </a>
+      @if (lobby()) {
+        <button type="button" class="lobby-leave" [disabled]="busy()" (click)="leave()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          {{ isHost() ? 'Schließen' : 'Verlassen' }}
+        </button>
+      }
+    </div>
     <header class="ui-page-head lobby-block lobby-head">
-      <div class="lobby-head-row">
-        <a class="ui-back-link" routerLink="/multiplayer">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>Lobbys
-        </a>
-        @if (lobby()) {
-          <button type="button" class="lobby-leave" [disabled]="busy()" (click)="leave()">
-            <mat-icon aria-hidden="true">logout</mat-icon>
-            {{ isHost() ? 'Schließen' : 'Verlassen' }}
-          </button>
-        }
-      </div>
       <h1 class="ui-large-title lobby-title">
         @if (hostName()) {
           Lobby von {{ hostName() }}

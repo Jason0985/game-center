@@ -1,10 +1,10 @@
 <div class="game-setup-root ui-page-root">
+  <div class="ui-nav-bar">
+    <a class="ui-back-link" routerLink="/collection">
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+    </a>
+  </div>
   <section class="ui-hero hero">
-    <div class="ui-nav-bar">
-      <a class="ui-back-link" routerLink="/collection">
-        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-      </a>
-    </div>
     <h1 class="ui-title">Brettspiel <span class="ui-accent">Ranking</span></h1>
     <p class="ui-subtitle">
       Punkte erfassen, automatisch zusammenrechnen und den Spielstand immer im Blick behalten
@@ -25,7 +25,12 @@
           <mat-label>Name eingeben</mat-label>
           <input matInput [(ngModel)]="name" (keyup.enter)="add()" />
         </mat-form-field>
-        <button mat-flat-button color="primary" class="add-button ui-button ui-button--icon-after" (click)="add()">
+        <button
+          mat-flat-button
+          color="primary"
+          class="add-button ui-button ui-button--icon-after"
+          (click)="add()"
+        >
           <span>Spieler hinzufügen</span>
           <mat-icon aria-hidden="true">add</mat-icon>
         </button>
@@ -34,21 +39,35 @@
   </mat-card>
 
   <div class="player-card-list ui-surface">
-    <mat-card *ngFor="let player of players$ | async; let rank = index; trackBy: trackById" class="ui-player-card">
+    <mat-card
+      *ngFor="let player of players$ | async; let rank = index; trackBy: trackById"
+      class="ui-player-card"
+    >
       <div class="ui-player-info">
         <span class="ui-rank-badge">{{ rank + 1 }}</span>
         <div class="player-details">
           <div class="ui-player-name">{{ player.name }}</div>
         </div>
       </div>
-      <button mat-mini-fab color="warn" class="remove-player-button" type="button"
-        [attr.aria-label]="player.name + ' entfernen'" (click)="removePlayer(player.id)">
+      <button
+        mat-mini-fab
+        color="warn"
+        class="remove-player-button"
+        type="button"
+        [attr.aria-label]="player.name + ' entfernen'"
+        (click)="removePlayer(player.id)"
+      >
         <mat-icon aria-hidden="true">remove</mat-icon>
       </button>
     </mat-card>
   </div>
 
-  <button mat-flat-button color="primary" class="start-button ui-button ui-button--icon-after" (click)="startGame()">
+  <button
+    mat-flat-button
+    color="primary"
+    class="start-button ui-button ui-button--icon-after"
+    (click)="startGame()"
+  >
     <span>Spiel starten</span>
     <mat-icon aria-hidden="true">play_arrow</mat-icon>
   </button>

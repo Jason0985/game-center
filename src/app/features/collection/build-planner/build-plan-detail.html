@@ -1,9 +1,11 @@
 <div class="ui-page-root">
   <div class="ui-page bp-page">
-    <header class="ui-page-head">
+    <div class="ui-nav-bar">
       <a class="ui-back-link" routerLink="/collection/bauplaner">
         <mat-icon aria-hidden="true">chevron_left</mat-icon>Bauplaner
       </a>
+    </div>
+    <header class="ui-page-head">
       @if (build(); as b) {
         <h1 class="ui-large-title bp-title">{{ b.name }}</h1>
       }

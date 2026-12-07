@@ -37,9 +37,15 @@
           >
             <mat-icon aria-hidden="true">
               @switch (stateOf(result.id)) {
-                @case ('friend') { how_to_reg }
-                @case ('pending') { schedule }
-                @default { person_add }
+                @case ('friend') {
+                  how_to_reg
+                }
+                @case ('pending') {
+                  schedule
+                }
+                @default {
+                  person_add
+                }
               }
             </mat-icon>
           </button>

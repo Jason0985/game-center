@@ -1,17 +1,19 @@
 <div class="end-score-root">
+  <div class="ui-nav-bar">
+    <a class="ui-back-link" routerLink="/collection">
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+    </a>
+  </div>
   <header class="end-header">
-    <div class="ui-nav-bar">
-      <a class="ui-back-link" routerLink="/collection">
-        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-      </a>
-    </div>
     <h1 class="ui-title">End<span class="ui-accent">punktestand</span></h1>
     <div class="ui-badge">Rundenanzahl {{ (roundCount$ | async) ?? 0 }}</div>
   </header>
 
-
   <div class="player-card-list ui-surface">
-    <mat-card *ngFor="let player of players$ | async; let rank = index; trackBy: trackById" class="ui-player-card">
+    <mat-card
+      *ngFor="let player of players$ | async; let rank = index; trackBy: trackById"
+      class="ui-player-card"
+    >
       <div class="ui-player-info">
         <div class="ui-rank-badge">{{ rank + 1 }}</div>
         <div class="ui-player-name">{{ player.name }}</div>
