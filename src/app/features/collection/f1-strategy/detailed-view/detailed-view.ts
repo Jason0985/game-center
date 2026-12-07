@@ -12,9 +12,10 @@ import {
   TrackEditValues,
   TrackOverrides,
 } from '../f1-strategy-overrides.service';
-import { compareSetups, SetupKind, TrackSetups } from '../setup.model';
+import { baseRaceSetup, compareSetups, SetupKind, TrackSetups } from '../setup.model';
 import { EditTrackDialog } from './edit-track-dialog';
 import { SetupPasteResult, SetupPasteSheet, SetupPasteSheetData } from './setup-paste-sheet';
+import { TrackInfoSheet, TrackInfoSheetData } from './track-info-sheet';
 
 interface Track {
   id: string;
@@ -65,7 +66,12 @@ export class DetailedView {
     return this.baseTrack ? { ...this.baseTrack, ...values } : undefined;
   });
   // Persönliche Setups aus Discord: jeder Angemeldete hat eigene (RLS: nur die eigene Zeile)
-  readonly setups = computed<TrackSetups>(() => this.overrides().setups ?? {});
+  // Ohne eigenes Renn-Setup steht dort das Basis-Setup der Strecke
+  private readonly ownSetups = computed<TrackSetups>(() => this.overrides().setups ?? {});
+  readonly setups = computed<TrackSetups>(() => ({
+    race: this.baseTrack ? baseRaceSetup(this.baseTrack) : undefined,
+    ...this.ownSetups(),
+  }));
   readonly setupRows = computed(() => compareSetups(this.setups()));
   readonly setupKinds: { key: SetupKind; label: string }[] = [
     { key: 'quali', label: 'Qualifying' },
@@ -134,7 +140,7 @@ export class DetailedView {
   }
 
   openSetupSheet(
-    kind: SetupKind = this.setups().quali && !this.setups().race ? 'race' : 'quali',
+    kind: SetupKind = this.ownSetups().quali && !this.ownSetups().race ? 'race' : 'quali',
   ): void {
     const userId = this.session.user()?.id;
     const trackId = this.baseTrack?.id;
@@ -145,7 +151,7 @@ export class DetailedView {
         data: {
           country: this.baseTrack?.country ?? '',
           kind,
-          existing: { quali: !!this.setups().quali, race: !!this.setups().race },
+          existing: { quali: !!this.ownSetups().quali, race: !!this.ownSetups().race },
         },
         panelClass: 'app-sheet-panel',
         backdropClass: 'app-sheet-backdrop',
@@ -184,6 +190,21 @@ export class DetailedView {
         },
       );
     }
+  }
+
+  openInfoSheet(track: Track): void {
+    this.bottomSheet.open<TrackInfoSheet, TrackInfoSheetData>(TrackInfoSheet, {
+      data: {
+        country: track.country,
+        laps: track.laps_50,
+        qualiTime: track.good_quali_time,
+        qualiTimeOwn: this.isOverridden('good_quali_time'),
+        compounds: track.compounds,
+      },
+      panelClass: 'app-sheet-panel',
+      backdropClass: 'app-sheet-backdrop',
+      ariaLabel: 'Allgemeine Infos',
+    });
   }
 
   formatStrategy(strategy: string): string {

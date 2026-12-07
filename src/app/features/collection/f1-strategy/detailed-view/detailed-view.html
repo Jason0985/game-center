@@ -6,6 +6,15 @@
           <mat-icon aria-hidden="true">chevron_left</mat-icon>Strecken
         </a>
         <div class="ui-nav-actions">
+          <button
+            class="ui-nav-action"
+            type="button"
+            aria-label="Allgemeine Infos"
+            title="Allgemeine Infos"
+            (click)="openInfoSheet(selectedTrack)"
+          >
+            <mat-icon aria-hidden="true">info</mat-icon>
+          </button>
           @if (session.isLoggedIn()) {
             <button
               class="ui-nav-action"
@@ -40,51 +49,6 @@
     </header>
 
     <main class="detail-content">
-      @if (session.isLoggedIn()) {
-        <section class="setup-section" aria-labelledby="setup-title">
-          <div class="section-heading">
-            <div>
-              <span class="section-kicker">Nur für dich</span>
-              <h2 id="setup-title">Meine Setups</h2>
-            </div>
-          </div>
-          <div class="setup-compare ui-surface">
-            <span></span>
-            @for (kind of setupKinds; track kind.key) {
-              <button type="button" class="setup-col-head" (click)="openSetupSheet(kind.key)">
-                <span>{{ kind.label }}</span>
-                @if (setups()[kind.key]; as setup) {
-                  <small>{{ stand(setup.updatedAt) }}</small>
-                } @else {
-                  <small class="setup-add"
-                    ><mat-icon aria-hidden="true">add</mat-icon>Einfügen</small
-                  >
-                }
-              </button>
-            }
-            @for (row of setupRows(); track row.label) {
-              <span class="setup-label">{{ row.label }}</span>
-              <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
-                row.quali ?? '—'
-              }}</strong>
-              <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
-                row.race ?? '—'
-              }}</strong>
-            }
-          </div>
-          @if (setups().quali?.note || setups().race?.note) {
-            <p class="setup-notes">
-              @if (setups().quali?.note; as note) {
-                <span><b>Quali:</b> {{ note }}</span>
-              }
-              @if (setups().race?.note; as note) {
-                <span><b>Rennen:</b> {{ note }}</span>
-              }
-            </p>
-          }
-        </section>
-      }
-
       <section class="strategy-section" aria-labelledby="strategy-title">
         <div class="section-heading">
           <div>
@@ -125,43 +89,55 @@
         </div>
       </section>
 
-      <section class="info-grid" aria-label="Streckeninformationen">
-        <article class="info-card ui-surface">
-          <span class="info-label">Allgemeine Infos</span>
-          <div class="info-row">
-            <span>50% Rennen</span><strong>{{ selectedTrack.laps_50 }} Runden</strong>
+      <section class="setup-section" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Fahrzeug</span>
+            <h2 id="setup-title">Setups</h2>
           </div>
-          <div class="info-row">
-            <span>Gute Q-Zeit</span>
-            <strong [class.user-overridden]="isOverridden('good_quali_time')">
-              {{ selectedTrack.good_quali_time || '—' }}
-            </strong>
-          </div>
-        </article>
-        <article class="info-card ui-surface setup-card">
-          <span class="info-label">Fahrzeug-Setup</span>
-          <div class="info-row">
-            <span>Aero</span><strong>{{ selectedTrack.aero }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Differential</span><strong>{{ selectedTrack.differential }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Bremsen</span><strong>{{ selectedTrack.brakes }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Aufhängung</span><strong>{{ selectedTrack.suspension }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Q-Druck</span><strong>{{ selectedTrack.tires_quali }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Rennen-Druck</span><strong>{{ selectedTrack.tires_race }}</strong>
-          </div>
-          <div class="info-row">
-            <span>Mischungen</span><strong>{{ selectedTrack.compounds }}</strong>
-          </div>
-        </article>
+        </div>
+        <div class="setup-compare ui-surface">
+          <span></span>
+          @for (kind of setupKinds; track kind.key) {
+            <button
+              type="button"
+              class="setup-col-head"
+              [disabled]="!session.isLoggedIn()"
+              (click)="openSetupSheet(kind.key)"
+            >
+              <span>{{ kind.label }}</span>
+              @if (setups()[kind.key]; as setup) {
+                <small>{{ setup.base ? 'Basis' : stand(setup.updatedAt) }}</small>
+              } @else if (session.isLoggedIn()) {
+                <small class="setup-add"><mat-icon aria-hidden="true">add</mat-icon>Einfügen</small>
+              } @else {
+                <small>—</small>
+              }
+            </button>
+          }
+          @for (row of setupRows(); track row.label) {
+            <span class="setup-label">{{ row.label }}</span>
+            <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
+              row.quali ?? '—'
+            }}</strong>
+            <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
+              row.race ?? '—'
+            }}</strong>
+          }
+        </div>
+        @if (setups().quali?.note || setups().race?.note) {
+          <p class="setup-notes">
+            @if (setups().quali?.note; as note) {
+              <span><b>Quali:</b> {{ note }}</span>
+            }
+            @if (setups().race?.note; as note) {
+              <span><b>Rennen:</b> {{ note }}</span>
+            }
+          </p>
+        }
+        @if (!session.isLoggedIn()) {
+          <p class="setup-notes">Angemeldet kannst du eigene Setups aus Discord einfügen.</p>
+        }
       </section>
 
       <aside class="track-note ui-surface">

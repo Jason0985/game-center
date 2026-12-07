@@ -1,4 +1,5 @@
-import { compareSetups, formatTyres, parseSetup } from './setup.model';
+import { baseRaceSetup, compareSetups, formatTyres, parseSetup } from './setup.model';
+import trackData from './tracks.json';
 
 const now = new Date('2026-12-07T12:00:00Z');
 
@@ -53,7 +54,55 @@ describe('compareSetups', () => {
     const rows = compareSetups({ quali, race });
     expect(rows.find((r) => r.label === 'Geometrie')?.differs).toBe(false);
     expect(rows.find((r) => r.label === 'Aero')?.differs).toBe(true);
-    expect(rows.find((r) => r.label === 'Bremsen')?.race).toBe('57/100');
+    expect(rows.find((r) => r.label === 'Bremsen')?.race).toBe('100/57');
     expect(compareSetups({ race }).every((r) => !r.differs && r.quali === null)).toBe(true);
+  });
+});
+
+describe('baseRaceSetup', () => {
+  const base = {
+    suspension_geometry: 'LLLL',
+    suspension: '41-38-1-5-21-47',
+    creation_date: '2026-06-24',
+  };
+
+  it('nimmt die Rennwerte aus q/r-Angaben', () => {
+    const setup = baseRaceSetup({
+      ...base,
+      aero: '30-0q / 42-15r',
+      differential: '100-45q 60r',
+      brakes: '98q 97r/56-57',
+      tires_race: '29.5-20.5',
+    });
+    expect(setup.aero).toBe('42-15');
+    expect(setup.differential).toBe('100-60');
+    expect(compareSetups({ race: setup }).find((r) => r.label === 'Bremsen')?.race).toBe(
+      '97/56-57',
+    );
+    expect(setup.tyres).toEqual(['29.5', '20.5']);
+    expect(setup.base).toBe(true);
+  });
+
+  it('übernimmt einfache Werte', () => {
+    const setup = baseRaceSetup({
+      ...base,
+      aero: '50-12q 50-24r',
+      differential: '100-50',
+      brakes: '98/56',
+      tires_race: '29.5 20.5',
+    });
+    expect(setup.aero).toBe('50-24');
+    expect(setup.differential).toBe('100-50');
+    expect(compareSetups({ race: setup }).find((r) => r.label === 'Bremsen')?.race).toBe('98/56');
+  });
+
+  it('funktioniert für jede Strecke', () => {
+    for (const track of trackData.tracks) {
+      const setup = baseRaceSetup(track);
+      expect(setup.aero, track.id).toMatch(/^\d+-\d+$/);
+      expect(setup.differential, track.id).toMatch(/^\d+-\d+$/);
+      expect(setup.brakes, track.id).toMatch(/^\d+(-\d+)?-\d+$/);
+      expect(setup.tyres.length, track.id).toBe(2);
+    }
   });
 });
