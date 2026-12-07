@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.5.2 – 7. Dezember 2026
+
+- „Zurück“ beim Scrollen ohne Glas-Leiste: Der Zurück-Link schwebt als kleine Glas-Pille unter
+  der Kopfzeile, die Knöpfe rechts als Glas-Kreise. Dazwischen bleibt der Inhalt sichtbar und
+  antippbar; die Kopfzeile sieht wieder aus wie vorher.
+
 ## 6.5.1 – 7. Dezember 2026
 
 - „Zurück“ bleibt beim Scrollen stehen: Die Zeile mit dem Zurück-Link und den Knöpfen oben

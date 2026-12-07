@@ -582,12 +582,12 @@ mat-card.ui-surface {
      </div>
    </div> */
 
-// Die Zeile steht über dem Seitenkopf und bleibt beim Scrollen direkt unter der
-// App-Kopfzeile stehen, damit „Zurück“ und die Aktionen immer erreichbar sind. Sobald die Seite
-// scrollt, bekommt sie dasselbe Glas wie die Kopfzeile (::before, über die volle Breite).
+// Die Zeile steht über dem Seitenkopf und bleibt beim Scrollen unter der App-Kopfzeile stehen,
+// damit „Zurück“ und die Aktionen immer erreichbar sind. Keine Leiste: Sobald die Seite scrollt,
+// schweben nur der Zurück-Link (als Pille) und die runden Knöpfe als Glas über dem Inhalt.
 .ui-nav-bar {
   position: sticky;
-  top: calc(var(--top-bar-height) + env(safe-area-inset-top, 0px));
+  top: calc(var(--top-bar-height) + env(safe-area-inset-top, 0px) + 4px);
   z-index: 7;
   display: flex;
   width: min(100%, var(--content-width));
@@ -595,32 +595,31 @@ mat-card.ui-surface {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
+  min-height: 44px;
   margin: -8px 0 4px;
   text-align: left;
-}
-
-.ui-nav-bar::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(50% - 50vw);
-  border-bottom: 0.5px solid var(--color-border);
-  background-color: var(--color-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  content: '';
-  opacity: 0;
-  transition: opacity 300ms var(--ease-ios);
+  // Zwischen den Knöpfen bleibt der Inhalt darunter antippbar
   pointer-events: none;
 }
 
-html:has(.top-bar--scrolled) .ui-nav-bar::before {
-  opacity: 1;
+.ui-nav-bar > * {
+  pointer-events: auto;
 }
 
-// Kopfzeile und Zeile wirken zusammen wie eine Leiste: keine Linie dazwischen
-html:has(.ui-nav-bar) .top-bar.top-bar--scrolled {
-  border-bottom-color: transparent;
+.ui-nav-bar :is(.ui-back-link, .ui-nav-action) {
+  transition:
+    background-color 300ms var(--ease-ios),
+    box-shadow 300ms var(--ease-ios),
+    scale 300ms var(--ease-spring);
+}
+
+html:has(.top-bar--scrolled) .ui-nav-bar :is(.ui-back-link, .ui-nav-action, .ui-pill-btn, .lobby-leave, .tt-reset) {
+  background-color: var(--color-glass);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.28),
+    0 0 0 0.5px var(--color-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 // In .ui-page (28 px Abstand) sitzt der Titel wie vorher dicht unter „Zurück“
@@ -629,7 +628,10 @@ html:has(.ui-nav-bar) .top-bar.top-bar--scrolled {
 }
 
 .ui-nav-bar .ui-back-link {
-  margin: 0 0 0 -8px;
+  min-height: 40px;
+  margin: 0 0 0 -12px;
+  padding: 0 14px 0 4px;
+  border-radius: var(--radius-pill);
 }
 
 .ui-nav-actions {
