@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.4',
+  version: '6.5',
   highlights: [
+    {
+      icon: 'tire_repair',
+      tile: 'var(--tile-pink)',
+      title: 'Reifen je Strecke',
+      text: 'Im i bei jeder F1-Strecke: welche C-Mischung Soft, Medium und Hard ist – mit optimaler Temperatur.',
+      link: '/collection/f1-strategy',
+    },
     {
       icon: 'content_paste',
       tile: 'var(--tile-blue)',
@@ -30,14 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-pink)',
       title: 'Neues Logo',
       text: 'Drei Karten im Fächer, auf dem iPhone nach erneutem Hinzufügen zum Home-Bildschirm.',
-    },
-    {
-      icon: 'notifications',
-      tile: 'var(--tile-pink)',
-      title: 'Mitteilungen von oben',
-      text: 'Die Glocke öffnet die Mitteilungen über der Seite – nach oben wischen schließt sie.',
-      // Öffnet das Panel über dem Homescreen
-      link: '/notifications',
     },
   ],
 };

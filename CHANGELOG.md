@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.5.0 – 7. Dezember 2026
+
+- F1-Strecken: Im i oben rechts klappen die Reifenmischungen auf. Jede Mischung steht mit
+  einem kleinen Reifen in ihrer Farbe da (Soft rot, Medium gelb, Hard weiß), dazu die C-Nummer
+  und die optimale Temperatur aus den F1-26-Spieldaten.
+- Seitenköpfe: „Zurück“ und die runden Knöpfe oben rechts scrollen auf iPhone und iPad unter
+  der Kopfzeile durch, statt beim Scrollen über ihr stehen zu bleiben.
+
 ## 6.4.2 – 7. Dezember 2026
 
 - Setup einfügen: Der Reifendruck wird auch erkannt, wenn er beim Kopieren mit Leerzeichen,
