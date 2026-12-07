@@ -1,18 +1,20 @@
 @if (track(); as selectedTrack) {
   <div class="detail-root ui-page-root">
     <header class="detail-header ui-hero">
-      <a class="back-link" routerLink="/collection/f1-strategy" aria-label="Zu den Strecken zurück">
-        <mat-icon aria-hidden="true">chevron_left</mat-icon>
-      </a>
-      <button
-        class="ui-header-button ui-header-button--end"
-        type="button"
-        aria-label="Streckenwerte bearbeiten"
-        title="Streckenwerte bearbeiten"
-        (click)="openEditDialog(selectedTrack)"
-      >
-        <mat-icon aria-hidden="true">edit</mat-icon>
-      </button>
+      <div class="ui-nav-bar">
+        <a class="ui-back-link" routerLink="/collection/f1-strategy">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>Strecken
+        </a>
+        <button
+          class="ui-nav-action"
+          type="button"
+          aria-label="Streckenwerte bearbeiten"
+          title="Streckenwerte bearbeiten"
+          (click)="openEditDialog(selectedTrack)"
+        >
+          <mat-icon aria-hidden="true">edit</mat-icon>
+        </button>
+      </div>
       <div class="detail-heading">
         <div
           class="detail-flag"

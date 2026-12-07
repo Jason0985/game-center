@@ -5,7 +5,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
@@ -27,7 +26,6 @@ import { map } from 'rxjs/operators';
     MatDialogModule,
     MatIconModule,
     MatCardModule,
-    MatTooltipModule,
     RouterLink,
   ],
   templateUrl: './scoreboard.html',

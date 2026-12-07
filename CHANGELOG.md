@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.3.2 – 7. Dezember 2026
+
+- Einheitliche Kopfzeile auf allen Unterseiten: „‹ Sammlung“ (bzw. „‹ Strecken“) in Blau mit
+  Chevron, wie schon in Routen-Check, Bauplaner und Profil. Umgestellt: Ankunftsplaner,
+  F1-Strecken samt Streckendetail, Paddle Tabelle, Rennergebnisse und Brettspiel-Ranking.
+- Einstellungen, Bearbeiten und Kartenaktionen sitzen jetzt rechts in derselben Zeile wie
+  „Zurück“, als runde, getönte Knöpfe (Tippfläche 44 px, federn beim Drücken).
+
 ## 6.3.1 – 7. Dezember 2026
 
 - Tab-Leiste: beim Wechsel zwischen den Tabs gleitet die Pille nur noch einmal zum neuen Tab.

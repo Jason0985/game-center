@@ -2,13 +2,6 @@
 
 @include bp.tokens;
 
-.bp-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .bp-new {
   background: var(--bp-accent-soft);
   color: var(--bp-accent);

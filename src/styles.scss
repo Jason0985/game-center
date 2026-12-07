@@ -571,61 +571,89 @@ mat-card.ui-surface {
   color: var(--color-text-subtle);
 }
 
-/* Quadratische Kopf-Buttons: Zurück oben links, Seitenaktionen oben rechts.
-   Der Seitenkopf braucht dafür position: relative (.ui-header-nav). */
+/* Kopfzeile einer Unterseite: links „‹ Zurück“ (.ui-back-link), rechts die Seitenaktionen
+   (Einstellungen, Filter, Bearbeiten, ⋮) als runde, getönte Knöpfe – wie die Leiste in iOS.
+   Darunter folgt der Titel.
 
-.ui-header-nav {
-  position: relative;
-  padding-top: 48px;
+   <div class="ui-nav-bar">
+     <a class="ui-back-link" routerLink="/collection"><mat-icon>chevron_left</mat-icon>Sammlung</a>
+     <div class="ui-nav-actions">
+       <button class="ui-nav-action" type="button" aria-label="Einstellungen"><mat-icon>tune</mat-icon></button>
+     </div>
+   </div> */
+
+.ui-nav-bar {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: -8px 0 4px;
+  text-align: left;
 }
 
-.ui-header-button {
-  position: absolute;
-  top: 0;
+.ui-nav-bar .ui-back-link {
+  margin: 0 0 0 -8px;
+}
+
+.ui-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+// Sichtbar 36 px, Tippfläche 44 px (Fitts); Drücken staucht, Loslassen federt zurück
+.ui-nav-action {
+  position: relative;
   display: grid;
+  flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: var(--color-fill);
   color: var(--color-primary-light);
   cursor: pointer;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--transition-fast),
-    color var(--transition-fast);
+    scale 300ms var(--ease-spring);
 }
 
-.ui-header-button--start {
-  left: -10px;
+.ui-nav-action::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
 }
 
-.ui-header-button--end {
-  right: -6px;
+.ui-nav-action:hover {
+  background: var(--color-white-10);
 }
 
-.ui-header-button:hover,
-.ui-header-button:focus-visible {
-  background: var(--color-white-08);
+.ui-nav-action:active {
+  scale: 0.9;
+  transition-duration: 90ms;
 }
 
-.ui-header-button:focus {
+.ui-nav-action:focus {
   outline: none;
 }
 
-.ui-header-button:focus-visible {
+.ui-nav-action:focus-visible {
   outline: 2px solid var(--color-primary-light);
   outline-offset: 2px;
 }
 
-.ui-header-button mat-icon {
-  width: 26px;
-  height: 26px;
-  font-size: 26px;
+.ui-nav-action mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
 }
 
 .ui-button {

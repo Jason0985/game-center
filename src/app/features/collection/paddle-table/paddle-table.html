@@ -1,38 +1,35 @@
 <div class="paddle-root ui-page-root">
-  <header class="ui-hero ui-header-nav paddle-header">
-    <a
-      class="ui-header-button ui-header-button--start"
-      routerLink="/collection"
-      matTooltip="Zur Sammlung"
-      aria-label="Zur Sammlung zurück"
-    >
-      <mat-icon aria-hidden="true">chevron_left</mat-icon>
-    </a>
-    @if (sortedPlayers().length) {
-      <button
-        class="ui-header-button ui-header-button--end"
-        type="button"
-        [matMenuTriggerFor]="playerActionsMenu"
-        aria-label="Kartenaktionen öffnen"
-        matTooltip="Kartenaktionen"
-      >
-        <mat-icon aria-hidden="true">more_vert</mat-icon>
-      </button>
-      <mat-menu #playerActionsMenu="matMenu" xPosition="before">
-        <button mat-menu-item type="button" (click)="expandAllPlayers()">
-          <mat-icon aria-hidden="true">unfold_more</mat-icon>
-          <span>Alle Karten öffnen</span>
+  <header class="ui-hero paddle-header">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      @if (sortedPlayers().length) {
+        <button
+          class="ui-nav-action"
+          type="button"
+          [matMenuTriggerFor]="playerActionsMenu"
+          aria-label="Kartenaktionen öffnen"
+          matTooltip="Kartenaktionen"
+        >
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
         </button>
-        <button mat-menu-item type="button" (click)="collapseAllPlayers()">
-          <mat-icon aria-hidden="true">unfold_less</mat-icon>
-          <span>Alle Karten schließen</span>
-        </button>
-        <button mat-menu-item type="button" (click)="openSetValueDialog()">
-          <mat-icon aria-hidden="true">euro</mat-icon>
-          <span>Einsatz ändern</span>
-        </button>
-      </mat-menu>
-    }
+        <mat-menu #playerActionsMenu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="expandAllPlayers()">
+            <mat-icon aria-hidden="true">unfold_more</mat-icon>
+            <span>Alle Karten öffnen</span>
+          </button>
+          <button mat-menu-item type="button" (click)="collapseAllPlayers()">
+            <mat-icon aria-hidden="true">unfold_less</mat-icon>
+            <span>Alle Karten schließen</span>
+          </button>
+          <button mat-menu-item type="button" (click)="openSetValueDialog()">
+            <mat-icon aria-hidden="true">euro</mat-icon>
+            <span>Einsatz ändern</span>
+          </button>
+        </mat-menu>
+      }
+    </div>
     <h1 class="ui-title">Paddle <span class="ui-accent">Rangliste</span></h1>
   </header>
 
