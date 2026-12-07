@@ -214,3 +214,95 @@
     text-align: left;
   }
 }
+
+// Meine Setups: Quali und Rennen nebeneinander, Unterschiede hervorgehoben
+.setup-section {
+  margin-bottom: 28px;
+}
+
+.setup-compare {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  padding: 6px 16px 10px;
+}
+
+.setup-col-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  justify-content: center;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--transition-fast);
+}
+
+.setup-col-head:active {
+  opacity: 0.6;
+}
+
+.setup-col-head small {
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.setup-col-head .setup-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-primary-light);
+  font-weight: 600;
+}
+
+.setup-add mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.setup-compare > span:first-child {
+  align-self: stretch;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.setup-label,
+.setup-value {
+  padding: 9px 0;
+  font-size: 15px;
+}
+
+.setup-label {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.setup-value {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup-value--diff {
+  color: var(--color-primary-light);
+}
+
+.setup-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 4px 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

@@ -3,7 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { F1StrategyOverridesService, TrackEditValues } from '../f1-strategy-overrides.service';
+import {
+  F1StrategyOverridesService,
+  TrackEditValues,
+  TrackOverrides,
+} from '../f1-strategy-overrides.service';
+import { TrackSetups } from '../setup.model';
 import { AppErrorService } from '../../../../services/app-error.service';
 
 interface EditTrackDialogData {
@@ -13,6 +18,8 @@ interface EditTrackDialogData {
   userId: string | null;
   baseValues: TrackEditValues;
   values: TrackEditValues;
+  // Bleiben beim Speichern erhalten (liegen in derselben Zeile)
+  setups?: TrackSetups;
 }
 
 @Component({
@@ -44,7 +51,7 @@ export class EditTrackDialog {
       good_quali_time: this.goodQualifyingTime.trim() || null,
       notes: this.notes.trim(),
     };
-    const overrides: Partial<TrackEditValues> = {};
+    const overrides: TrackOverrides = this.data.setups ? { setups: this.data.setups } : {};
 
     if (values.fuel_50 !== this.data.baseValues.fuel_50) {
       overrides.fuel_50 = values.fuel_50;

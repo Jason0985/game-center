@@ -5,15 +5,28 @@
         <a class="ui-back-link" routerLink="/collection/f1-strategy">
           <mat-icon aria-hidden="true">chevron_left</mat-icon>Strecken
         </a>
-        <button
-          class="ui-nav-action"
-          type="button"
-          aria-label="Streckenwerte bearbeiten"
-          title="Streckenwerte bearbeiten"
-          (click)="openEditDialog(selectedTrack)"
-        >
-          <mat-icon aria-hidden="true">edit</mat-icon>
-        </button>
+        <div class="ui-nav-actions">
+          @if (session.isLoggedIn()) {
+            <button
+              class="ui-nav-action"
+              type="button"
+              aria-label="Setup aus Discord einfügen"
+              title="Setup einfügen"
+              (click)="openSetupSheet()"
+            >
+              <mat-icon aria-hidden="true">content_paste</mat-icon>
+            </button>
+          }
+          <button
+            class="ui-nav-action"
+            type="button"
+            aria-label="Streckenwerte bearbeiten"
+            title="Streckenwerte bearbeiten"
+            (click)="openEditDialog(selectedTrack)"
+          >
+            <mat-icon aria-hidden="true">edit</mat-icon>
+          </button>
+        </div>
       </div>
       <div class="detail-heading">
         <div
@@ -27,6 +40,51 @@
     </header>
 
     <main class="detail-content">
+      @if (session.isLoggedIn()) {
+        <section class="setup-section" aria-labelledby="setup-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">Nur für dich</span>
+              <h2 id="setup-title">Meine Setups</h2>
+            </div>
+          </div>
+          <div class="setup-compare ui-surface">
+            <span></span>
+            @for (kind of setupKinds; track kind.key) {
+              <button type="button" class="setup-col-head" (click)="openSetupSheet(kind.key)">
+                <span>{{ kind.label }}</span>
+                @if (setups()[kind.key]; as setup) {
+                  <small>{{ stand(setup.updatedAt) }}</small>
+                } @else {
+                  <small class="setup-add"
+                    ><mat-icon aria-hidden="true">add</mat-icon>Einfügen</small
+                  >
+                }
+              </button>
+            }
+            @for (row of setupRows(); track row.label) {
+              <span class="setup-label">{{ row.label }}</span>
+              <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
+                row.quali ?? '—'
+              }}</strong>
+              <strong class="setup-value" [class.setup-value--diff]="row.differs">{{
+                row.race ?? '—'
+              }}</strong>
+            }
+          </div>
+          @if (setups().quali?.note || setups().race?.note) {
+            <p class="setup-notes">
+              @if (setups().quali?.note; as note) {
+                <span><b>Quali:</b> {{ note }}</span>
+              }
+              @if (setups().race?.note; as note) {
+                <span><b>Rennen:</b> {{ note }}</span>
+              }
+            </p>
+          }
+        </section>
+      }
+
       <section class="strategy-section" aria-labelledby="strategy-title">
         <div class="section-heading">
           <div>
