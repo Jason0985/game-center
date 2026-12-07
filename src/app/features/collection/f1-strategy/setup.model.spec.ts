@@ -40,6 +40,30 @@ describe('parseSetup', () => {
     expect(formatTyres(setup!.tyres)).toBe('27.0 26.5 · 20.5 21.0');
   });
 
+  it('verträgt zerfallene Reifendrücke', () => {
+    expect(parseSetup('50-7 100-100 LLLL 41-41-1-15-24-42 57-100 27.0 20.5')?.tyres).toEqual([
+      '27.0',
+      '20.5',
+    ]);
+    expect(parseSetup('50-7 100-100 LLLL 41-41-1-15-24-42 57-100 27.0 / 20.5')?.tyres).toEqual([
+      '27.0',
+      '20.5',
+    ]);
+    expect(
+      parseSetup('50-7\n100-100\nLLLL\n41-41-1-15-24-42\n57-100\n27,0 - 20,5\nSAFE'),
+    ).toMatchObject({
+      tyres: ['27.0', '20.5'],
+      note: 'SAFE',
+    });
+    expect(parseSetup('50-7 100-100 LLLL 41-41-1-15-24-42 57-100 26.5 Min')?.tyres).toEqual([
+      '26.5',
+      'Min',
+    ]);
+    expect(
+      parseSetup('50-7 100-100 LLLL 41-41-1-15-24-42 57-100 27.0 26.5 20.5 21.0')?.tyres,
+    ).toHaveLength(4);
+  });
+
   it('lehnt Unvollständiges ab', () => {
     expect(parseSetup('50-7 100-100 LLLL 41-41-1-15-24-42 57-100')).toBeNull();
     expect(parseSetup('Hallo')).toBeNull();
