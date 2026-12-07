@@ -41,7 +41,7 @@ Welche Version was gebracht hat, steht in [CHANGELOG.md](CHANGELOG.md).
 ### Werkzeuge in der Sammlung
 
 - Routen-Check (Stau, Baustellen, Sperrungen; nach Rapla-Stundenplan, pausierbar),
-  Ankunftsplaner, F1-Strategie, Rennergebnisse (OCR-Import), Bauplaner.
+  Ankunftsplaner, F1-Strategie (mit eigenen Quali- und Renn-Setups aus Discord), Rennergebnisse (OCR-Import), Bauplaner.
 - Einige Werkzeuge sind nur für bestimmte Rollen sichtbar (Rollenverwaltung im Admin-Bereich).
 
 ### Gespeichert im Konto

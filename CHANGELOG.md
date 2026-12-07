@@ -20,6 +20,16 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.4.0 – 7. Dezember 2026
+
+- F1-Strecken: **Meine Setups**. Im Streckendetail über das Einfügen-Symbol oben rechts ein
+  Setup aus Discord reinkopieren und Qualifying oder Rennen wählen. Die App liest Aero,
+  Differential, Geometrie, Aufhängung, Bremsen und Reifendruck (2 Werte vorne/hinten, 4 Werte je
+  Reifen), auch aus der einzeiligen Vorschau samt Name davor; Text dahinter bleibt als Notiz.
+- Quali und Rennen stehen nebeneinander, abweichende Werte sind hervorgehoben. Jeder
+  Angemeldete hat eigene Setups, nur für sich sichtbar (gespeichert mit den persönlichen
+  Streckenwerten).
+
 ## 6.3.2 – 7. Dezember 2026
 
 - Einheitliche Kopfzeile auf allen Unterseiten: „‹ Sammlung“ (bzw. „‹ Strecken“) in Blau mit

@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.3',
+  version: '6.4',
   highlights: [
+    {
+      icon: 'content_paste',
+      tile: 'var(--tile-blue)',
+      title: 'Eigene F1-Setups',
+      text: 'Setup aus Discord einfügen – Quali und Rennen stehen nebeneinander, Unterschiede leuchten.',
+      link: '/collection/f1-strategy',
+    },
     {
       icon: 'vibration',
       tile: 'var(--tile-purple)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       text: 'Die Glocke öffnet die Mitteilungen über der Seite – nach oben wischen schließt sie.',
       // Öffnet das Panel über dem Homescreen
       link: '/notifications',
-    },
-    {
-      icon: 'compare_arrows',
-      tile: 'var(--tile-blue)',
-      title: 'Direktvergleich',
-      text: 'Tippe auf einen Freund und sieh, wer bei welchem Spiel öfter gewinnt.',
-      link: '/profile',
     },
   ],
 };

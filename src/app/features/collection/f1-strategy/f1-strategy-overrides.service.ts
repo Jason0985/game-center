@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { supabase } from '../../../supabase.client';
+import { TrackSetups } from './setup.model';
 
 export interface TrackEditValues {
   fuel_50: string | null;
@@ -7,9 +8,14 @@ export interface TrackEditValues {
   notes: string;
 }
 
+// Eine Zeile je Nutzer und Strecke (RLS: nur der eigene Nutzer); persönliche Setups liegen mit drin
+export interface TrackOverrides extends Partial<TrackEditValues> {
+  setups?: TrackSetups;
+}
+
 @Injectable({ providedIn: 'root' })
 export class F1StrategyOverridesService {
-  async getOverrides(userId: string, trackId: string): Promise<Partial<TrackEditValues>> {
+  async getOverrides(userId: string, trackId: string): Promise<TrackOverrides> {
     const { data, error } = await supabase
       .from('f1_strategy_overrides')
       .select('overrides')
@@ -21,14 +27,10 @@ export class F1StrategyOverridesService {
       throw error;
     }
 
-    return (data?.overrides as Partial<TrackEditValues> | undefined) ?? {};
+    return (data?.overrides as TrackOverrides | undefined) ?? {};
   }
 
-  async saveOverrides(
-    userId: string,
-    trackId: string,
-    overrides: Partial<TrackEditValues>,
-  ): Promise<void> {
+  async saveOverrides(userId: string, trackId: string, overrides: TrackOverrides): Promise<void> {
     const query = Object.keys(overrides).length
       ? supabase.from('f1_strategy_overrides').upsert({
           user_id: userId,
