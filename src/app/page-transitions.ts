@@ -19,16 +19,39 @@ export function markWebKit(): void {
 }
 
 // Seitenwechsel wie in iOS: tiefer in eine Seite schiebt von rechts herein (forward),
-// zurück schiebt nach rechts hinaus (back), zwischen Tabs wird überblendet (tab). Die
-// Richtung steht als data-nav auf <html>; die Animation selbst steht in styles.scss.
+// zurück schiebt nach rechts hinaus (back). Die Richtung steht als data-nav auf <html>; die
+// Animation selbst steht in styles.scss.
+//
+// Zwischen Tabs gibt es keine View Transition: sie fotografiert die Tab-Leiste mit ab, und das
+// Bild der alten Pille lag über der gleitenden echten (zwei Pillen, auf dem iPad sprang sie
+// hin, zurück und wieder hin). Dort wechselt die Seite direkt und blendet sich selbst ein; die
+// Pille gleitet nur einmal, live.
 export function onPageTransition({ transition, from, to }: ViewTransitionInfo): void {
   const root = document.documentElement;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     transition.skipTransition();
     return;
   }
-  root.dataset['nav'] = direction(urlOf(from), urlOf(to));
+  const nav = direction(urlOf(from), urlOf(to));
+  if (nav === 'tab') {
+    transition.skipTransition();
+    void transition.updateCallbackDone.then(fadeInPage, () => undefined);
+    return;
+  }
+  root.dataset['nav'] = nav;
   transition.finished.finally(() => delete root.dataset['nav']);
+}
+
+// Neue Tab-Seite kurz einblenden (wie vorher vt-tab-in); ohne bleibende transform, damit
+// fixierte Elemente der Seite danach an ihrem Platz sind
+function fadeInPage(): void {
+  document.querySelector('main')?.animate(
+    [
+      { opacity: 0, transform: 'translateY(8px) scale(0.99)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+  );
 }
 
 export function direction(from: string, to: string): 'forward' | 'back' | 'tab' {

@@ -1,4 +1,5 @@
-import { direction, isWebKit } from './page-transitions';
+import { vi } from 'vitest';
+import { direction, onPageTransition, isWebKit } from './page-transitions';
 
 describe('direction', () => {
   it('fades between tabs', () => {
@@ -48,5 +49,47 @@ describe('isWebKit', () => {
         'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
       ),
     ).toBe(false);
+  });
+});
+
+describe('onPageTransition', () => {
+  const snapshot = (path: string) =>
+    ({
+      url: path
+        .split('/')
+        .filter(Boolean)
+        .map((p) => ({ path: p })),
+      firstChild: null,
+    }) as never;
+  const transition = () => ({
+    skipTransition: vi.fn(),
+    updateCallbackDone: Promise.resolve(),
+    finished: Promise.resolve(),
+  });
+
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset['nav'];
+  });
+
+  it('zwischen Tabs ohne View Transition, damit die Tab-Leiste nicht doppelt erscheint', () => {
+    const t = transition();
+    onPageTransition({ transition: t as never, from: snapshot('/'), to: snapshot('/profile') });
+    expect(t.skipTransition).toHaveBeenCalled();
+    expect(document.documentElement.dataset['nav']).toBeUndefined();
+  });
+
+  it('schiebt tiefere Seiten weiterhin herein', () => {
+    const t = transition();
+    onPageTransition({
+      transition: t as never,
+      from: snapshot('/profile'),
+      to: snapshot('/settings'),
+    });
+    expect(t.skipTransition).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset['nav']).toBe('forward');
   });
 });

@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.3.1 – 7. Dezember 2026
+
+- Tab-Leiste: beim Wechsel zwischen den Tabs gleitet die Pille nur noch einmal zum neuen Tab.
+  Vorher lag ein Bild der alten Leiste darüber (auf dem iPad sprang die Pille hin, zurück und
+  wieder hin). Zwischen Tabs blendet sich die neue Seite jetzt selbst ein.
+
 ## 6.3.0 – 5. Dezember 2026
 
 - Haptisches Feedback überall, wie die System-Haptik am Handy: jede Taste, jeder Link, Tab,
