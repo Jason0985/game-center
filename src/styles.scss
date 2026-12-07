@@ -582,26 +582,50 @@ mat-card.ui-surface {
      </div>
    </div> */
 
-// Seitenköpfe scrollen unter der App-Kopfzeile (z-index 8) durch. Safari auf iPhone/iPad legt
-// sonst „Zurück“ und die runden Knöpfe beim Scrollen über die Glas-Kopfzeile; eine eigene
-// Ebene mit z-index 0 legt die Reihenfolge fest.
-.ui-page-head,
-.ui-hero,
+// Die Zeile steht über dem Seitenkopf und bleibt beim Scrollen direkt unter der
+// App-Kopfzeile stehen, damit „Zurück“ und die Aktionen immer erreichbar sind. Sobald die Seite
+// scrollt, bekommt sie dasselbe Glas wie die Kopfzeile (::before, über die volle Breite).
 .ui-nav-bar {
-  position: relative;
-  z-index: 0;
-}
-
-.ui-nav-bar {
+  position: sticky;
+  top: calc(var(--top-bar-height) + env(safe-area-inset-top, 0px));
+  z-index: 7;
   display: flex;
-  width: 100%;
+  width: min(100%, var(--content-width));
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 44px;
+  min-height: 48px;
   margin: -8px 0 4px;
   text-align: left;
+}
+
+.ui-nav-bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  border-bottom: 0.5px solid var(--color-border);
+  background-color: var(--color-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  content: '';
+  opacity: 0;
+  transition: opacity 300ms var(--ease-ios);
+  pointer-events: none;
+}
+
+html:has(.top-bar--scrolled) .ui-nav-bar::before {
+  opacity: 1;
+}
+
+// Kopfzeile und Zeile wirken zusammen wie eine Leiste: keine Linie dazwischen
+html:has(.ui-nav-bar) .top-bar.top-bar--scrolled {
+  border-bottom-color: transparent;
+}
+
+// In .ui-page (28 px Abstand) sitzt der Titel wie vorher dicht unter „Zurück“
+.ui-page > .ui-nav-bar {
+  margin-bottom: -24px;
 }
 
 .ui-nav-bar .ui-back-link {

@@ -1,16 +1,16 @@
 <div class="ui-page-root">
   <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      @if (tournament()) {
+        <button type="button" class="tt-reset" (click)="reset()">
+          <mat-icon aria-hidden="true">restart_alt</mat-icon>Neues Turnier
+        </button>
+      }
+    </div>
     <header class="ui-page-head">
-      <div class="ui-nav-bar">
-        <a class="ui-back-link" routerLink="/collection">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-        </a>
-        @if (tournament()) {
-          <button type="button" class="tt-reset" (click)="reset()">
-            <mat-icon aria-hidden="true">restart_alt</mat-icon>Neues Turnier
-          </button>
-        }
-      </div>
       <h1 class="ui-large-title">Turnier</h1>
       <p class="ui-page-lead">
         @if (tournament(); as current) {

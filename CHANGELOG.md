@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.5.1 – 7. Dezember 2026
+
+- „Zurück“ bleibt beim Scrollen stehen: Die Zeile mit dem Zurück-Link und den Knöpfen oben
+  rechts dockt direkt unter der Kopfzeile an und bekommt dasselbe Glas, sodass man von jeder
+  Stelle der Seite zurück kann. Gilt für alle Unterseiten (Sammlung, Ranking, Profil,
+  Einstellungen, Rechtliches, Lobby).
+
 ## 6.5.0 – 7. Dezember 2026
 
 - F1-Strecken: Im i oben rechts klappen die Reifenmischungen auf. Jede Mischung steht mit

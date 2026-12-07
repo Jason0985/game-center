@@ -1,16 +1,16 @@
 <div class="ui-page-root">
   <div class="ui-page bp-page">
-    <header class="ui-page-head">
-      <div class="ui-nav-bar">
-        <a class="ui-back-link" routerLink="/collection">
-          <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      @if (session.isLoggedIn()) {
+        <a class="ui-pill-btn bp-new" routerLink="/collection/bauplaner/neu">
+          <mat-icon aria-hidden="true">add</mat-icon>Neu
         </a>
-        @if (session.isLoggedIn()) {
-          <a class="ui-pill-btn bp-new" routerLink="/collection/bauplaner/neu">
-            <mat-icon aria-hidden="true">add</mat-icon>Neu
-          </a>
-        }
-      </div>
+      }
+    </div>
+    <header class="ui-page-head">
       <h1 class="ui-large-title bp-title">Bauplaner</h1>
       <p class="ui-page-lead">Bauwerke Ebene für Ebene nachbauen.</p>
     </header>

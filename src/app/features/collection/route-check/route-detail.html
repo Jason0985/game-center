@@ -1,9 +1,11 @@
 <div class="ui-page-root">
   <div class="ui-page route-detail">
-    <header class="ui-page-head">
+    <div class="ui-nav-bar">
       <a class="ui-back-link" routerLink="/collection/routen-check">
         <mat-icon aria-hidden="true">chevron_left</mat-icon>Routen-Check
       </a>
+    </div>
+    <header class="ui-page-head">
       <h1 class="ui-large-title">{{ route()?.name ?? 'Strecke' }}</h1>
       <p class="ui-page-lead">
         So fährt der Routen-Check deinen Hinweg. Fährst du anders, setz Zwischenziele oder nimm eine

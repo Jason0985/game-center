@@ -1,16 +1,19 @@
 <div class="scoreboard-root ui-page-root">
+  <div class="ui-nav-bar">
+    <a class="ui-back-link" routerLink="/collection">
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+    </a>
+  </div>
   <section class="ui-hero hero">
-    <div class="ui-nav-bar">
-      <a class="ui-back-link" routerLink="/collection">
-        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-      </a>
-    </div>
     <h1 class="ui-title">Brettspiel <span class="ui-accent">Ranking</span></h1>
     <div class="ui-badge">Runde {{ ((roundCount$ | async) ?? 0) + 1 }}</div>
   </section>
 
   <div class="player-card-list ui-surface">
-    <mat-card *ngFor="let p of players$ | async; let rank = index; trackBy: trackById" class="ui-player-card">
+    <mat-card
+      *ngFor="let p of players$ | async; let rank = index; trackBy: trackById"
+      class="ui-player-card"
+    >
       <div class="mat-card-wrapper">
         <div class="ui-player-info info">
           <div class="player-heading">
@@ -24,8 +27,14 @@
         </div>
         <mat-form-field appearance="outline" class="score-field" subscriptSizing="dynamic">
           <mat-label>Score</mat-label>
-          <input matInput type="number" min="0" [ngModel]="roundScores[p.id]"
-            (ngModelChange)="setRoundScore(p.id, $event)" aria-label="Points for this round" />
+          <input
+            matInput
+            type="number"
+            min="0"
+            [ngModel]="roundScores[p.id]"
+            (ngModelChange)="setRoundScore(p.id, $event)"
+            aria-label="Points for this round"
+          />
         </mat-form-field>
       </div>
     </mat-card>
@@ -37,7 +46,12 @@
       In die nächste Runde
     </button>
 
-    <button *ngIf="hasCompletedRound" mat-stroked-button class="ui-button danger-button" (click)="endGame()">
+    <button
+      *ngIf="hasCompletedRound"
+      mat-stroked-button
+      class="ui-button danger-button"
+      (click)="endGame()"
+    >
       Spiel beenden
       <mat-icon aria-hidden="true">flag</mat-icon>
     </button>
