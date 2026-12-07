@@ -23,6 +23,8 @@ export interface F1Setup {
   tyres: string[];
   note: string;
   updatedAt: string;
+  // Aus den Streckenwerten (tracks.json), nicht selbst eingefügt
+  base?: true;
 }
 
 export type TrackSetups = Partial<Record<SetupKind, F1Setup>>;
@@ -87,12 +89,54 @@ export function formatTyres(tyres: string[]): string {
   return tyres.length === 4 ? `${tyres[0]} ${tyres[1]} · ${tyres[2]} ${tyres[3]}` : tyres.join(' ');
 }
 
+// Bremsen werden wie in Discord als „Balance-Druck“ gespeichert (57-100, Balance auch als
+// Spanne 56-57-97), angezeigt im Stil der Streckenwerte als „Druck/Balance“ (100/57)
+export function formatBrakes(brakes: string): string {
+  const parts = brakes.split('-');
+  const pressure = parts.pop();
+  return `${pressure}/${parts.join('-')}`;
+}
+
+export interface BaseTrackSetup {
+  aero: string;
+  differential: string;
+  suspension_geometry: string;
+  suspension: string;
+  brakes: string;
+  tires_race: string;
+  creation_date: string;
+}
+
+// Rennwert aus Angaben wie „30-0q / 42-15r“ oder „100-45q 60r“ (ohne q/r gilt der Wert für beides)
+const raceValue = (value: string) => {
+  const race = value.match(/(\d[\d-]*)r\b/)?.[1];
+  if (!race) return value.trim();
+  return race.includes('-') ? race : `${value.split('-')[0]}-${race}`;
+};
+
+// Basis-Setup der Strecke als Renn-Setup
+export function baseRaceSetup(track: BaseTrackSetup): F1Setup {
+  // Bremsen „98/56“, „98q 97r/56-57“: Druck vor dem Schrägstrich, Balance dahinter
+  const [pressure, bias] = track.brakes.split('/');
+  return {
+    aero: raceValue(track.aero),
+    differential: raceValue(track.differential),
+    geometry: track.suspension_geometry,
+    suspension: track.suspension,
+    brakes: `${bias.trim()}-${pressure.match(/(\d+)r/)?.[1] ?? pressure.trim()}`,
+    tyres: track.tires_race.trim().split(/[\s-]+/),
+    note: '',
+    updatedAt: track.creation_date,
+    base: true,
+  };
+}
+
 const FIELDS: [string, (setup: F1Setup) => string][] = [
   ['Aero', (s) => s.aero],
   ['Differential', (s) => s.differential],
   ['Geometrie', (s) => s.geometry],
   ['Aufhängung', (s) => s.suspension],
-  ['Bremsen', (s) => s.brakes.replace('-', '/')],
+  ['Bremsen', (s) => formatBrakes(s.brakes)],
   ['Reifendruck', (s) => formatTyres(s.tyres)],
 ];
 

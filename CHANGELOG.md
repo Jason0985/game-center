@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.4.1 – 7. Dezember 2026
+
+- F1-Streckendetail aufgeräumt: Die Setups (Qualifying und Rennen nebeneinander) stehen jetzt
+  unter den möglichen Strategien und für alle sichtbar. Ohne eigenes Renn-Setup steht dort das
+  Basis-Setup der Strecke („Basis“); eigene Setups einfügen geht weiterhin angemeldet.
+- Die feste Fahrzeug-Setup-Karte ist weg. Allgemeine Infos (Reifenmischungen, Runden im
+  50-%-Rennen, gute Q-Zeit) öffnen sich über das i oben rechts.
+- Bremsen erscheinen überall als „Druck/Balance“ (z. B. 100/57), wie bei den Streckenwerten.
+
 ## 6.4.0 – 7. Dezember 2026
 
 - F1-Strecken: **Meine Setups**. Im Streckendetail über das Einfügen-Symbol oben rechts ein
