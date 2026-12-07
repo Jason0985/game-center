@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.4.2 – 7. Dezember 2026
+
+- Setup einfügen: Der Reifendruck wird auch erkannt, wenn er beim Kopieren mit Leerzeichen,
+  „/“ oder Komma ankommt (z. B. „27.0 20.5“, „27.0 / 20.5“, „27,0-20,5“).
+
 ## 6.4.1 – 7. Dezember 2026
 
 - F1-Streckendetail aufgeräumt: Die Setups (Qualifying und Rennen nebeneinander) stehen jetzt

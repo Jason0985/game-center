@@ -7,6 +7,7 @@
 //   57-100             Bremsen
 //   27.0-20.5          Reifendruck: 2 Werte vorne/hinten, 4 Werte jeder Reifen einzeln
 //
+// Beim Reifendruck dürfen Leerzeichen, „/“ und Komma stehen (27.0 / 20.5, 27,0-20,5).
 // Zeilen dürfen auch mit Leerzeichen getrennt sein (Vorschau in Discord), vorne darf der Name
 // stehen („Dustin Vincent 91: …“), Werte in Klammern (Alternativen) werden übergangen, Text
 // dahinter bleibt als Notiz.
@@ -33,6 +34,7 @@ const PAIR = /^\d{1,3}-\d{1,3}$/;
 const GEOMETRY = /^[a-z]{4}$/i;
 const SUSPENSION = /^\d{1,3}(-\d{1,3}){5}$/;
 const PRESSURE = /^(\d{1,2}(\.\d)?|min|max)$/i;
+const TYRE_PART = /^([\d.,-]|min|max)+$/i;
 
 // Trenner vereinheitlichen: 41/41/1/8 oder 100:100 wie 41-41-1-8 bzw. 100-100
 const normalize = (token: string) => token.replace(/[/:–]/g, '-');
@@ -53,13 +55,19 @@ export function parseSetup(text: string, now = new Date()): F1Setup | null {
   );
   if (start < 0) return null;
 
-  const [aero, differential, geometry, suspension, brakes, tyreToken] = tokens.slice(
-    start,
-    start + 6,
-  );
-  if (!SUSPENSION.test(suspension ?? '') || !PAIR.test(brakes ?? '') || !tyreToken) return null;
+  const [aero, differential, geometry, suspension, brakes] = tokens.slice(start, start + 5);
+  if (!SUSPENSION.test(suspension ?? '') || !PAIR.test(brakes ?? '')) return null;
 
-  const tyres = tyreToken.split('-');
+  // Reifendruck darf beim Kopieren zerfallen: „27.0 20.5“, „27.0 - 20.5“, „27,0/20,5“. Alles
+  // aus Zahlen, Min/Max und Trennern gehört dazu, das Erste mit anderem Text ist die Notiz.
+  let end = start + 5;
+  while (end < tokens.length && TYRE_PART.test(tokens[end])) end++;
+  const tyres = tokens
+    .slice(start + 5, end)
+    .join('-')
+    .replace(/,/g, '.')
+    .split('-')
+    .filter(Boolean);
   if (![2, 4].includes(tyres.length) || !tyres.every((value) => PRESSURE.test(value))) return null;
 
   return {
@@ -69,10 +77,7 @@ export function parseSetup(text: string, now = new Date()): F1Setup | null {
     suspension,
     brakes,
     tyres: tyres.map(pressure),
-    note: tokens
-      .slice(start + 6)
-      .join(' ')
-      .slice(0, 200),
+    note: tokens.slice(end).join(' ').slice(0, 200),
     updatedAt: now.toISOString(),
   };
 }
