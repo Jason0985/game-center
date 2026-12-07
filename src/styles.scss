@@ -582,6 +582,16 @@ mat-card.ui-surface {
      </div>
    </div> */
 
+// Seitenköpfe scrollen unter der App-Kopfzeile (z-index 8) durch. Safari auf iPhone/iPad legt
+// sonst „Zurück“ und die runden Knöpfe beim Scrollen über die Glas-Kopfzeile; eine eigene
+// Ebene mit z-index 0 legt die Reihenfolge fest.
+.ui-page-head,
+.ui-hero,
+.ui-nav-bar {
+  position: relative;
+  z-index: 0;
+}
+
 .ui-nav-bar {
   display: flex;
   width: 100%;
