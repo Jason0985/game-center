@@ -26,7 +26,8 @@ geklappt? Sonst weglassen. Aussehen (Farben, Formen, Layout) ändert dieser Skil
 - Gemeinsame Bausteine in `src/styles.scss`: `.ui-btn`/`.ui-pill-btn`/Material-Buttons
   (federn beim Drücken), `.ui-row` (Hinterlegen + Pfeil rückt nach), `.ui-switch` (Knopf wird
   beim Drücken breiter), `details` (gleitet auf), `.ui-fade-in`, `.ui-pop-in`, `.ui-stagger`
-  (Listen gestaffelt), `.ui-hit` (größere Tippfläche ohne Optik-Änderung). Erst diese nutzen.
+  (Listen gestaffelt), `.ui-hit` (größere Tippfläche ohne Optik-Änderung), `.ui-nav-bar` (Kopfzeile: links
+  `.ui-back-link`, rechts `.ui-nav-action`-Knöpfe für Einstellungen/Filter/⋮). Erst diese nutzen.
 - Animiert werden nur `transform`/`translate`/`scale`, `opacity`, Farben, `filter`.
   Keine Layout-Eigenschaften (width, height, top, margin) – außer `block-size` bei `details`.
 - Reduzierte Bewegung: `prefers-reduced-motion: reduce` schaltet global alles auf ~0 ms

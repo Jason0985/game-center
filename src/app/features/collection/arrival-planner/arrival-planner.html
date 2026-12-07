@@ -1,17 +1,19 @@
 <div class="planner-root ui-page-root">
   <header class="planner-header ui-hero">
-    <a class="back-link" routerLink="/collection" aria-label="Zur Sammlung zurück">
-      <mat-icon aria-hidden="true">chevron_left</mat-icon>
-    </a>
-    <button
-      class="settings-button"
-      type="button"
-      [attr.aria-label]="settingsLabel()"
-      [matTooltip]="settingsLabel()"
-      (click)="openSettingsDialog()"
-    >
-      <mat-icon aria-hidden="true">tune</mat-icon>
-    </button>
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      <button
+        class="ui-nav-action"
+        type="button"
+        [attr.aria-label]="settingsLabel()"
+        [matTooltip]="settingsLabel()"
+        (click)="openSettingsDialog()"
+      >
+        <mat-icon aria-hidden="true">tune</mat-icon>
+      </button>
+    </div>
     <div class="planner-heading">
       <p class="ui-kicker">Tagesplanung</p>
       <h1 class="ui-title">Ankunfts<span class="ui-accent">planer</span></h1>
