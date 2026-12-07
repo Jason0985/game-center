@@ -1635,7 +1635,8 @@ button.ui-row:active {
 /* ------------------------------------------------------------------
    Seitenwechsel (View Transitions, Richtung in html[data-nav]):
    forward schiebt die neue Seite von rechts herein, die alte weicht
-   gedimmt nach links; back umgekehrt; tab blendet kurz über.
+   gedimmt nach links; back umgekehrt. Zwischen Tabs gibt es keine
+   View Transition (page-transitions.ts), die Seite blendet sich ein.
    Kopf und Tab-Leiste haben eigene Namen und bleiben stehen.
    ------------------------------------------------------------------ */
 
@@ -1657,6 +1658,16 @@ html.vt-bars-off .bottom-nav {
 ::view-transition-group(tab-bar) {
   animation-duration: 260ms;
   z-index: 2;
+}
+
+// Tab-Leiste nie als Bild überblenden: nur die echte, damit die Pille nicht doppelt zu sehen
+// ist, wenn sich beim Seitenwechsel der aktive Tab ändert
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(tab-bar) {
+  animation: none;
 }
 
 // Während eines Seitenwechsels ist die Tab-Leiste nur ein abfotografiertes Bild; der
@@ -1683,14 +1694,6 @@ html[data-nav='back']::view-transition-old(root) {
 
 html[data-nav='back']::view-transition-new(root) {
   animation-name: vt-pop-in;
-}
-
-html[data-nav='tab']::view-transition-old(root) {
-  animation: vt-fade-out 180ms var(--ease-ios) both;
-}
-
-html[data-nav='tab']::view-transition-new(root) {
-  animation: vt-tab-in 340ms var(--ease-ios) both;
 }
 
 @keyframes vt-push-in {
@@ -1720,19 +1723,6 @@ html[data-nav='tab']::view-transition-new(root) {
 @keyframes vt-pop-out {
   to {
     transform: translateX(100%);
-  }
-}
-
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-tab-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
   }
 }
 
