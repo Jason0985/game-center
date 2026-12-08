@@ -5,7 +5,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ArrivalPlannerSettings } from './arrival-planner.model';
+import {
+  ArrivalPlannerSettings,
+  DEFAULT_SLEEP_HOURS,
+  validSleepHours,
+} from './arrival-planner.model';
 
 @Component({
   selector: 'app-arrival-planner-settings-dialog',
@@ -22,14 +26,21 @@ import { ArrivalPlannerSettings } from './arrival-planner.model';
 })
 export class ArrivalPlannerSettingsDialog {
   readonly dialogRef = inject(MatDialogRef<ArrivalPlannerSettingsDialog>);
-  readonly settings: ArrivalPlannerSettings = { ...inject(MAT_DIALOG_DATA) };
+  readonly settings: ArrivalPlannerSettings = {
+    showBedtime: true,
+    sleepHours: DEFAULT_SLEEP_HOURS,
+    ...inject<ArrivalPlannerSettings>(MAT_DIALOG_DATA),
+  };
 
   get isValid(): boolean {
-    return [
-      this.settings.travelMinutes,
-      this.settings.trafficBufferMinutes,
-      this.settings.preparationMinutes,
-    ].every((value) => Number.isInteger(value) && value >= 0 && value <= 300);
+    return (
+      [
+        this.settings.travelMinutes,
+        this.settings.trafficBufferMinutes,
+        this.settings.preparationMinutes,
+      ].every((value) => Number.isInteger(value) && value >= 0 && value <= 300) &&
+      validSleepHours(this.settings.sleepHours)
+    );
   }
 
   cancel(): void {

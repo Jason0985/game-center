@@ -27,6 +27,7 @@ describe('ArrivalPlanner', () => {
     component.arrivalTime.set('08:30');
 
     expect(component.plan()).toEqual({
+      bedtime: { time: '23:00', dayOffset: -1, sleep: '8 h' },
       target: { time: '08:30', dayOffset: 0 },
       alarm: { time: '07:00', dayOffset: 0 },
       departure: { time: '07:35', dayOffset: 0 },
@@ -45,6 +46,20 @@ describe('ArrivalPlanner', () => {
     expect(component.plan()?.alarm).toEqual({ time: '23:20', dayOffset: -1 });
     expect(component.plan()?.departure).toEqual({ time: '23:40', dayOffset: -1 });
     expect(component.plan()?.arrivalWithoutBuffer).toEqual({ time: '00:10', dayOffset: 0 });
+  });
+
+  it('rechnet „Ins Bett gehen“ mit eigener Schlafdauer und lässt es abschalten', () => {
+    component.settings.set({
+      travelMinutes: 30,
+      trafficBufferMinutes: 0,
+      preparationMinutes: 30,
+      sleepHours: 7.5,
+    });
+    component.arrivalTime.set('08:00');
+    expect(component.plan()?.bedtime).toEqual({ time: '23:30', dayOffset: -1, sleep: '7,5 h' });
+
+    component.settings.update((settings) => ({ ...settings, showBedtime: false }));
+    expect(component.plan()?.bedtime).toBeNull();
   });
 
   it('switches between car and train view', async () => {

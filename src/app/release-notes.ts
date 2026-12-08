@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.5',
+  version: '6.6',
   highlights: [
+    {
+      icon: 'bedtime',
+      tile: 'var(--tile-purple)',
+      title: 'Ins Bett gehen',
+      text: 'Der Ankunftsplaner sagt dir, wann du schlafen gehst – Standard 8 Stunden, abschaltbar.',
+      link: '/collection/arrival-planner',
+    },
     {
       icon: 'tire_repair',
       tile: 'var(--tile-pink)',
@@ -31,12 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Spürbares Feedback',
       text: 'Jede Taste gibt einen kurzen Tick – jetzt auch auf dem iPhone. Abschaltbar in den Einstellungen.',
       link: '/settings',
-    },
-    {
-      icon: 'style',
-      tile: 'var(--tile-pink)',
-      title: 'Neues Logo',
-      text: 'Drei Karten im Fächer, auf dem iPhone nach erneutem Hinzufügen zum Home-Bildschirm.',
     },
   ],
 };

@@ -8,7 +8,7 @@
 
 <mat-dialog-content>
   <p class="settings-intro">
-    Lege fest, wie viel Zeit du für Fahrt, Verkehr und Vorbereitung brauchst.
+    Lege fest, wie viel Zeit du für Fahrt, Verkehr, Vorbereitung und Schlaf brauchst.
   </p>
 
   <mat-form-field appearance="outline" class="settings-field">
@@ -42,6 +42,33 @@
     />
     <span matSuffix>Min.</span>
   </mat-form-field>
+  <button
+    type="button"
+    class="bedtime-toggle"
+    role="switch"
+    [attr.aria-checked]="settings.showBedtime"
+    (click)="settings.showBedtime = !settings.showBedtime"
+  >
+    <mat-icon aria-hidden="true">bedtime</mat-icon>
+    <span>„Ins Bett gehen“ anzeigen</span>
+    <span class="ui-switch" [class.ui-switch--on]="settings.showBedtime" aria-hidden="true"></span>
+  </button>
+
+  @if (settings.showBedtime) {
+    <mat-form-field appearance="outline" class="settings-field">
+      <mat-label>Schlafdauer</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="decimal"
+        min="1"
+        max="14"
+        step="0.5"
+        [(ngModel)]="settings.sleepHours"
+      />
+      <span matSuffix>Std.</span>
+    </mat-form-field>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
