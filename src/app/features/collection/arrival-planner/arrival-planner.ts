@@ -7,7 +7,13 @@ import { RouterLink } from '@angular/router';
 import { ArrivalPlannerSettingsDialog } from './arrival-planner-settings-dialog';
 import { ArrivalPlannerTrain } from './arrival-planner-train';
 import { ArrivalPlannerUni } from './arrival-planner-uni';
-import { ArrivalPlannerSettings, DEFAULT_ARRIVAL_PLANNER_SETTINGS } from './arrival-planner.model';
+import {
+  ArrivalPlannerSettings,
+  DEFAULT_ARRIVAL_PLANNER_SETTINGS,
+  DEFAULT_SLEEP_HOURS,
+  formatSleepHours,
+  validSleepHours,
+} from './arrival-planner.model';
 import { UserStateService } from '../../../services/user-state.service';
 import { SessionService } from '../../../services/session.service';
 
@@ -63,8 +69,19 @@ export class ArrivalPlanner {
     const settings = this.settings();
     const departureMinutes = targetMinutes - settings.travelMinutes - settings.trafficBufferMinutes;
     const alarmMinutes = departureMinutes - settings.preparationMinutes;
+    const sleepHours = settings.sleepHours ?? DEFAULT_SLEEP_HOURS;
+    const bedtimeMinutes = alarmMinutes - Math.round(sleepHours * 60);
 
     return {
+      // Ins Bett gehen: Wecker minus Schlafdauer (in den Einstellungen abschaltbar)
+      bedtime:
+        settings.showBedtime !== false
+          ? {
+              time: formatClock(bedtimeMinutes),
+              dayOffset: Math.floor(bedtimeMinutes / 1440),
+              sleep: formatSleepHours(sleepHours),
+            }
+          : null,
       target: { time: formatClock(targetMinutes), dayOffset: 0 },
       alarm: { time: formatClock(alarmMinutes), dayOffset: Math.floor(alarmMinutes / 1440) },
       departure: {
@@ -147,6 +164,8 @@ function parseSettings(value: unknown): ArrivalPlannerSettings | null {
     trafficBufferMinutes: parsed!.trafficBufferMinutes!,
     preparationMinutes: parsed!.preparationMinutes!,
   };
+  if (validSleepHours(parsed?.sleepHours)) settings.sleepHours = parsed.sleepHours;
+  if (typeof parsed?.showBedtime === 'boolean') settings.showBedtime = parsed.showBedtime;
   if (typeof parsed?.raplaUrl === 'string') settings.raplaUrl = parsed.raplaUrl.slice(0, 1000);
   const early = parsed?.lectureEarlyMinutes;
   if (Number.isInteger(early) && early! >= 0 && early! <= 120) settings.lectureEarlyMinutes = early;

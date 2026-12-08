@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.6.0 – 8. Dezember 2026
+
+- Ankunftsplaner (Auto): neue Zeile „Ins Bett gehen“ ganz oben im Zeitplan – Weckzeit minus
+  Schlafdauer, mit „Vortag“, wenn es am Abend davor ist. In den Einstellungen (Regler oben
+  rechts) lässt sie sich an- und ausschalten; die Schlafdauer ist einstellbar (Standard 8 Std.,
+  halbe Stunden möglich) und wird im Konto gespeichert.
+
 ## 6.5.2 – 7. Dezember 2026
 
 - „Zurück“ beim Scrollen ohne Glas-Leiste: Der Zurück-Link schwebt als kleine Glas-Pille unter

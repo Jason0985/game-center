@@ -68,6 +68,21 @@
 
       @if (plan(); as times) {
         <section class="plan-list ui-surface" aria-label="Berechneter Zeitplan">
+          @if (times.bedtime; as bedtime) {
+            <article class="plan-row">
+              <div class="plan-icon"><mat-icon aria-hidden="true">bedtime</mat-icon></div>
+              <div class="plan-copy">
+                <h2>Ins Bett gehen</h2>
+                <p>Für {{ bedtime.sleep }} Schlaf</p>
+              </div>
+              <div class="plan-time">
+                <strong>{{ bedtime.time }}</strong>
+                @if (bedtime.dayOffset < 0) {
+                  <span>Vortag</span>
+                }
+              </div>
+            </article>
+          }
           <article class="plan-row plan-row-primary">
             <div class="plan-icon"><mat-icon aria-hidden="true">alarm</mat-icon></div>
             <div class="plan-copy">
