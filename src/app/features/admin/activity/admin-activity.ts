@@ -9,6 +9,7 @@ import { SkeletonRows } from '../../../ui/skeleton-rows';
 // Antwort von admin_activity_stats(): nur Zahlen, keine Namen oder IDs
 export interface ActivityStats {
   generated_at: string;
+  excluded?: number;
   accounts: { total: number; guests: number; new_7d: number; new_30d: number };
   active: {
     online_now: number;
@@ -57,6 +58,9 @@ export class AdminActivity {
   readonly stats = signal<ActivityStats | null>(null);
   readonly failed = signal(false);
   readonly loading = signal(false);
+  // Eigene Admin-Konten aus allen Zahlen herausrechnen (Wahl merkt sich das Gerät)
+  private request = 0;
+  readonly excludeAdmins = signal(readExclude());
 
   readonly tiles = computed(() => {
     const s = this.stats();
@@ -143,10 +147,14 @@ export class AdminActivity {
     void this.load();
   }
 
-  async load(): Promise<void> {
-    if (this.loading()) return;
+  async load(force = false): Promise<void> {
+    if (this.loading() && !force) return;
+    const request = ++this.request;
     this.loading.set(true);
-    const { data, error } = await supabase.rpc('admin_activity_stats');
+    const { data, error } = await supabase.rpc('admin_activity_stats', {
+      p_exclude_admins: this.excludeAdmins(),
+    });
+    if (request !== this.request) return;
     this.loading.set(false);
     if (error) {
       this.failed.set(true);
@@ -155,5 +163,26 @@ export class AdminActivity {
     }
     this.failed.set(false);
     this.stats.set(data as ActivityStats);
+  }
+
+  toggleExclude(): void {
+    const next = !this.excludeAdmins();
+    this.excludeAdmins.set(next);
+    try {
+      localStorage.setItem(EXCLUDE_KEY, next ? '1' : '0');
+    } catch {
+      // Speicher gesperrt: gilt dann nur für diese Sitzung
+    }
+    void this.load(true);
+  }
+}
+
+const EXCLUDE_KEY = 'admin-activity-exclude-admins';
+
+function readExclude(): boolean {
+  try {
+    return localStorage.getItem(EXCLUDE_KEY) !== '0';
+  } catch {
+    return true;
   }
 }
