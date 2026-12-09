@@ -20,6 +20,10 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.7.1 – 9. Dezember 2026
+
+- Admin-Aktivität: Schalter „Meine Admin-Konten ausblenden“ rechnet alle Admin-Konten aus den Zahlen heraus (standardmäßig an, merkt sich das Gerät).
+
 ## 6.7.0 – 9. Dezember 2026
 
 - Admin: neuer Bereich **Aktivität** ganz oben – anonyme Übersicht, wie die App genutzt wird.

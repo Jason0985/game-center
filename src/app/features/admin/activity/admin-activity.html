@@ -1,5 +1,20 @@
+<button
+  type="button"
+  class="activity-exclude"
+  role="switch"
+  [attr.aria-checked]="excludeAdmins()"
+  (click)="toggleExclude()"
+>
+  <mat-icon aria-hidden="true">person_off</mat-icon>
+  <span>
+    Meine Admin-Konten ausblenden
+    <small>Rechnet alle Admin-Konten aus den Zahlen heraus</small>
+  </span>
+  <span class="ui-switch" [class.ui-switch--on]="excludeAdmins()" aria-hidden="true"></span>
+</button>
+
 @if (stats(); as s) {
-  <div class="activity-tiles ui-stagger">
+  <div class="activity-tiles ui-stagger" [class.activity-dim]="loading()">
     @for (tile of tiles(); track tile.label) {
       <div class="activity-tile">
         <span class="activity-tile-label">
@@ -86,7 +101,11 @@
   </div>
 
   <p class="activity-foot">
-    Stand {{ updated() }} Uhr · nur Zahlen, ohne Namen ·
+    Stand {{ updated() }} Uhr · nur Zahlen, ohne Namen
+    @if (s.excluded) {
+      · ohne {{ s.excluded }} Admin-{{ s.excluded === 1 ? 'Konto' : 'Konten' }}
+    }
+    ·
     <button type="button" class="activity-refresh" [disabled]="loading()" (click)="load()">
       Aktualisieren
     </button>
