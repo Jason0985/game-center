@@ -6,6 +6,7 @@ import { supabase } from '../../supabase.client';
 import { AppErrorService } from '../../services/app-error.service';
 import { describeSupabaseError } from '../../services/supabase-errors';
 import { SkeletonRows } from '../../ui/skeleton-rows';
+import { AdminActivity } from './activity/admin-activity';
 import { RoleManagement } from './role-management/role-management';
 
 interface ClientError {
@@ -21,10 +22,17 @@ interface ClientError {
 
 const timeFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
 
-// Nur für Admins (roleGuard): Fehler-Überwachung und Rollenmanagement
+// Nur für Admins (roleGuard): Aktivität, Fehler-Überwachung und Rollenmanagement
 @Component({
   selector: 'app-admin',
-  imports: [MatIconModule, MatTooltipModule, RouterLink, RoleManagement, SkeletonRows],
+  imports: [
+    AdminActivity,
+    MatIconModule,
+    MatTooltipModule,
+    RouterLink,
+    RoleManagement,
+    SkeletonRows,
+  ],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })

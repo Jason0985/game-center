@@ -1,0 +1,287 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// Kacheln: zwei Spalten, auf breiten Bildschirmen vier
+.activity-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .activity-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.activity-tile,
+.activity-card {
+  border-radius: var(--radius-large, 18px);
+  background: var(--color-surface);
+}
+
+.activity-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.activity-tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.activity-tile-label mat-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary-light);
+  font-size: 18px;
+}
+
+.activity-tile-value {
+  font-family: var(--font-rounded);
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.activity-tile-sub {
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-card {
+  padding: 14px 16px 16px;
+}
+
+.activity-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.activity-card-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.activity-card-head span {
+  color: var(--color-text-subtle);
+  font-size: 12px;
+}
+
+// Balken je Tag: eine Reihe, Werte beim Antippen/Darüberfahren
+.activity-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  height: 150px;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.activity-chart-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-text-subtle);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  border-radius: 6px;
+  outline: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.activity-bar-fill {
+  width: min(100%, 14px);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary-light);
+  transition: filter var(--transition-fast);
+}
+
+.activity-bar-fill--empty {
+  background: var(--color-border);
+}
+
+.activity-bar-day {
+  position: absolute;
+  top: calc(100% + 6px);
+  color: var(--color-text-subtle);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.activity-bar-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  z-index: 1;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  color: var(--color-text);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 4px;
+  transition:
+    opacity 180ms var(--ease-ios),
+    translate 180ms var(--ease-ios);
+}
+
+// Tipp am Rand nicht aus der Karte schieben
+.activity-bar:nth-child(-n + 4) .activity-bar-tip {
+  left: 0;
+}
+
+.activity-bar:nth-last-child(-n + 3) .activity-bar-tip {
+  right: 0;
+}
+
+.activity-bar:is(:hover, :focus-visible, :active) .activity-bar-tip {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.activity-bar:is(:hover, :focus-visible, :active) .activity-bar-fill {
+  filter: brightness(1.25);
+}
+
+.activity-chart + * {
+  margin-top: 22px;
+}
+
+.activity-card:has(.activity-chart) {
+  padding-bottom: 30px;
+}
+
+// Beliebteste Spiele: Name, Balken, Zahl
+.activity-games {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-games li {
+  display: grid;
+  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.activity-game-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-game-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-fill);
+}
+
+.activity-game-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-primary-light);
+}
+
+.activity-games strong {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// Werkzeuge
+.activity-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-tools li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.activity-tools mat-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+  font-size: 20px;
+}
+
+.activity-tools strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-tools-zero {
+  opacity: 0.5;
+}
+
+.activity-empty {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.activity-foot {
+  margin: 0 4px;
+  color: var(--color-text-subtle);
+  font-size: 12px;
+}
+
+.activity-refresh {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-light);
+  font: inherit;
+  cursor: pointer;
+}
+
+.activity-refresh:disabled {
+  opacity: 0.5;
+}

@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.7.0 – 9. Dezember 2026
+
+- Admin: neuer Bereich **Aktivität** ganz oben – anonyme Übersicht, wie die App genutzt wird.
+  Kacheln für Konten, gerade online, Anmeldungen, Spieler, Partien, Lobbys, Chat und
+  Freundschaften; Partien je Tag (14 Tage), beliebteste Spiele (30 Tage) und wie viele Konten
+  welches Werkzeug nutzen. Nur Zahlen, keine Namen; es werden keine zusätzlichen Daten erhoben.
+- Datenbank: `admin_activity_stats()` (nur für Admins).
+- Datenschutzerklärung: Absatz zur zusammengefassten Auswertung ergänzt.
+
 ## 6.6.0 – 8. Dezember 2026
 
 - Ankunftsplaner (Auto): neue Zeile „Ins Bett gehen“ ganz oben im Zeitplan – Weckzeit minus
