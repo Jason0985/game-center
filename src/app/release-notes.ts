@@ -9,7 +9,7 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.6',
+  version: '6.7',
   highlights: [
     {
       icon: 'bedtime',

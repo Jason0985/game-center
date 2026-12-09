@@ -1,0 +1,101 @@
+@if (stats(); as s) {
+  <div class="activity-tiles ui-stagger">
+    @for (tile of tiles(); track tile.label) {
+      <div class="activity-tile">
+        <span class="activity-tile-label">
+          <mat-icon aria-hidden="true">{{ tile.icon }}</mat-icon
+          >{{ tile.label }}
+        </span>
+        <strong class="activity-tile-value">{{ tile.value }}</strong>
+        <span class="activity-tile-sub">{{ tile.sub }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="activity-card">
+    <div class="activity-card-head">
+      <h3>Partien je Tag</h3>
+      <span>letzte 14 Tage</span>
+    </div>
+    <div class="activity-chart" role="list" aria-label="Online-Partien je Tag, letzte 14 Tage">
+      <span class="activity-chart-max" aria-hidden="true">{{ maxDay() }}</span>
+      @for (day of days(); track day.day) {
+        <div
+          class="activity-bar"
+          role="listitem"
+          tabindex="0"
+          [attr.aria-label]="
+            day.label + ': ' + day.games + ' Partien, ' + day.accounts + ' neue Konten'
+          "
+        >
+          <span class="activity-bar-tip" aria-hidden="true">
+            {{ day.label }} · {{ day.games }} {{ day.games === 1 ? 'Partie' : 'Partien' }}
+            @if (day.accounts) {
+              · {{ day.accounts }} neu
+            }
+          </span>
+          <span
+            class="activity-bar-fill"
+            [class.activity-bar-fill--empty]="!day.games"
+            [style.height.%]="day.height"
+          ></span>
+          <span class="activity-bar-day" aria-hidden="true">{{
+            day.showLabel ? day.label : ''
+          }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="activity-card">
+    <div class="activity-card-head">
+      <h3>Beliebteste Spiele</h3>
+      <span>Partien, 30 Tage</span>
+    </div>
+    @if (topGames().length) {
+      <ul class="activity-games">
+        @for (game of topGames(); track game.name) {
+          <li>
+            <span class="activity-game-name">{{ game.name }}</span>
+            <span class="activity-game-track"
+              ><span class="activity-game-fill" [style.width.%]="game.width"></span
+            ></span>
+            <strong>{{ game.games }}</strong>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="activity-empty">In den letzten 30 Tagen wurde nichts gespielt.</p>
+    }
+  </div>
+
+  <div class="activity-card">
+    <div class="activity-card-head">
+      <h3>Werkzeuge</h3>
+      <span>Konten mit gespeichertem Stand</span>
+    </div>
+    <ul class="activity-tools">
+      @for (tool of tools(); track tool.label) {
+        <li [class.activity-tools-zero]="!tool.users">
+          <mat-icon aria-hidden="true">{{ tool.icon }}</mat-icon>
+          <span>{{ tool.label }}</span>
+          <strong>{{ tool.users }}</strong>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <p class="activity-foot">
+    Stand {{ updated() }} Uhr · nur Zahlen, ohne Namen ·
+    <button type="button" class="activity-refresh" [disabled]="loading()" (click)="load()">
+      Aktualisieren
+    </button>
+  </p>
+} @else if (failed()) {
+  <div class="activity-card">
+    <p class="activity-empty">Die Übersicht konnte nicht geladen werden.</p>
+    <button type="button" class="ui-pill-btn" (click)="load()">Erneut versuchen</button>
+  </div>
+} @else {
+  <div class="ui-group"><app-skeleton-rows [count]="4" label="Aktivität wird geladen" /></div>
+}

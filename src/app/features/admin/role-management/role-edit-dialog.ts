@@ -1,6 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ProfileService } from '../../../services/profile.service';
 import { AppErrorService } from '../../../services/app-error.service';
@@ -62,7 +67,10 @@ export class RoleEditDialog {
     this.saving.set(true);
     this.errorMessage.set('');
 
-    const { data, error } = await this.profileService.setRoles(this.profile.id, this.selectedRoles());
+    const { data, error } = await this.profileService.setRoles(
+      this.profile.id,
+      this.selectedRoles(),
+    );
 
     this.saving.set(false);
 
