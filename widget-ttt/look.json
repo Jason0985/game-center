@@ -1,0 +1,7 @@
+{"level": 4, "use": "personal", "core": "3x3 board to play against the phone, whose turn, result, score you vs phone, new game", "asked": "none", "theme": null, "manner": null, "play": false, "build": "pingpong",
+"ideas": [
+ {"name": "Bold board", "body": "board fills height, score and turn beside it", "move": "tiles", "holds": "tiles hold X and O, side shows score and turn", "own": false, "ground": "#F2EEE6 #E2DCCF #1F2A44 #FF5A3C, dark #16181F", "rows": "none", "fit": 5, "calm": false},
+ {"name": "Score split", "body": "two score bands over the board", "move": "split", "holds": "bands show you vs phone, board under them", "own": false, "ground": "#1F2A44 #2C3A5C #FFC94A #FF6B6B, dark #121826", "rows": "none", "fit": 4, "calm": false},
+ {"name": "Big digits", "body": "large score digits, small board", "move": "digits", "holds": "digits show score, board plays", "own": false, "ground": "#FFF4D6 #F5E3B0 #2B2B2B #E8505B, dark #1A1712", "rows": "none", "fit": 3, "calm": false},
+ {"name": "Plain grid", "body": "type and one box with the grid", "move": "keys", "holds": "grid cells hold marks, a line says the turn", "own": false, "ground": "#FFFFFF #EEF0F4 #1B1F27 #3B6CF6, dark #111317", "rows": "none", "fit": 4, "calm": true}
+]}
