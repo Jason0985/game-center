@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.7',
+  version: '6.8',
   highlights: [
+    {
+      icon: 'smartphone',
+      tile: 'var(--tile-orange)',
+      title: 'Imposter an einem Handy',
+      text: 'In der Imposter-Lobby „Ein Handy für alle“ wählen – deine Einstellungen gehen in die lokale Version mit.',
+      link: '/multiplayer',
+    },
     {
       icon: 'bedtime',
       tile: 'var(--tile-purple)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Eigene F1-Setups',
       text: 'Setup aus Discord einfügen – Quali und Rennen stehen nebeneinander, Unterschiede leuchten.',
       link: '/collection/f1-strategy',
-    },
-    {
-      icon: 'vibration',
-      tile: 'var(--tile-purple)',
-      title: 'Spürbares Feedback',
-      text: 'Jede Taste gibt einen kurzen Tick – jetzt auch auf dem iPhone. Abschaltbar in den Einstellungen.',
-      link: '/settings',
     },
   ],
 };

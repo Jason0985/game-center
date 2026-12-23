@@ -174,6 +174,23 @@
               }
             </div>
 
+            @if (game()?.key === 'imposter') {
+              <!-- Nur ein Handy am Tisch: direkt in die lokale Version -->
+              <button
+                type="button"
+                class="lobby-card lobby-local"
+                [disabled]="busy()"
+                (click)="playLocal()"
+              >
+                <mat-icon aria-hidden="true">smartphone</mat-icon>
+                <span class="ui-row-text">
+                  <span class="lobby-local-title">Nur ein Handy? Lokal spielen</span>
+                  <span class="lobby-local-sub">Reihum weitergeben · ohne Ranking-Punkte</span>
+                </span>
+                <mat-icon class="lobby-game-chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+
             @if (game()?.url; as url) {
               <a class="lobby-card lobby-external" [href]="url" target="_blank" rel="noopener">
                 <span class="ui-row-text">{{ url }}</span>

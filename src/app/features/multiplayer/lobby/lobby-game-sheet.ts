@@ -1,7 +1,6 @@
 import { Component, computed, inject, linkedSignal, Signal, signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
 import { AppErrorService } from '../../../services/app-error.service';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
@@ -34,13 +33,15 @@ export interface LobbyGameSheetData {
   changed: () => void;
   // game: Spiel wählen (Standard); settings: nur die Einstellungen des gewählten Spiels
   mode?: 'game' | 'settings';
+  // Imposter mit einem Handy: Lobby verlassen und in die lokale Version wechseln
+  playLocal?: (settings: ImpSettings) => void;
 }
 
 // Für den Host, als Bottom-Sheet: „Spiel wählen“ (Liste und Kurzregeln) bzw. über das Zahnrad
 // in der Lobby „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
 @Component({
   selector: 'app-lobby-game-sheet',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule],
   templateUrl: './lobby-game-sheet.html',
   styleUrl: './lobby-game-sheet.scss',
 })
@@ -77,6 +78,9 @@ export class LobbyGameSheet {
     { key: 'hunter', label: 'Jäger' },
   ] as const;
   readonly saving = signal(false);
+  // Imposter: jeder am eigenen Handy (Lobby) oder ein Handy für alle (lokal)
+  readonly imposterLocal = signal(false);
+  readonly canPlayLocal = !!this.data.playLocal;
   readonly locked = computed(() => this.data.busy() || this.saving());
 
   private readonly settings = computed(() => this.data.lobby()?.game_settings ?? null);
@@ -125,6 +129,12 @@ export class LobbyGameSheet {
 
   async setImposter(change: Partial<ImpSettings>): Promise<void> {
     await this.save('imposter', { imposter: { ...this.imposter(), ...change } });
+  }
+
+  playLocal(): void {
+    const settings = this.imposter();
+    this.sheet.dismiss();
+    this.data.playLocal?.(settings);
   }
 
   async toggleImposter(key: 'hints' | 'showCategory'): Promise<void> {

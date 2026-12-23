@@ -8,6 +8,7 @@ import {
   parseWordList,
   rememberWord,
   restoreLocalState,
+  settingsFromLobby,
   turnOrder,
 } from './imposter-local.model';
 
@@ -109,5 +110,22 @@ describe('Imposter lokal', () => {
     expect(other.phase).toEqual({ kind: 'setup' });
 
     expect(applyAccountState(playing, null)).toBe(playing);
+  });
+});
+
+describe('settingsFromLobby', () => {
+  const categories = [{ key: 'mix' }, { key: 'tiere' }];
+
+  it('übernimmt gültige Werte aus der Lobby', () => {
+    expect(
+      settingsFromLobby({ kategorie: 'tiere', imposter: '2', tipp: '0', zeigen: '1' }, categories),
+    ).toEqual({ category: 'tiere', imposters: 2, hints: false, showCategory: true });
+  });
+
+  it('ignoriert unbekannte Werte', () => {
+    expect(
+      settingsFromLobby({ kategorie: 'xyz', imposter: '7', tipp: 'ja' }, categories),
+    ).toBeNull();
+    expect(settingsFromLobby({}, categories)).toBeNull();
   });
 });

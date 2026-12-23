@@ -13,6 +13,12 @@
     <div class="column">
       @switch (phase().kind) {
         @case ('setup') {
+          @if (fromLobby()) {
+            <p class="lobby-note" role="status">
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              Einstellungen aus der Lobby übernommen. Lokal gibt es keine Ranking-Punkte.
+            </p>
+          }
           <section class="panel">
             <h2>Wer spielt mit?</h2>
             <p class="muted">
