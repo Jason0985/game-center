@@ -143,6 +143,43 @@
       </div>
     }
     @case ('imposter') {
+      @if (canPlayLocal) {
+        <div class="field">
+          <span class="label" id="lobby-imposter-mode-label">Spielweise</span>
+          <div
+            class="segments segments--two"
+            role="group"
+            aria-labelledby="lobby-imposter-mode-label"
+          >
+            <button
+              type="button"
+              [attr.aria-pressed]="!imposterLocal()"
+              (click)="imposterLocal.set(false)"
+            >
+              Jeder sein Handy
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="imposterLocal()"
+              (click)="imposterLocal.set(true)"
+            >
+              Ein Handy für alle
+            </button>
+          </div>
+          @if (imposterLocal()) {
+            <div class="local-box">
+              <p>
+                Ihr gebt ein Handy reihum weiter, jeder deckt seine Karte auf. Das läuft ohne Lobby,
+                deshalb gibt es <strong>keine Ranking-Punkte</strong>. Kategorie, Hilfen und
+                Imposter von hier werden übernommen.
+              </p>
+              <button type="button" class="local-start" [disabled]="locked()" (click)="playLocal()">
+                <mat-icon aria-hidden="true">smartphone</mat-icon>Lokal spielen
+              </button>
+            </div>
+          }
+        </div>
+      }
       <div class="field">
         <label class="label" for="lobby-imposter-category">Wörter aus</label>
         <div class="group">
@@ -179,7 +216,7 @@
           }
         </div>
       </div>
-      <div class="field">
+      <div class="field" [hidden]="imposterLocal()">
         <span class="label" id="lobby-imposter-rounds-label">Hinweisrunden</span>
         <div class="segments" role="group" aria-labelledby="lobby-imposter-rounds-label">
           @for (option of [1, 2, 3]; track option) {
@@ -210,10 +247,6 @@
         </div>
         <p class="hint">Zwei Imposter erst ab 5 Spielern, sonst spielt einer.</p>
       </div>
-      <p class="hint">
-        Ihr sitzt zusammen und habt nur ein Handy? Dann nehmt
-        <a routerLink="/collection/imposter" (click)="sheet.dismiss()">Imposter lokal</a>.
-      </p>
     }
     @case ('werwolf') {
       <div class="field">

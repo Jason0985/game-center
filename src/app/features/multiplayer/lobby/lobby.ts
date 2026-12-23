@@ -32,12 +32,14 @@ import {
   LobbyMember,
   rulesOf,
   hasGameSettings,
+  imposterSettingsOf,
   settingsLabel,
   startBlocker,
   startMoneyOf,
   unoRulesOf,
 } from '../lobby.model';
 import { formatMoney } from '../blackjack/blackjack.model';
+import { ImpSettings } from '../imposter/imposter.model';
 import { UNO_HOUSE_RULES } from '../uno/uno.model';
 import { RulesDialog, RulesDialogData } from '../table/rules-dialog';
 import { LobbyInviteSheet, LobbyInviteSheetData } from './lobby-invite-sheet';
@@ -346,12 +348,50 @@ export class Lobby {
         busy: this.busy,
         changed: () => this.reload(),
         mode,
+        playLocal:
+          this.isHost() && !this.started()
+            ? (settings) => void this.playLocal(settings)
+            : undefined,
       },
       panelClass: 'app-sheet-panel',
       backdropClass: 'app-sheet-backdrop',
       ariaLabel,
       autoFocus: 'dialog',
     });
+  }
+
+  // Imposter mit einem Handy: Lobby verlassen (als Host schließen) und lokal weiterspielen.
+  // Die Einstellungen gehen per Adresse mit, lokal gibt es keine Ranking-Punkte.
+  async playLocal(settings?: ImpSettings): Promise<void> {
+    if (this.busy()) return;
+    const others = this.members().length - 1;
+    const confirmed = await this.confirm({
+      title: 'Lokal spielen?',
+      message:
+        (others > 0
+          ? `Die Lobby wird geschlossen, ${others === 1 ? 'dein Mitspieler wird' : `${others} Mitspieler werden`} entfernt. `
+          : 'Die Lobby wird geschlossen. ') +
+        'Ihr spielt an einem Handy weiter, ohne Ranking-Punkte.',
+      confirmLabel: 'Lokal spielen',
+      icon: 'smartphone',
+    });
+    if (!confirmed) return;
+
+    const current = settings ?? imposterSettingsOf(this.lobby()?.game_settings ?? null);
+    this.leaving = true;
+    if (await this.run(() => this.lobbyService.leave(this.lobbyId))) {
+      void this.router.navigate(['/collection/imposter'], {
+        queryParams: {
+          kategorie: current.category,
+          imposter: current.imposters,
+          tipp: current.hints ? 1 : 0,
+          zeigen: current.showCategory ? 1 : 0,
+        },
+      });
+    } else {
+      this.leaving = false;
+      await this.load();
+    }
   }
 
   openRules(): void {

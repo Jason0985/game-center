@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { supabase } from '../../../supabase.client';
 import { FeedbackService } from '../../../services/feedback.service';
 import { UserStateService } from '../../../services/user-state.service';
@@ -21,6 +21,7 @@ import {
   applyAccountState,
   LocalAccountState,
   turnOrder,
+  settingsFromLobby,
 } from './imposter-local.model';
 
 const STATE_KEY = 'imposter-local';
@@ -54,6 +55,8 @@ function writeJson(key: string, value: unknown): void {
 export class ImposterLocal {
   private readonly feedback = inject(FeedbackService);
   private readonly userState = inject(UserStateService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly categories = IMPOSTER_CATEGORIES;
   readonly categoryLabel = categoryLabel;
@@ -65,6 +68,8 @@ export class ImposterLocal {
   readonly words = signal<LocalWord[]>(parseWordList(readJson(WORDS_KEY)));
   readonly wordsError = signal(false);
   readonly nameDraft = signal('');
+  // Gerade aus einer Lobby gewechselt: kurzer Hinweis über der Spielerliste
+  readonly fromLobby = signal(false);
 
   readonly players = computed(() => this.state().players);
   readonly settings = computed(() => this.state().settings);
@@ -118,6 +123,22 @@ export class ImposterLocal {
       loaded = true;
     });
     void this.loadWords();
+    this.takeLobbySettings();
+  }
+
+  // Aus einer Imposter-Lobby gewechselt: deren Einstellungen übernehmen, Adresse aufräumen
+  private takeLobbySettings(): void {
+    const change = settingsFromLobby(this.route.snapshot.queryParams, IMPOSTER_CATEGORIES);
+    if (!change) return;
+    // Neues Spiel: eine alte lokale Runde endet, die Spielerliste bleibt
+    this.update((state) => ({
+      ...state,
+      round: null,
+      phase: { kind: 'setup' },
+      settings: { ...state.settings, ...change },
+    }));
+    this.fromLobby.set(true);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   // Liste aus Supabase; gespeicherte Liste reicht, wenn das Netz fehlt

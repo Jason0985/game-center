@@ -193,3 +193,30 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+// Hinweis nach dem Wechsel aus einer Imposter-Lobby
+.lobby-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  animation: lobby-note-in 300ms var(--ease-ios) both;
+
+  mat-icon {
+    flex: none;
+    color: var(--color-primary-light);
+  }
+}
+
+@keyframes lobby-note-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}

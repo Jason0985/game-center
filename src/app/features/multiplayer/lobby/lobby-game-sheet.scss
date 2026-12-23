@@ -84,7 +84,7 @@
   height: 36px;
   border-radius: 9px;
   background: var(--tile);
-  color: #fff;
+  color: var(--color-primary-text);
 }
 
 .tile mat-icon {
@@ -183,6 +183,65 @@
 
 .segments button:disabled {
   cursor: default;
+}
+
+// Zwei breite Segmente (Imposter: Spielweise)
+.segments--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// Imposter mit einem Handy: Erklärung und Wechsel in die lokale Version
+.local-box {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-fill);
+  animation: local-box-in 260ms var(--ease-ios) both;
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  strong {
+    color: var(--color-text);
+  }
+}
+
+@keyframes local-box-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.local-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale 200ms var(--ease-spring);
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
 }
 
 // Uno-Hausregeln als Schalterzeilen

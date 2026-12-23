@@ -20,6 +20,10 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.8.0 – 23. Dezember 2026
+
+- Imposter: In der Lobby gibt es „Nur ein Handy? Lokal spielen“ und in den Einstellungen die Spielweise „Jeder sein Handy“ / „Ein Handy für alle“. Der Wechsel schließt die Lobby und übernimmt Kategorie, Hilfen und Imposter-Anzahl in die lokale Version (ohne Ranking-Punkte).
+
 ## 6.7.1 – 9. Dezember 2026
 
 - Admin-Aktivität: Schalter „Meine Admin-Konten ausblenden“ rechnet alle Admin-Konten aus den Zahlen heraus (standardmäßig an, merkt sich das Gerät).

@@ -61,6 +61,26 @@ export const initialLocalState = (): LocalState => ({
   recent: [],
 });
 
+// Einstellungen, die aus einer Imposter-Lobby mitkommen (?kategorie=…&imposter=…&tipp=…&zeigen=…).
+// Nur gültige Werte werden übernommen, der Rest bleibt, wie er ist.
+export function settingsFromLobby(
+  params: Record<string, string | undefined>,
+  categories: readonly { key: string }[],
+): Partial<LocalSettings> | null {
+  const change: Partial<LocalSettings> = {};
+  if (params['kategorie'] && categories.some((c) => c.key === params['kategorie'])) {
+    change.category = params['kategorie'];
+  }
+  if (params['imposter'] === '1' || params['imposter'] === '2') {
+    change.imposters = Number(params['imposter']);
+  }
+  if (params['tipp'] === '0' || params['tipp'] === '1') change.hints = params['tipp'] === '1';
+  if (params['zeigen'] === '0' || params['zeigen'] === '1') {
+    change.showCategory = params['zeigen'] === '1';
+  }
+  return Object.keys(change).length ? change : null;
+}
+
 // Wie online: zwei Imposter erst ab fünf Spielern
 export const imposterCount = (players: number, wanted: number): number =>
   players >= 5 ? Math.min(Math.max(wanted, 1), 2) : 1;
