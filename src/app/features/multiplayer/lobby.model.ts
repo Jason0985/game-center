@@ -2,7 +2,8 @@ import { Profile } from '../profile/profile.model';
 import { UNO_DEFAULT_SETTINGS, UNO_HOUSE_RULES, UNO_RULES, UnoSettings } from './uno/uno.model';
 import { FLIP7_DEFAULT_TARGET, FLIP7_RULES } from './flip7/flip7.model';
 import { SKIPBO_RULES } from './skipbo/skipbo.model';
-import { BLACKJACK_RULES, formatMoney, START_MONEY_DEFAULT } from './blackjack/blackjack.model';
+import { BLACKJACK_RULES } from './blackjack/blackjack.model';
+import { ROULETTE_MAX_PLAYERS, ROULETTE_RULES } from './roulette/roulette.model';
 import { NIMM6_RULES } from './nimm6/nimm6.model';
 import { SKYJO_DEFAULT_SETTINGS, skyjoRules, SkyjoSettings } from './skyjo/skyjo.model';
 import { KNIFFEL_RULES } from './kniffel/kniffel.model';
@@ -20,7 +21,7 @@ export type LobbyStatus = 'open' | 'started';
 
 // Rahmenbedingungen des Spiels (set_lobby_game). Flip 7: targetScore null = offen ohne
 // Punkteziel; Uno: die drei Hausregeln; Skip-Bo: stockSize 5–50, ohne = Standard;
-// Blackjack: startMoney 100–10.000, ohne = 1.000; Skyjo: endScore 50/100/150 und zwei
+// Blackjack: keine (Konto-Chips; startMoney nur noch in alten Lobbys); Skyjo: endScore 50/100/150 und zwei
 // Regeln, ohne = 100 und beide an; Imposter: Tipp, Kategorie, Imposter- und Rundenzahl;
 // Werwölfe: Anzahl Werwölfe (0 = automatisch) und die drei Sonderrollen; Durak: Schieben
 export interface LobbyGameSettings {
@@ -44,6 +45,11 @@ export interface LobbyGameSettings {
   witch?: boolean;
   hunter?: boolean;
 }
+
+// Glücksspiele mit Konto-Chips (Hinweis in der Lobby)
+export const CHIP_GAMES = ['blackjack', 'roulette'];
+export const isChipGame = (gameKey: string | null | undefined): boolean =>
+  CHIP_GAMES.includes(gameKey ?? '');
 
 // Gleiche Grenze wie in der DB (_add_lobby_member); die Mindestzahl hängt vom Spiel ab
 export const LOBBY_MAX_MEMBERS = 8;
@@ -182,6 +188,18 @@ export const GAMES = [
     maxPlayers: 5,
     url: null,
   },
+  // Europäisches Roulette, mit denselben Konto-Chips wie Blackjack
+  {
+    key: 'roulette',
+    tile: 'var(--tile-green)',
+    tagline: 'Setzen, drehen, hoffen',
+    name: 'Roulette',
+    icon: 'track_changes',
+    blurb: 'Alle setzen gleichzeitig – gedreht wird, wenn alle bereit sind.',
+    minPlayers: 1,
+    maxPlayers: ROULETTE_MAX_PLAYERS,
+    url: null,
+  },
   {
     key: 'nimm-6',
     tile: 'var(--tile-blue)',
@@ -270,15 +288,7 @@ export const gameOf = (gameKey: string | null | undefined) =>
   GAMES.find((game) => game.key === gameKey) ?? null;
 
 // Spiele mit eigenem Einstellungs-Sheet (Zahnrad in der Lobby); die übrigen haben keine
-const GAMES_WITH_SETTINGS = [
-  'flip-7',
-  'skip-bo',
-  'uno',
-  'blackjack',
-  'skyjo',
-  'imposter',
-  'werwolf',
-];
+const GAMES_WITH_SETTINGS = ['flip-7', 'skip-bo', 'uno', 'durak', 'skyjo', 'imposter', 'werwolf'];
 export const hasGameSettings = (gameKey: string | null | undefined): boolean =>
   GAMES_WITH_SETTINGS.includes(gameKey ?? '');
 
@@ -315,7 +325,6 @@ export function settingsLabel(
     return settings?.stockSize ? `${settings.stockSize} Karten` : null;
   }
   if (gameKey === 'durak') return settings?.transfer ? 'mit Schieben' : null;
-  if (gameKey === 'blackjack') return `${formatMoney(startMoneyOf(settings))} Startgeld`;
   if (gameKey === 'skyjo') {
     const skyjo = skyjoSettingsOf(settings);
     const off = [
@@ -368,9 +377,6 @@ export function gameLabel(
 export const flip7TargetOf = (settings: LobbyGameSettings | null | undefined): number | null =>
   settings?.targetScore === undefined ? FLIP7_DEFAULT_TARGET : settings.targetScore;
 
-export const startMoneyOf = (settings: LobbyGameSettings | null | undefined): number =>
-  settings?.startMoney ?? START_MONEY_DEFAULT;
-
 export const skyjoSettingsOf = (settings: LobbyGameSettings | null | undefined): SkyjoSettings => ({
   endScore: settings?.endScore ?? SKYJO_DEFAULT_SETTINGS.endScore,
   clearColumns: settings?.clearColumns ?? SKYJO_DEFAULT_SETTINGS.clearColumns,
@@ -408,6 +414,7 @@ export function rulesOf(
   if (gameKey === 'flip-7') return FLIP7_RULES;
   if (gameKey === 'skip-bo') return SKIPBO_RULES;
   if (gameKey === 'blackjack') return BLACKJACK_RULES;
+  if (gameKey === 'roulette') return ROULETTE_RULES;
   if (gameKey === 'nimm-6') return NIMM6_RULES;
   if (gameKey === 'kniffel') return KNIFFEL_RULES;
   if (gameKey === 'mensch') return MENSCH_RULES;

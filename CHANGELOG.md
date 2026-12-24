@@ -20,6 +20,29 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.0 – 24. Dezember 2026
+
+- **Roulette** im Multiplayer (1–8 Spieler, europäisch mit einer Null).
+  - Alle setzen gleichzeitig auf dem Tableau: Plein, Cheval, Transversale, Carré,
+    Sechserreihe, Dutzend, Kolonne und die einfachen Chancen. Linien und Kreuzungen tippt man
+    direkt an.
+  - Gedreht wird erst, wenn alle „Bereit“ getippt haben, ohne Zeitlimit. Mit „Ändern“ kommt
+    man vorher zurück.
+  - Animierter Kessel: Die Kugel läuft gegen den Kessel, verliert Höhe, prallt ab und fällt
+    ins Fach. Danach erscheinen Zahl, Gewinn und hervorgehobene Gewinnfelder.
+  - „Rückgängig“, „Alles weg“ und „Nochmal“ für die Einsätze der letzten Runde. Die
+    Einsätze der anderen sieht man nach ihrem „Bereit“ als farbige Punkte.
+- **Konto-Chips** für Blackjack und Roulette: Jedes Konto startet mit 1.000 Chips.
+  Gewinne und Verluste bleiben im Konto, nach oben offen. Wer bankrott ist (unter 10),
+  bekommt 500 Chips. Gäste spielen mit 1.000 Chips, die nicht gespeichert werden.
+  - Die Lobby zeigt bei Glücksspielen oben die eigenen Chips bzw. den Gast-Hinweis.
+  - Blackjack: Die Startgeld-Einstellung entfällt. Bei Bankrott gibt es 500 Chips, statt
+    dass das Spiel endet. Der Endstand zählt den Gewinn seit dem Start.
+- Durak: Das Zahnrad für die Einstellungen fehlte, deshalb war „Schieben“ aus 6.13.0 nicht
+  erreichbar. Behoben.
+- Datenbank: Migration `chips_roulette` (Tabelle `user_chips`, Funktion `my_chips`,
+  Roulette-Tabellen und -Funktionen).
+
 ## 6.13.0 – 24. Dezember 2026
 
 - Durak: neue Regel **Schieben**, in der Lobby unter den Einstellungen ein- und ausschaltbar

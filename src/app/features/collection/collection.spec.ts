@@ -32,6 +32,7 @@ describe('Collection', () => {
       'Uno',
       'Durak',
       'Blackjack',
+      'Roulette',
       'Nimm 6',
       'Skyjo',
       'Kniffel',
@@ -42,7 +43,7 @@ describe('Collection', () => {
       'Monopoly',
     ]);
     expect(multiplayer.items[0].path).toBe('/multiplayer');
-    expect(multiplayer.items[12].href).toBe('https://richup.io');
+    expect(multiplayer.items[13].href).toBe('https://richup.io');
     expect(
       component
         .groups()

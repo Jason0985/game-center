@@ -32,10 +32,10 @@ import {
   LobbyMember,
   rulesOf,
   hasGameSettings,
+  isChipGame,
   imposterSettingsOf,
   settingsLabel,
   startBlocker,
-  startMoneyOf,
   unoRulesOf,
 } from '../lobby.model';
 import { formatMoney } from '../blackjack/blackjack.model';
@@ -59,6 +59,8 @@ import { MenschGameView } from '../mensch/mensch-game';
 import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
 import { DurakGameView } from '../durak/durak-game';
+import { RouletteGameView } from '../roulette/roulette-game';
+import { supabase } from '../../../supabase.client';
 
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 
@@ -80,6 +82,7 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
     ImposterGameView,
     WerwolfGameView,
     DurakGameView,
+    RouletteGameView,
     InitialsPipe,
     AvatarColorPipe,
   ],
@@ -147,6 +150,11 @@ export class Lobby {
   );
 
   readonly game = computed(() => gameOf(this.lobby()?.game_key));
+  // Glücksspiel gewählt: Hinweis oben mit den eigenen Konto-Chips (Gäste: nicht gespeichert)
+  readonly chipGame = computed(() => isChipGame(this.lobby()?.game_key));
+  readonly isGuest = this.session.isGuest;
+  readonly myChips = signal<number | null>(null);
+  readonly formatMoney = formatMoney;
   // Zahnrad-Chip neben dem Spiel nur, wenn es etwas einzustellen gibt
   readonly hasSettings = computed(() => hasGameSettings(this.lobby()?.game_key));
   // Host: Kurzbeschreibung und Einstellungen in einer Zeile
@@ -177,8 +185,6 @@ export class Lobby {
           label: 'Spielstapel',
           chips: [settings?.stockSize ? `${settings.stockSize} Karten` : 'Standard'],
         };
-      case 'blackjack':
-        return { label: 'Startgeld', chips: [formatMoney(startMoneyOf(settings))] };
       case 'uno': {
         const active = unoRulesOf(settings);
         const chips = UNO_HOUSE_RULES.filter((rule) => active[rule.key]).map((r) => r.label);
@@ -207,6 +213,14 @@ export class Lobby {
   private loadSequence = 0;
 
   constructor() {
+    // Chips neu laden, wenn ein Glücksspiel gewählt wird oder ein Spiel endet
+    effect(() => {
+      const load = this.chipGame() && !this.isGuest() && !this.started();
+      if (!load) return;
+      void supabase.rpc('my_chips').then(({ data, error }) => {
+        if (!error && typeof data === 'number') this.myChips.set(data);
+      });
+    });
     effect((onCleanup) => {
       if (!this.userId()) {
         return;

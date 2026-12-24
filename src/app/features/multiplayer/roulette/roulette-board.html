@@ -1,0 +1,280 @@
+@let g = view();
+@if (g) {
+  <div class="top">
+    <div class="wheel-small" [class.hidden]="spinning() !== null">
+      <app-roulette-wheel #smallWheel />
+    </div>
+    <div class="top-info">
+      <div class="history" aria-label="Letzte Zahlen">
+        @for (n of g.history; track $index) {
+          <span class="hist" [attr.data-color]="colorOf(n)" [class.latest]="$first">{{ n }}</span>
+        } @empty {
+          <span class="hist-empty">Noch nicht gedreht</span>
+        }
+      </div>
+      <ul class="seats">
+        @for (p of g.players; track p.user_id) {
+          <li [class.mine]="p.user_id === userId()" [class.gone]="p.state === 'left'">
+            <span class="dot" [style.background]="avatarColor(p.seat)" aria-hidden="true">{{
+              p.name.trim().charAt(0).toUpperCase() || '?'
+            }}</span>
+            <span class="seat-name">{{ p.user_id === userId() ? 'Du' : p.name }}</span>
+            <span class="seat-balance">{{ formatMoney(p.balance) }}</span>
+            @if (p.state === 'left') {
+              <span class="seat-state">weg</span>
+            } @else if (p.ready) {
+              <span class="seat-state ready">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                {{ formatMoney(stakeOf(p.bets)) }}
+              </span>
+            } @else {
+              <span class="seat-state">setzt …</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="felt" [class.locked]="isReady() || !playing()">
+    <div class="tableau">
+      <!-- Außen: einfache Chancen und Dutzende links, Kolonnen unten -->
+      @for (cell of evenChances; track cell.key) {
+        <button
+          type="button"
+          class="outside chance"
+          [attr.data-bet]="cell.key"
+          [style.grid-row]="cell.row + 1 + ' / span 2'"
+          [class.won]="outsideWon(cell.key)"
+          [attr.aria-label]="
+            cell.key === 'red' ? 'Rot' : cell.key === 'black' ? 'Schwarz' : cell.label
+          "
+          (click)="place(cell.key)"
+        >
+          @if (cell.key === 'red' || cell.key === 'black') {
+            <span class="diamond" [attr.data-color]="cell.key" aria-hidden="true"></span>
+          } @else {
+            <span class="vlabel">{{ cell.label }}</span>
+          }
+          @if (outsideAmount(cell.key) || ghost()[cell.key]; as amount) {
+            <span
+              class="chip-mark"
+              [class.ghost]="!outsideAmount(cell.key)"
+              [class.won]="outsideWon(cell.key)"
+              [style.--chip-color]="chipColorOf(amount)"
+              >{{ shortAmount(amount) }}</span
+            >
+          }
+          @if (othersOutside()[cell.key]; as colors) {
+            <span class="other-dots" aria-hidden="true">
+              @for (c of colors; track $index) {
+                <span [style.background]="c"></span>
+              }
+            </span>
+          }
+        </button>
+      }
+      @for (cell of dozens; track cell.key) {
+        <button
+          type="button"
+          class="outside dozen"
+          [style.grid-row]="cell.row + 1 + ' / span 4'"
+          [class.won]="outsideWon(cell.key)"
+          (click)="place(cell.key)"
+        >
+          <span class="vlabel">{{ cell.label }}</span>
+          @if (outsideAmount(cell.key) || ghost()[cell.key]; as amount) {
+            <span
+              class="chip-mark"
+              [class.ghost]="!outsideAmount(cell.key)"
+              [class.won]="outsideWon(cell.key)"
+              [style.--chip-color]="chipColorOf(amount)"
+              >{{ shortAmount(amount) }}</span
+            >
+          }
+          @if (othersOutside()[cell.key]; as colors) {
+            <span class="other-dots" aria-hidden="true">
+              @for (c of colors; track $index) {
+                <span [style.background]="c"></span>
+              }
+            </span>
+          }
+        </button>
+      }
+
+      <!-- Zahlenfeld: ein Tipp-Bereich, Linien und Kreuzungen zählen als Kombi-Einsatz -->
+      <div class="numbers" #area (click)="tapInside($event, area)">
+        <div class="zero" [class.win]="isWinning(0)">0</div>
+        @for (row of rows; track $index) {
+          @for (n of row; track n) {
+            <div class="num" [attr.data-color]="colorOf(n)" [class.win]="isWinning(n)">
+              <span>{{ n }}</span>
+            </div>
+          }
+        }
+        @for (o of others(); track o.key) {
+          <span
+            class="other"
+            [style.left.%]="o.x"
+            [style.top.%]="o.y"
+            [style.background]="o.color"
+            [style.--dx.px]="o.dx"
+            aria-hidden="true"
+          ></span>
+        }
+        @for (m of marks(); track m.key) {
+          <span
+            class="chip-mark inside"
+            [class.ghost]="m.ghost"
+            [class.won]="m.won"
+            [style.left.%]="m.x"
+            [style.top.%]="m.y"
+            [style.--chip-color]="m.color"
+            aria-hidden="true"
+            >{{ shortAmount(m.amount) }}</span
+          >
+        }
+      </div>
+
+      @for (cell of columns; track cell.key) {
+        <button
+          type="button"
+          class="outside column"
+          [style.grid-column]="cell.col + 3"
+          [class.won]="outsideWon(cell.key)"
+          [attr.aria-label]="cell.col + 1 + '. Kolonne'"
+          (click)="place(cell.key)"
+        >
+          2:1
+          @if (outsideAmount(cell.key) || ghost()[cell.key]; as amount) {
+            <span
+              class="chip-mark"
+              [class.ghost]="!outsideAmount(cell.key)"
+              [class.won]="outsideWon(cell.key)"
+              [style.--chip-color]="chipColorOf(amount)"
+              >{{ shortAmount(amount) }}</span
+            >
+          }
+          @if (othersOutside()[cell.key]; as colors) {
+            <span class="other-dots" aria-hidden="true">
+              @for (c of colors; track $index) {
+                <span [style.background]="c"></span>
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="sheet">
+    @if (message(); as text) {
+      <p class="message" role="status">{{ text }}</p>
+    }
+    @if (!playing()) {
+      <p class="info">
+        {{ g.status === 'finished' ? 'Spiel beendet.' : 'Du schaust zu.' }}
+      </p>
+    } @else if (isReady()) {
+      <div class="waiting">
+        <p class="info">
+          @if (waitingFor().length) {
+            Warte auf {{ waitingFor().join(', ') }} …
+          } @else {
+            Alle bereit – gleich dreht sich der Kessel.
+          }
+          <span class="muted">Dein Einsatz: {{ formatMoney(total()) }}</span>
+        </p>
+        <button type="button" class="ui-pill-btn secondary" [disabled]="busy()" (click)="change()">
+          Ändern
+        </button>
+      </div>
+    } @else {
+      <div class="chip-row" role="radiogroup" aria-label="Chip">
+        @for (c of chips; track c.value) {
+          <button
+            type="button"
+            role="radio"
+            class="chip-pick"
+            [attr.aria-checked]="chip() === c.value"
+            [disabled]="c.value > available()"
+            [style.--chip-color]="c.color"
+            (click)="chip.set(c.value)"
+          >
+            <span>{{ shortAmount(c.value) }}</span>
+          </button>
+        }
+      </div>
+      <div class="actions">
+        <button
+          type="button"
+          class="tool"
+          [disabled]="!total()"
+          (click)="undo()"
+          aria-label="Rückgängig"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">undo</span>
+        </button>
+        <button
+          type="button"
+          class="tool"
+          [disabled]="!total()"
+          (click)="clear()"
+          aria-label="Alle Einsätze entfernen"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">delete_sweep</span>
+        </button>
+        <button
+          type="button"
+          class="tool"
+          [disabled]="!canRepeat() || total() > 0"
+          (click)="repeat()"
+          aria-label="Nochmal setzen"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+        </button>
+        <button
+          type="button"
+          class="go"
+          [disabled]="busy() || spinning() !== null"
+          (click)="confirm()"
+        >
+          @if (total()) {
+            Bereit · {{ formatMoney(total()) }}
+          } @else {
+            Bereit (aussetzen)
+          }
+        </button>
+      </div>
+      <p class="balance-line">
+        Frei: <strong>{{ formatMoney(available()) }}</strong>
+      </p>
+    }
+  </div>
+
+  @if (spinning() !== null) {
+    <div class="spin-stage" aria-live="polite">
+      <div class="spin-wheel">
+        <app-roulette-wheel #bigWheel />
+        @if (result(); as r) {
+          <div class="result-badge" [attr.data-color]="colorOf(r.n)">{{ r.n }}</div>
+        }
+      </div>
+      <p class="spin-text">
+        @if (result(); as r) {
+          @if (r.delta === null) {
+            Die Kugel liegt auf {{ r.n }}.
+          } @else if (r.delta > 0) {
+            <strong class="win">Gewonnen: {{ formatDelta(r.delta) }}</strong>
+          } @else if (r.delta === 0) {
+            Einsatz zurück.
+          } @else {
+            Verloren: {{ formatMoney(-r.delta) }}
+          }
+        } @else {
+          Rien ne va plus …
+        }
+      </p>
+    </div>
+  }
+}

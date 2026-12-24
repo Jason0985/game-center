@@ -1,0 +1,369 @@
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { FeedbackService } from '../../../services/feedback.service';
+import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
+import { AVATAR_COLORS } from '../table/table.model';
+import { RouletteWheel } from './roulette-wheel';
+import {
+  betLabel,
+  betNumbers,
+  chipColor,
+  colorOf,
+  insideBetAt,
+  insideBetPoint,
+  RouletteBets,
+  RouletteGame,
+  ROULETTE_CHIPS,
+  shortAmount,
+  stakeOf,
+} from './roulette.model';
+
+const MESSAGE_MS = 2200;
+// Ergebnis bleibt nach dem Fallen der Kugel so lange groß stehen
+const RESULT_MS = 2600;
+
+interface ChipMark {
+  key: string;
+  amount: number;
+  x: number;
+  y: number;
+  color: string;
+  won: boolean;
+  ghost: boolean;
+}
+
+interface OtherMark {
+  key: string;
+  x: number;
+  y: number;
+  color: string;
+  dx: number;
+}
+
+// Outside-Felder: Schlüssel, Beschriftung, Platz im Raster (Zeile in Zahlenreihen 1–12)
+const EVEN_CHANCES = [
+  { key: 'low', label: '1–18', row: 1 },
+  { key: 'even', label: 'Gerade', row: 3 },
+  { key: 'red', label: '', row: 5 },
+  { key: 'black', label: '', row: 7 },
+  { key: 'odd', label: 'Ungerade', row: 9 },
+  { key: 'high', label: '19–36', row: 11 },
+] as const;
+const DOZENS = [
+  { key: 'doz:1', label: '1. 12', row: 1 },
+  { key: 'doz:2', label: '2. 12', row: 5 },
+  { key: 'doz:3', label: '3. 12', row: 9 },
+] as const;
+const COLUMNS = [
+  { key: 'col:1', col: 0 },
+  { key: 'col:2', col: 1 },
+  { key: 'col:3', col: 2 },
+] as const;
+
+// Roulette-Tisch: kleiner Kessel mit den letzten Zahlen, Plätze, Tableau und unten Chips und
+// „Bereit“. Gesetzt wird nur auf dem Gerät; „Bereit“ schickt alle Einsätze auf einmal. Fällt
+// eine neue Zahl, dreht der große Kessel in der Mitte; erst wenn die Kugel liegt, zeigt der
+// Tisch Gewinne und Guthaben.
+@Component({
+  selector: 'app-roulette-board',
+  imports: [RouletteWheel],
+  templateUrl: './roulette-board.html',
+  styleUrl: './roulette-board.scss',
+})
+export class RouletteBoard {
+  private readonly feedback = inject(FeedbackService);
+
+  readonly game = input.required<RouletteGame>();
+  readonly userId = input.required<string>();
+  readonly busy = input(false);
+
+  readonly ready = output<RouletteBets>();
+  readonly unready = output<void>();
+
+  readonly evenChances = EVEN_CHANCES;
+  readonly dozens = DOZENS;
+  readonly columns = COLUMNS;
+  readonly chips = ROULETTE_CHIPS;
+  readonly rows = Array.from({ length: 12 }, (_, row) => [0, 1, 2].map((col) => row * 3 + col + 1));
+  readonly colorOf = colorOf;
+  readonly formatMoney = formatMoney;
+  readonly formatDelta = formatDelta;
+  readonly shortAmount = shortAmount;
+  readonly stakeOf = stakeOf;
+  readonly avatarColor = (seat: number) => AVATAR_COLORS[seat % AVATAR_COLORS.length];
+
+  private readonly bigWheel = viewChild<RouletteWheel>('bigWheel');
+  private readonly smallWheel = viewChild<RouletteWheel>('smallWheel');
+
+  // Angezeigter Stand: während des Drehens noch der alte (Einsätze liegen, Guthaben wie vorher)
+  readonly view = signal<RouletteGame | null>(null);
+  readonly spinning = signal<number | null>(null);
+  // Nach dem Fallen: große Zahl und eigenes Ergebnis
+  readonly result = signal<{ n: number; delta: number | null } | null>(null);
+  // Gewinnzahl auf dem Tableau hervorheben, bis neu gesetzt wird
+  readonly winning = signal<number | null>(null);
+
+  readonly chip = signal<number>(ROULETTE_CHIPS[0].value);
+  readonly draft = signal<RouletteBets>({});
+  private undoStack: { key: string; amount: number }[] = [];
+  readonly message = signal<string | null>(null);
+  private messageTimer?: ReturnType<typeof setTimeout>;
+  private latest: RouletteGame | null = null;
+
+  readonly me = computed(
+    () => this.view()?.players.find((player) => player.user_id === this.userId()) ?? null,
+  );
+  readonly playing = computed(
+    () => this.view()?.status === 'playing' && this.me()?.state === 'active',
+  );
+  readonly isReady = computed(() => !!this.me()?.ready);
+  // Was auf dem Tableau liegt: nach „Bereit“ die Einsätze vom Server, sonst der Entwurf
+  readonly bets = computed<RouletteBets>(() =>
+    this.isReady() ? (this.me()?.bets ?? {}) : this.draft(),
+  );
+  readonly total = computed(() => stakeOf(this.bets()));
+  // Guthaben abzüglich der Einsätze auf dem Tisch (nach „Bereit“ schon abgezogen)
+  readonly available = computed(() => {
+    const me = this.me();
+    if (!me) return 0;
+    return me.ready ? me.balance : me.balance - stakeOf(this.draft());
+  });
+  // Letzte Runde als Schatten, solange noch nichts Neues liegt
+  readonly ghost = computed<RouletteBets>(() =>
+    !this.isReady() && !Object.keys(this.draft()).length ? (this.me()?.last_bets ?? {}) : {},
+  );
+  readonly canRepeat = computed(() => {
+    const last = this.me()?.last_bets ?? {};
+    return (
+      this.playing() &&
+      !this.isReady() &&
+      Object.keys(last).length > 0 &&
+      stakeOf(last) <= (this.me()?.balance ?? 0)
+    );
+  });
+  readonly waitingFor = computed(() =>
+    (this.view()?.players ?? [])
+      .filter(
+        (player) => player.state === 'active' && !player.ready && player.user_id !== this.userId(),
+      )
+      .map((player) => player.name),
+  );
+
+  readonly marks = computed<ChipMark[]>(() => {
+    const winning = this.winning();
+    const fromBets = (bets: RouletteBets, ghost: boolean) =>
+      Object.entries(bets).flatMap(([key, amount]) => {
+        const point = insideBetPoint(key);
+        if (!point) return [];
+        return [
+          {
+            key: (ghost ? 'g-' : '') + key,
+            amount,
+            x: (point.x / 3) * 100,
+            y: ((point.y + 1) / 13) * 100,
+            color: chipColor(amount),
+            won: winning !== null && !!betNumbers(key)?.includes(winning),
+            ghost,
+          },
+        ];
+      });
+    return [...fromBets(this.ghost(), true), ...fromBets(this.bets(), false)];
+  });
+
+  // Einsätze der anderen (nach ihrem „Bereit“) als kleine Punkte in ihrer Farbe
+  readonly others = computed<OtherMark[]>(() =>
+    (this.view()?.players ?? [])
+      .filter((player) => player.user_id !== this.userId() && player.state === 'active')
+      .flatMap((player, index) =>
+        Object.keys(player.bets).flatMap((key) => {
+          const point = insideBetPoint(key);
+          return point
+            ? [
+                {
+                  key: `${player.seat}-${key}`,
+                  x: (point.x / 3) * 100,
+                  y: ((point.y + 1) / 13) * 100,
+                  color: this.avatarColor(player.seat),
+                  dx: (index % 4) * 5 - 7,
+                },
+              ]
+            : [];
+        }),
+      ),
+  );
+  // Außen-Einsätze der anderen: Farben je Feld
+  readonly othersOutside = computed(() => {
+    const map: Record<string, string[]> = {};
+    for (const player of this.view()?.players ?? []) {
+      if (player.user_id === this.userId() || player.state !== 'active') continue;
+      for (const key of Object.keys(player.bets)) {
+        if (insideBetPoint(key)) continue;
+        (map[key] ??= []).push(this.avatarColor(player.seat));
+      }
+    }
+    return map;
+  });
+
+  constructor() {
+    effect(() => {
+      const game = this.game();
+      untracked(() => this.receive(game));
+    });
+  }
+
+  // Neuer Stand vom Server: neue Zahl = erst drehen, dann zeigen
+  private receive(game: RouletteGame): void {
+    this.latest = game;
+    if (this.spinning() !== null) return;
+    const shown = this.view();
+    if (
+      shown &&
+      game.id === shown.id &&
+      game.round_no > shown.round_no &&
+      game.last_number !== null
+    ) {
+      void this.runSpin(game.last_number);
+      return;
+    }
+    if (shown && game.round_no !== shown.round_no) this.resetDraft();
+    this.view.set(game);
+    if (!shown) queueMicrotask(() => this.smallWheel()?.place(game.last_number));
+  }
+
+  private async runSpin(n: number): Promise<void> {
+    this.spinning.set(n);
+    this.result.set(null);
+    this.winning.set(null);
+    // Großer Kessel erscheint erst nach diesem Durchlauf
+    await new Promise((resolve) => setTimeout(resolve));
+    await this.bigWheel()?.spin(n);
+    const latest = this.latest!;
+    const me = latest.players.find((player) => player.user_id === this.userId());
+    const delta = me && me.last_stake > 0 ? me.last_payout - me.last_stake : null;
+    this.resetDraft();
+    this.view.set(latest);
+    this.winning.set(n);
+    this.result.set({ n, delta });
+    this.smallWheel()?.place(n);
+    if (delta !== null && delta > 0) {
+      this.feedback.play('win');
+      this.feedback.haptic('success');
+    } else if (delta !== null && delta < 0) {
+      this.feedback.haptic('warning');
+    }
+    await new Promise((resolve) => setTimeout(resolve, RESULT_MS));
+    this.spinning.set(null);
+    this.result.set(null);
+    // Kam währenddessen noch etwas Neues an, jetzt verarbeiten
+    if (this.latest !== latest) this.receive(this.latest!);
+  }
+
+  private resetDraft(): void {
+    this.draft.set({});
+    this.undoStack = [];
+  }
+
+  // Tipp aufs Zahlenfeld: Stelle in Zellen umrechnen (Null-Zeile oben = −1 … 0)
+  tapInside(event: MouseEvent, area: HTMLElement): void {
+    const rect = area.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 3;
+    const y = ((event.clientY - rect.top) / rect.height) * 13 - 1;
+    const key = insideBetAt(x, y);
+    if (key) this.place(key);
+  }
+
+  place(key: string): void {
+    if (!this.playing() || this.busy() || this.spinning() !== null) return;
+    if (this.isReady()) {
+      this.say('Zum Ändern zuerst „Ändern“ tippen.');
+      return;
+    }
+    const amount = this.chip();
+    if (amount > this.available()) {
+      this.say(
+        this.available() >= ROULETTE_CHIPS[0].value
+          ? 'Nicht genug Chips – nimm einen kleineren Chip.'
+          : 'Keine Chips mehr frei.',
+      );
+      return;
+    }
+    this.winning.set(null);
+    this.draft.update((bets) => ({ ...bets, [key]: (bets[key] ?? 0) + amount }));
+    this.undoStack.push({ key, amount });
+    this.feedback.haptic('tick');
+    this.say(`${betLabel(key)} · ${formatMoney(this.draft()[key])}`);
+  }
+
+  undo(): void {
+    const last = this.undoStack.pop();
+    if (!last) return;
+    this.draft.update((bets) => {
+      const rest = (bets[last.key] ?? 0) - last.amount;
+      const next = { ...bets };
+      if (rest > 0) next[last.key] = rest;
+      else delete next[last.key];
+      return next;
+    });
+  }
+
+  clear(): void {
+    this.resetDraft();
+  }
+
+  repeat(): void {
+    if (!this.canRepeat()) return;
+    const last = this.me()!.last_bets;
+    this.winning.set(null);
+    this.draft.set({ ...last });
+    this.undoStack = Object.entries(last).map(([key, amount]) => ({ key, amount }));
+  }
+
+  confirm(): void {
+    if (!this.playing() || this.busy() || this.isReady() || this.spinning() !== null) return;
+    this.clearMessage();
+    this.ready.emit({ ...this.draft() });
+  }
+
+  change(): void {
+    if (!this.isReady() || this.busy() || this.spinning() !== null) return;
+    // Die Einsätze bleiben als Entwurf liegen
+    this.draft.set({ ...(this.me()?.bets ?? {}) });
+    this.undoStack = Object.entries(this.draft()).map(([key, amount]) => ({ key, amount }));
+    this.unready.emit();
+  }
+
+  outsideAmount(key: string): number {
+    return this.bets()[key] ?? 0;
+  }
+
+  outsideWon(key: string): boolean {
+    const winning = this.winning();
+    return winning !== null && !!betNumbers(key)?.includes(winning);
+  }
+
+  isWinning(n: number): boolean {
+    return this.winning() === n;
+  }
+
+  chipColorOf = chipColor;
+
+  private say(text: string): void {
+    clearTimeout(this.messageTimer);
+    this.message.set(text);
+    this.messageTimer = setTimeout(() => this.message.set(null), MESSAGE_MS);
+  }
+
+  private clearMessage(): void {
+    clearTimeout(this.messageTimer);
+    this.message.set(null);
+  }
+}

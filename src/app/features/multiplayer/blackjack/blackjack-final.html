@@ -23,7 +23,7 @@
       @if (top.length) {
         <p class="sub">
           {{ top.length > 1 ? winnerNames() + ' mit je' : 'mit' }}
-          {{ formatMoney(top[0].balance) }}
+          {{ delta(top[0]) }}
         </p>
       }
     }
