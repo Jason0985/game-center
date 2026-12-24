@@ -9,7 +9,8 @@ import { activeSeatOf, DurakCard, DurakGame, DurakPlayer } from './durak.model';
 // Genau die Felder von DurakGame; die eigene Hand kommt per RLS nur für mich mit
 const GAME_COLUMNS =
   'id, status, seat_count, round_no, trump_card, trump_suit, talon_count, discard_count,' +
-  ' attacker_seat, defender_seat, table_cards, bout_limit, taking, passed, durak_seat, turn_no,' +
+  ' attacker_seat, defender_seat, table_cards, transfer, bout_limit, taking, passed, durak_seat,' +
+  ' turn_no,' +
   ' last_events, round_log, waiting_since,' +
   ' durak_players(user_id, seat, state, hand_count, out_rank),' +
   ' durak_hands(cards)';
@@ -88,6 +89,15 @@ export class DurakService {
       'durak_defend',
       { ...boutArgs(game), p_index: index, p_card: card },
       'Karte konnte nicht geschlagen werden.',
+    );
+  }
+
+  // Schieben: Karte vom Wert der Angriffskarten dazulegen, der Nächste verteidigt
+  transfer(game: DurakGame, card: DurakCard): Promise<ActionResult> {
+    return callRpc(
+      'durak_transfer',
+      { ...boutArgs(game), p_card: card },
+      'Schieben fehlgeschlagen.',
     );
   }
 

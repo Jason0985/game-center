@@ -33,6 +33,7 @@ import {
   cardName,
   describeEvent,
   defendProblem,
+  transferProblem,
   DURAK_CENTER,
   DurakCard,
   DurakGame,
@@ -124,6 +125,8 @@ export class DurakBoard {
 
   readonly attack = output<DurakCard>();
   readonly defend = output<DurakDefend>();
+  // Schieben: Karte vom Wert der Angriffskarten, der Nächste verteidigt
+  readonly transfer = output<DurakCard>();
   readonly take = output<void>();
   readonly pass = output<void>();
   // Neue eigene Reihenfolge nach dem Ziehen innerhalb der Hand
@@ -456,6 +459,31 @@ export class DurakBoard {
     this.defend.emit({ index, card });
   }
 
+  private tryTransfer(card: DurakCard, from: Element | DOMRect | null): void {
+    const problem = transferProblem(this.game(), this.mySeat(), card);
+    if (problem) {
+      this.say(problem, card);
+      return;
+    }
+    this.clearMessage();
+    this.ownFrom = from instanceof Element ? from.getBoundingClientRect() : from;
+    this.selected.set(null);
+    this.transfer.emit(card);
+  }
+
+  // Schieben möglich, solange Schieben an ist und noch nichts geschlagen wurde (ob die Karte
+  // passt, prüft erst das Ablegen)
+  private readonly canTransferNow = computed(() => {
+    const game = this.game();
+    return (
+      game.transfer &&
+      this.role() === 'defender' &&
+      !game.taking &&
+      game.table_cards.length > 0 &&
+      game.table_cards.every((pair) => !pair.d)
+    );
+  });
+
   // Antippen legt nichts (gelegt wird durch Ziehen); nur mit der Tastatur wählt das erste
   // Bestätigen die Karte und das zweite legt sie bzw. schlägt die einzige offene Karte
   tapCard(card: DurakCard, element: HTMLElement, event: MouseEvent): void {
@@ -601,6 +629,12 @@ export class DurakBoard {
       return;
     }
     if (this.role() === 'defender') {
+      // Mit Schieben: direkt auf eine Angriffskarte = schlagen, daneben = schieben
+      const pair = element.closest<HTMLElement>('[data-pair]');
+      if (this.canTransferNow()) {
+        this.dropTarget.set(pair ? Number(pair.dataset['pair']) : 'table');
+        return;
+      }
       this.dropTarget.set(this.nearestOpenPair(x, y) ?? 'table');
       return;
     }
@@ -668,9 +702,11 @@ export class DurakBoard {
       else this.tryAttack(card, from);
       return;
     }
-    // Auf den Tisch: angreifen bzw. zulegen; beim Verteidiger ist dann nichts offen
+    // Auf den Tisch: angreifen bzw. zulegen; der Verteidiger schiebt (falls an), sonst ist
+    // nichts offen
     if (role === 'defender') {
-      this.say('Gerade gibt es nichts zu schlagen.', card);
+      if (this.canTransferNow()) this.tryTransfer(card, from);
+      else this.say('Gerade gibt es nichts zu schlagen.', card);
       return;
     }
     this.tryAttack(card, from);
@@ -710,7 +746,7 @@ export class DurakBoard {
     const battle = this.find('.battle')?.getBoundingClientRect();
 
     for (const event of game.last_events) {
-      if ((event.t === 'attack' || event.t === 'defend') && event.card) {
+      if ((event.t === 'attack' || event.t === 'defend' || event.t === 'transfer') && event.card) {
         const card = this.find(`.battle [data-card="${event.card}"]`);
         const source = event.seat === mySeat ? from : this.seatElement(event.seat ?? -1, mySeat);
         if (card && source && typeof card.animate === 'function') {
@@ -760,7 +796,7 @@ export class DurakBoard {
 export function finalTable(prev: DurakGame, next: DurakGame): DurakGame {
   const table: DurakPair[] = prev.table_cards.map((pair) => ({ ...pair }));
   for (const event of next.last_events) {
-    if (event.t === 'attack' && event.card) {
+    if ((event.t === 'attack' || event.t === 'transfer') && event.card) {
       if (!table.some((pair) => pair.a === event.card)) {
         table.push({ a: event.card, d: null, s: event.seat ?? 0 });
       }
@@ -775,6 +811,8 @@ export function finalTable(prev: DurakGame, next: DurakGame): DurakGame {
     table_cards: table,
     taking: prev.taking || take,
     // Die Karten der letzten Züge fliegen noch auf den Tisch
-    last_events: next.last_events.filter((event) => event.t === 'attack' || event.t === 'defend'),
+    last_events: next.last_events.filter(
+      (event) => event.t === 'attack' || event.t === 'defend' || event.t === 'transfer',
+    ),
   };
 }

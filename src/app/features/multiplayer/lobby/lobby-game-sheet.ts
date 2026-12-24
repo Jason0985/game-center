@@ -97,8 +97,17 @@ export class LobbyGameSheet {
   readonly skyjo = linkedSignal(() => skyjoSettingsOf(this.settings()));
   readonly imposter = linkedSignal(() => imposterSettingsOf(this.settings()));
   readonly werwolf = linkedSignal(() => werwolfSettingsOf(this.settings()));
+  // Durak: Schieben erlaubt
+  readonly durakTransfer = linkedSignal(() => !!this.settings()?.transfer);
   readonly rules = computed(() =>
-    rulesOf(this.gameKey(), this.gameKey() === 'skyjo' ? this.skyjo() : this.unoRules()),
+    rulesOf(
+      this.gameKey(),
+      this.gameKey() === 'skyjo'
+        ? this.skyjo()
+        : this.gameKey() === 'durak'
+          ? { transfer: this.durakTransfer() }
+          : this.unoRules(),
+    ),
   );
 
   async selectGame(gameKey: string): Promise<void> {
@@ -149,6 +158,10 @@ export class LobbyGameSheet {
     await this.save('werwolf', { werwolf: { ...this.werwolf(), ...change } });
   }
 
+  async toggleDurakTransfer(): Promise<void> {
+    await this.save('durak', { durakTransfer: !this.durakTransfer() });
+  }
+
   async toggleHouseRule(key: keyof UnoSettings): Promise<void> {
     await this.save('uno', { unoRules: { ...this.unoRules(), [key]: !this.unoRules()[key] } });
   }
@@ -165,6 +178,7 @@ export class LobbyGameSheet {
       skyjo?: SkyjoSettings;
       imposter?: ImpSettings;
       werwolf?: WwSettings;
+      durakTransfer?: boolean;
     },
   ): Promise<void> {
     if (this.locked()) return;
@@ -178,6 +192,7 @@ export class LobbyGameSheet {
       skyjo: this.skyjo(),
       imposter: this.imposter(),
       werwolf: this.werwolf(),
+      durakTransfer: this.durakTransfer(),
     };
     const switching = gameKey !== previous.gameKey;
     this.gameKey.set(gameKey);
@@ -188,6 +203,7 @@ export class LobbyGameSheet {
     if (change.skyjo) this.skyjo.set(change.skyjo);
     if (change.imposter) this.imposter.set(change.imposter);
     if (change.werwolf) this.werwolf.set(change.werwolf);
+    if (change.durakTransfer !== undefined) this.durakTransfer.set(change.durakTransfer);
     this.saving.set(true);
     const result = await this.lobbyService.setGame(
       this.data.lobbyId,
@@ -206,6 +222,7 @@ export class LobbyGameSheet {
       this.skyjo.set(previous.skyjo);
       this.imposter.set(previous.imposter);
       this.werwolf.set(previous.werwolf);
+      this.durakTransfer.set(previous.durakTransfer);
       this.appErrors.report(result.message, { title: 'Lobby' });
     }
     this.data.changed();
@@ -220,6 +237,7 @@ export class LobbyGameSheet {
     if (gameKey === 'skyjo' && !switching) return { ...this.skyjo() };
     if (gameKey === 'imposter' && !switching) return { ...this.imposter() };
     if (gameKey === 'werwolf' && !switching) return { ...this.werwolf() };
+    if (gameKey === 'durak' && !switching) return { transfer: this.durakTransfer() };
     const stockSize = this.stockSize();
     if (gameKey === 'skip-bo' && !switching && stockSize !== null) return { stockSize };
     return {};

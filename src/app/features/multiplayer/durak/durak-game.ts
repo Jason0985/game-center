@@ -7,7 +7,7 @@ import { DurakService } from './durak.service';
 import {
   activeSeatOf,
   describeEvent,
-  DURAK_RULES,
+  durakRules,
   DURAK_SKIP_AFTER_S,
   DurakCard,
   DurakEvent,
@@ -74,7 +74,10 @@ export class DurakGameView {
     computed(() => this.game()?.status ?? null),
     FINAL_DELAY_MS,
   );
-  readonly rules = { title: 'Durak – Regeln', rules: DURAK_RULES };
+  readonly rules = computed(() => ({
+    title: 'Durak – Regeln',
+    rules: [...durakRules(this.game()?.transfer ?? false)],
+  }));
 
   readonly sort = signal<DurakSort>(readSort());
   readonly customOrder = signal<DurakCard[]>([]);
@@ -154,6 +157,10 @@ export class DurakGameView {
 
   async defend(game: DurakGame, move: DurakDefend): Promise<void> {
     await this.table.run(() => this.durak.defend(game, move.index, move.card));
+  }
+
+  async transfer(game: DurakGame, card: DurakCard): Promise<void> {
+    await this.table.run(() => this.durak.transfer(game, card));
   }
 
   async take(game: DurakGame): Promise<void> {
