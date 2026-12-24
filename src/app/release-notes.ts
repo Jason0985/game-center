@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.8',
+  version: '6.9',
   highlights: [
+    {
+      icon: 'shield',
+      tile: 'var(--tile-red)',
+      title: 'Neu: Durak',
+      text: 'Das russische Kartenspiel für 2–6 Spieler – angreifen, schlagen, zulegen. Wer zuletzt Karten hält, ist der Durak.',
+      link: '/multiplayer',
+    },
     {
       icon: 'smartphone',
       tile: 'var(--tile-orange)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-pink)',
       title: 'Reifen je Strecke',
       text: 'Im i bei jeder F1-Strecke: welche C-Mischung Soft, Medium und Hard ist – mit optimaler Temperatur.',
-      link: '/collection/f1-strategy',
-    },
-    {
-      icon: 'content_paste',
-      tile: 'var(--tile-blue)',
-      title: 'Eigene F1-Setups',
-      text: 'Setup aus Discord einfügen – Quali und Rennen stehen nebeneinander, Unterschiede leuchten.',
       link: '/collection/f1-strategy',
     },
   ],

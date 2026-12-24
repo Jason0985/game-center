@@ -1,0 +1,226 @@
+@let g = game();
+@let t = table();
+@let tr = trump();
+@let ta = talon();
+@let dt = dropTarget();
+<div
+  class="table-area"
+  appTableTop
+  mark="DURAK"
+  [w]="t.w"
+  [h]="t.h"
+  [center]="center()"
+  [class.drop-over]="dt === 'table'"
+>
+  <!-- Trumpf dauerhaft oben rechts -->
+  @if (tr) {
+    <div class="trump" role="img" [attr.aria-label]="'Trumpf: ' + tr.name" [class.red]="tr.red">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tr.path" /></svg>
+      <span class="trump-label" aria-hidden="true">Trumpf</span>
+    </div>
+  }
+
+  <div class="center" [style.left.%]="centerPos().x" [style.top.%]="centerPos().y">
+    <div class="talon" role="img" [attr.aria-label]="ta.label">
+      <span class="talon-stack" [class.empty]="!ta.count">
+        @if (ta.showTrump) {
+          <app-blackjack-card class="talon-trump" [card]="g.trump_card" />
+        }
+        @for (i of [1, 2, 3].slice(0, ta.backs); track i) {
+          <app-blackjack-card [class]="'talon-back back--' + i" [card]="null" />
+        }
+      </span>
+      <span class="pile-label" aria-hidden="true">{{ ta.count || 'leer' }}</span>
+    </div>
+
+    <div
+      class="battle"
+      role="group"
+      aria-label="Karten im Angriff"
+      [class.battle--empty]="!pairs().length"
+      (click)="tapTable()"
+    >
+      @for (pair of pairs(); track pair.index) {
+        <button
+          type="button"
+          class="pair"
+          [class.pair--open]="pair.open"
+          [class.pair--over]="dt === pair.index"
+          [attr.data-pair]="pair.index"
+          [attr.aria-label]="pair.label"
+          [disabled]="busy()"
+          (click)="$event.stopPropagation(); tapPair(pair.index)"
+        >
+          <app-blackjack-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
+          @if (pair.d) {
+            <app-blackjack-card class="def" [attr.data-card]="pair.d" [card]="pair.d" />
+          }
+        </button>
+      }
+    </div>
+
+    <div class="discard" role="img" [attr.aria-label]="'Abgelegt: ' + g.discard_count">
+      @if (g.discard_count) {
+        <app-blackjack-card class="discard-back discard-back--1" [card]="null" />
+        <app-blackjack-card class="discard-back discard-back--2" [card]="null" />
+      }
+    </div>
+  </div>
+
+  @if (message(); as text) {
+    <p class="message" role="alert">{{ text }}</p>
+  }
+  @if (layout() !== 'laptop') {
+    <ng-container *ngTemplateOutlet="helpTpl" />
+  }
+
+  @for (view of seats(); track view.player.seat) {
+    <div
+      appDurakSeat
+      role="group"
+      class="opp"
+      [variant]="layout() === 'phone' || layout() === 'hoch' ? 'column' : 'row'"
+      [player]="view.player"
+      [turn]="view.turn"
+      [seatRole]="view.role"
+      [winner]="view.winner"
+      [waiting]="view.waiting"
+      [fan]="layout() !== 'phone' || g.seat_count < 6"
+      [style.left.%]="view.x"
+      [style.top.%]="view.y"
+    ></div>
+  }
+
+  @if (layout() === 'laptop' && me(); as m) {
+    <div class="own-row">
+      <ng-container *ngTemplateOutlet="ownTpl" />
+    </div>
+    <div
+      appDurakSeat
+      role="group"
+      class="own-pill"
+      variant="pill"
+      [player]="m"
+      [turn]="myTurn()"
+      [seatRole]="myRole()"
+    ></div>
+  }
+</div>
+
+@if (layout() !== 'laptop' && me(); as m) {
+  <section class="mine" [class.is-turn]="myTurn()" aria-label="Dein Platz">
+    <div
+      appDurakSeat
+      role="group"
+      class="tab"
+      variant="tab"
+      [player]="m"
+      [turn]="myTurn()"
+      [seatRole]="myRole()"
+    ></div>
+    <div class="own-row">
+      <ng-container *ngTemplateOutlet="ownTpl" />
+    </div>
+  </section>
+}
+
+<p class="sr-only" aria-live="polite">{{ status() }}</p>
+
+@if (drag(); as d) {
+  @if (d.moving) {
+    <app-blackjack-card
+      class="drag-ghost"
+      aria-hidden="true"
+      [card]="d.card"
+      [style.left.px]="d.x"
+      [style.top.px]="d.y"
+    />
+  }
+}
+
+@for (flight of sweepFlights(); track flight.id) {
+  <app-blackjack-card
+    class="sweep-flight"
+    [attr.data-flight]="flight.id"
+    aria-hidden="true"
+    [card]="null"
+    [style.left.px]="flight.to.x"
+    [style.top.px]="flight.to.y"
+    [style.--card-w.px]="flight.to.width"
+    [style.--card-h.px]="flight.to.height"
+  />
+}
+
+<!-- Eigene Hand im Fächer, darüber Hilfetext und die Knöpfe Aufnehmen bzw. Fertig -->
+<ng-template #ownTpl>
+  @let h = hand();
+  @if (layout() === 'laptop') {
+    <ng-container *ngTemplateOutlet="helpTpl" />
+  }
+  <div class="actions">
+    @if (canTake()) {
+      <button type="button" class="action action--take" [disabled]="busy()" (click)="tapTake()">
+        Aufnehmen
+      </button>
+    }
+    @if (canPass()) {
+      <button type="button" class="action" [disabled]="busy()" (click)="tapPass()">Fertig</button>
+    }
+  </div>
+  <div class="hand-wrap hand-zone" [class.drop-over]="dt === 'hand'">
+    <div #scroller class="hand-scroll" [class.scrolls]="h.scroll">
+      <div
+        class="hand"
+        role="group"
+        [attr.aria-label]="'Deine Karten, ' + h.cards.length"
+        [style.--overlap.px]="h.overlap"
+      >
+        @for (item of h.cards; track item.key) {
+          @if (item.slotBefore) {
+            <span class="slot" aria-hidden="true"></span>
+          }
+          <button
+            #cardButton
+            type="button"
+            class="hand-card"
+            [class.selected]="item.selected"
+            [class.dragging]="item.dragging"
+            [class.shake]="item.shake"
+            [attr.data-key]="item.key"
+            [attr.data-card]="item.card"
+            [attr.aria-label]="item.label"
+            [attr.aria-pressed]="item.selected"
+            [style.transform]="item.transform"
+            [disabled]="busy()"
+            (pointerdown)="pointerDown($event, item.card)"
+            (click)="tapCard(item.card, cardButton)"
+          >
+            <app-blackjack-card [card]="item.card" />
+          </button>
+        }
+        @if (h.slotEnd) {
+          <span class="slot" aria-hidden="true"></span>
+        }
+      </div>
+    </div>
+    @if (h.scroll) {
+      <button
+        type="button"
+        class="more"
+        aria-label="Weitere Karten zeigen"
+        (click)="scrollHand(scroller)"
+      >
+        <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+      </button>
+    }
+  </div>
+</ng-template>
+
+<!-- Hilfetext beim ersten Spiel: Handy/iPad unten auf dem Tisch, Laptop über der Hand -->
+<ng-template #helpTpl>
+  @if (helpLine(); as help) {
+    <p class="help">
+      <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>{{ help }}
+    </p>
+  }
+</ng-template>

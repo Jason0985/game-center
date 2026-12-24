@@ -1,0 +1,53 @@
+<app-game-stage
+  gameTitle="Durak"
+  [players]="game() ? playerCount() : null"
+  [loading]="loading()"
+  [hasGame]="!!game()"
+  [scroll]="showFinal()"
+  [isHost]="isHost()"
+  [busy]="busy()"
+  [skipName]="canSkip() ? activeName() : null"
+  [waitingClock]="waitingClock()"
+  [finished]="game()?.status === 'finished'"
+  endHint="Zum Endstand"
+  [rules]="rules"
+  [lastEvent]="lastEvent()"
+  [historyNew]="historyNew()"
+  menuTitle="Hand"
+  [menuItems]="menuItems()"
+  (menuItem)="menu($event)"
+  (skip)="skip(game()!)"
+  (endGame)="endGame(game()!)"
+  (leave)="leave.emit($event)"
+  (backToLobby)="backToLobby()"
+  (history)="openHistory()"
+>
+  @if (game(); as g) {
+    @if (showFinal()) {
+      <app-durak-final
+        [game]="g"
+        [userId]="userId()"
+        [isHost]="isHost()"
+        [busy]="busy()"
+        (nextRound)="nextRound(g)"
+        (backToLobby)="backToLobby()"
+      />
+    } @else {
+      <app-durak-board
+        [game]="g"
+        [userId]="userId()"
+        [busy]="busy() || g.status !== 'playing'"
+        [canSkip]="canSkip()"
+        [waitingSeconds]="waitingSeconds()"
+        [sort]="sort()"
+        [customOrder]="customOrder()"
+        [help]="help()"
+        (attack)="attack(g, $event)"
+        (defend)="defend(g, $event)"
+        (take)="take(g)"
+        (pass)="pass(g)"
+        (reorder)="reorder($event)"
+      />
+    }
+  }
+</app-game-stage>

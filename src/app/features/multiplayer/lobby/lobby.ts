@@ -58,6 +58,7 @@ import { KniffelGameView } from '../kniffel/kniffel-game';
 import { MenschGameView } from '../mensch/mensch-game';
 import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
+import { DurakGameView } from '../durak/durak-game';
 
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 
@@ -78,6 +79,7 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
     MenschGameView,
     ImposterGameView,
     WerwolfGameView,
+    DurakGameView,
     InitialsPipe,
     AvatarColorPipe,
   ],

@@ -1,0 +1,284 @@
+// Eigene Hand, Knöpfe und Hilfetext. Zweites Stylesheet von DurakBoard (Budget pro Datei).
+// Handy/iPad: Bedienfeld mit Reiter (table/_arc-table.scss); Laptop: Hand auf dem Tisch,
+// Namensschild darunter. --hand-w/-h/-max setzt DurakBoard aus HAND_SPEC.
+.mine {
+  margin-top: -14px;
+  padding: 0 12px;
+}
+
+:host([data-layout='hoch']) .mine,
+:host([data-layout='quer']) .mine {
+  padding: 0 24px;
+}
+
+.own-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 130px;
+}
+
+:host([data-layout='hoch']) .own-row {
+  min-height: 178px;
+}
+
+:host([data-layout='quer']) .own-row {
+  min-height: 140px;
+}
+
+:host([data-layout='laptop']) .own-row {
+  position: absolute;
+  top: 86%;
+  left: 50%;
+  z-index: 4;
+  min-height: 0;
+  transform: translate(-50%, -50%);
+}
+
+.own-pill {
+  position: absolute;
+  top: calc(100% + 62px);
+  left: 50%;
+  z-index: 6;
+  --ring: 44px;
+  --avatar: 38px;
+  --avatar-font: 17px;
+  --name-size: 16px;
+  --you-size: 13px;
+  transform: translate(-50%, -50%);
+}
+
+// Hilfetext beim ersten Spiel: ruhig unten auf dem Tisch (Laptop über der Hand)
+.help {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: max-content;
+  max-width: min(84%, 520px);
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transform: translateX(-50%);
+  animation: help-in 240ms var(--ease-ios, ease-out);
+}
+
+:host([data-layout='laptop']) .help {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  margin-bottom: 4px;
+  transform: none;
+}
+
+.help .material-symbols-rounded {
+  flex: none;
+  color: var(--color-primary-light);
+  font-size: 17px;
+}
+
+@keyframes help-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+// Aufnehmen bzw. Fertig rechts über der Hand
+.actions {
+  position: absolute;
+  top: -40px;
+  right: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+:host([data-layout='hoch']) .actions,
+:host([data-layout='quer']) .actions {
+  top: -42px;
+  right: 28px;
+}
+
+:host([data-layout='laptop']) .actions {
+  top: 50%;
+  right: auto;
+  left: calc(100% + 24px);
+  flex-direction: column;
+  transform: translateY(-50%);
+}
+
+.action {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-surface-raised);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  color: var(--color-text);
+  font: 800 15px var(--font-sans);
+  cursor: pointer;
+  animation: action-in 260ms var(--ease-spring, ease-out);
+  transition: scale 120ms var(--ease-ios, ease);
+}
+
+.action:active {
+  scale: 0.95;
+}
+
+.action--take {
+  background: var(--table-gold);
+  color: #2a1d00;
+}
+
+.action:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@keyframes action-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.hand-wrap {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hand-scroll {
+  max-width: var(--hand-max);
+  padding-bottom: 20px;
+}
+
+.hand-scroll.scrolls {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hand {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  padding: 18px 8px 0;
+}
+
+.hand-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: var(--hand-w);
+  height: var(--hand-h);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 50% 100%;
+  transition: transform 160ms var(--ease-ios, ease-out);
+}
+
+// Viele Karten: seitlich wischen bleibt möglich, Ziehen geht nach oben los
+.hand-scroll.scrolls .hand-card {
+  touch-action: pan-x;
+}
+
+.hand-card + .hand-card,
+.slot + .hand-card {
+  margin-left: calc(var(--overlap) * -1);
+}
+
+.hand-card:disabled {
+  cursor: default;
+}
+
+.hand-card app-blackjack-card {
+  --card-w: var(--hand-w);
+  --card-h: var(--hand-h);
+}
+
+.hand-card.selected app-blackjack-card {
+  box-shadow:
+    0 0 0 3px var(--table-turn),
+    0 12px 22px rgba(0, 0, 0, 0.4);
+}
+
+.hand-card.dragging {
+  opacity: 0.3;
+}
+
+.hand-card.shake app-blackjack-card {
+  animation: card-shake 360ms ease-in-out;
+}
+
+@keyframes card-shake {
+  25% {
+    translate: -5px 0;
+  }
+
+  50% {
+    translate: 5px 0;
+  }
+
+  75% {
+    translate: -3px 0;
+  }
+}
+
+// Einfügestelle beim Sortieren
+.slot {
+  flex: none;
+  width: 4px;
+  height: calc(var(--hand-h) * 0.8);
+  margin: 0 calc(var(--overlap) * -0.5 + 6px);
+  border-radius: 2px;
+  background: var(--table-turn);
+}
+
+.hand-zone.drop-over .hand-scroll {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--table-turn) 5%, transparent);
+}
+
+.more {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  box-shadow: var(--table-seat-shadow);
+  color: var(--color-text);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help,
+  .action,
+  .hand-card.shake app-blackjack-card {
+    animation: none;
+  }
+}

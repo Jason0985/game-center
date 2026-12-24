@@ -55,6 +55,7 @@ describe('LobbyGameSheet', () => {
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–6 Spieler'),
       expect.stringContaining('2–8 Spieler'),
+      expect.stringContaining('2–6 Spieler'),
       expect.stringContaining('1–5 Spieler'),
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–8 Spieler'),
@@ -119,7 +120,7 @@ describe('LobbyGameSheet', () => {
   it('switches to Blackjack with the default start money', async () => {
     await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false });
 
-    buttons('[role="radio"]')[3].click();
+    buttons('[role="radio"]')[4].click();
     await fixture.whenStable();
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'blackjack', {});
   });
@@ -185,7 +186,7 @@ describe('LobbyGameSheet', () => {
   it('switches to Skyjo with the default settings', async () => {
     await render('nimm-6', {});
 
-    buttons('[role="radio"]')[5].click();
+    buttons('[role="radio"]')[6].click();
     await fixture.whenStable();
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'skyjo', {});
   });

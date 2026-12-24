@@ -935,6 +935,17 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   font-weight: 500;
 }
 
+// Gewählte Option (z. B. Sortierung der Hand): Haken ganz rechts
+.game-menu .game-menu-check {
+  margin-left: auto;
+  color: var(--color-primary-light);
+  font-size: 20px;
+}
+
+.game-menu .mat-mdc-menu-item-text:has(.game-menu-check) {
+  width: 100%;
+}
+
 .game-menu-section {
   padding: 8px 14px 6px;
   color: var(--color-text-muted);

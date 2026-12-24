@@ -20,6 +20,19 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.9.0 – 24. Dezember 2026
+
+- Neues Multiplayer-Spiel **Durak** (2–6 Spieler, 36 Karten). Angreifen, verteidigen,
+  zulegen und aufnehmen; Trumpf steht dauerhaft oben rechts, der Stapel mit der
+  Trumpfkarte quer darunter in der Mitte.
+- Eigene Hand im Fächer: Karte antippen und noch einmal tippen bzw. auf den Tisch oder
+  auf eine Angriffskarte ziehen. Ohne Hervorheben spielbarer Karten; ein falscher Zug
+  bekommt nur eine kurze Meldung.
+- Sortierung der Hand im ⋮-Menü: nach Farbe, nach Wert (Trumpf jeweils rechts) oder eigene
+  Reihenfolge per Ziehen in der Hand.
+- Hilfetexte beim ersten Spiel, danach von selbst aus (im ⋮-Menü wieder einschaltbar).
+- Datenbank: Durak-Tabellen und -Funktionen, Wertung im Spieleabend und in der Statistik.
+
 ## 6.8.0 – 23. Dezember 2026
 
 - Imposter: In der Lobby gibt es „Nur ein Handy? Lokal spielen“ und in den Einstellungen die Spielweise „Jeder sein Handy“ / „Ein Handy für alle“. Der Wechsel schließt die Lobby und übernimmt Kategorie, Hilfen und Imposter-Anzahl in die lokale Version (ohne Ranking-Punkte).

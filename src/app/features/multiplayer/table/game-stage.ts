@@ -33,6 +33,15 @@ import { GameReactions, REACTIONS, ReactionLayer } from './game-reactions';
 import { HistoryRow } from './history-sheet';
 import { RulesDialog, RulesDialogData } from './rules-dialog';
 
+// Eigene Punkte eines Spiels im ⋮-Menü (z. B. Sortierung der Hand); checked: Haken rechts
+export interface GameMenuItem {
+  id: string;
+  icon: string;
+  label: string;
+  sub?: string;
+  checked?: boolean;
+}
+
 // Bühne eines laufenden Spiels über der App: Kopf mit ⋮-Menü (Host-Aktionen, Verlassen,
 // Regeln) und Inhaltsbereich. Mit Deko hängt unter dem Kopf die Lichterkette und hinter dem
 // Tisch fallen Flocken bzw. fliegen Fledermäuse; zu Weihnachten liegt Schnee auf dem Kopf,
@@ -100,6 +109,9 @@ export class GameStage {
   readonly lastEvent = input<Omit<HistoryRow, 'time'> | null>(null);
   // Punkt am Verlauf-Button: Es gibt ungesehene Ereignisse
   readonly historyNew = input(false);
+  // Eigene Menüpunkte des Spiels (über „Regeln“), mit Überschrift
+  readonly menuTitle = input('');
+  readonly menuItems = input<readonly GameMenuItem[]>([]);
 
   readonly skip = output<void>();
   readonly endGame = output<void>();
@@ -107,6 +119,7 @@ export class GameStage {
   readonly leave = output<boolean>();
   readonly backToLobby = output<void>();
   readonly history = output<void>();
+  readonly menuItem = output<string>();
 
   react(emoji: string): void {
     this.reactions?.send(emoji);

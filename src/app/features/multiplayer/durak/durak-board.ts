@@ -1,0 +1,671 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { BlackjackCard } from '../blackjack/blackjack-card';
+import { flyFrom, injectFlights, reducedMotion } from '../table/table-motion';
+import {
+  ARC_TABLES,
+  formatClock,
+  injectTableLayout,
+  keyCards,
+  KeyedCard,
+  seatsAfter,
+  seatSpots,
+  sizeClass,
+} from '../table/table.model';
+import { TableTop } from '../table/table-top';
+import { DurakSeat, DurakSeatRole } from './durak-seat';
+import {
+  attackProblem,
+  cardName,
+  defendProblem,
+  DURAK_CENTER,
+  DurakCard,
+  DurakGame,
+  DurakPlayer,
+  DurakSort,
+  DurakSuit,
+  HAND_SPEC,
+  handLayout,
+  helpText,
+  isRed,
+  moveCard,
+  openPairs,
+  roleOf,
+  sortHand,
+  suitName,
+  suitPath,
+} from './durak.model';
+
+export interface DurakDefend {
+  index: number;
+  card: DurakCard;
+}
+
+// Karte fliegt 320 ms auf den Tisch; Ziehen 100 ms versetzt
+const FLY_MS = 320;
+const DRAW_STAGGER_MS = 100;
+// Aufnehmen und Abwerfen: ein paar Rücken fliegen vom Tisch weg
+const SWEEP_MS = 480;
+const SWEEP_CARDS = 3;
+const SWEEP_W = 30;
+const SWEEP_H = 42;
+// Erst ab so viel Bewegung wird aus dem Tippen ein Ziehen
+const DRAG_START_PX = 8;
+const MESSAGE_MS = 2600;
+
+interface DragState {
+  card: DurakCard;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  moving: boolean;
+}
+
+// Durak-Tisch: Bogen-Platte wie Uno mit Stapel (Trumpf quer darunter), den Karten des
+// Angriffs in der Mitte und den Plätzen der Mitspieler; unten die eigene Hand im Fächer.
+// Alles bleibt „plain“: keine Hervorhebung, was passt. Antippen wählt eine Karte, ein
+// zweites Antippen legt sie bzw. schlägt die einzige offene Karte; zum Schlagen sonst die
+// Angriffskarte antippen. Ziehen geht auch: auf den Tisch (angreifen, zulegen), auf eine
+// Angriffskarte (schlagen) oder innerhalb der Hand (eigene Reihenfolge).
+@Component({
+  selector: 'app-durak-board',
+  imports: [NgTemplateOutlet, BlackjackCard, DurakSeat, TableTop],
+  templateUrl: './durak-board.html',
+  styleUrls: ['./durak-board.scss', './durak-board-own.scss', './durak-board-places.scss'],
+  host: {
+    '[attr.data-layout]': 'layout()',
+    '[attr.data-size]': 'sizeClass()',
+    '[style.--hand-w.px]': 'handSpec().w',
+    '[style.--hand-h.px]': 'handSpec().h',
+    '[style.--hand-max.px]': 'handSpec().max',
+  },
+})
+export class DurakBoard {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  readonly game = input.required<DurakGame>();
+  readonly userId = input.required<string>();
+  readonly busy = input(false);
+  readonly canSkip = input(false);
+  readonly waitingSeconds = input(0);
+  // Sortierung der Hand (⋮-Menü) und eigene Reihenfolge
+  readonly sort = input<DurakSort>('suit');
+  readonly customOrder = input<readonly DurakCard[]>([]);
+  // Hilfetexte beim ersten Spiel
+  readonly help = input(false);
+
+  readonly attack = output<DurakCard>();
+  readonly defend = output<DurakDefend>();
+  readonly take = output<void>();
+  readonly pass = output<void>();
+  // Neue eigene Reihenfolge nach dem Ziehen innerhalb der Hand
+  readonly reorder = output<DurakCard[]>();
+
+  readonly layout = injectTableLayout();
+  readonly table = computed(() => ARC_TABLES[this.layout()]);
+  readonly sizeClass = computed(() => sizeClass(this.game().seat_count));
+  readonly handSpec = computed(() => HAND_SPEC[this.layout()]);
+  readonly live = signal(false);
+  private readonly flights = injectFlights('.sweep-flight');
+  readonly sweepFlights = this.flights.list;
+
+  readonly me = computed(
+    () => this.game().players.find((player) => player.user_id === this.userId()) ?? null,
+  );
+  readonly mySeat = computed(() => this.me()?.seat ?? null);
+  readonly role = computed(() => roleOf(this.game(), this.mySeat()));
+  readonly others = computed(() => {
+    const { players, seat_count: seats } = this.game();
+    return seatsAfter(players, this.me()?.seat ?? -1, seats);
+  });
+  readonly turnSeat = computed(() => this.game().turn_seat);
+  readonly myTurn = computed(() => this.turnSeat() !== null && this.turnSeat() === this.mySeat());
+  readonly passed = computed(() => {
+    const seat = this.mySeat();
+    return seat !== null && this.game().passed.includes(seat);
+  });
+
+  // Gewählte Handkarte; gilt nur für den angezeigten Angriff
+  readonly selected = linkedSignal<number, DurakCard | null>({
+    source: () => this.game().turn_no,
+    computation: () => null,
+  });
+  // Kurze Meldung nach einem Zug, der nicht geht (keine Hinweise vorab)
+  readonly message = signal<string | null>(null);
+  private messageTimer: ReturnType<typeof setTimeout> | undefined;
+  // Karte, die gerade abgelehnt wurde (wackelt kurz)
+  readonly shake = signal<DurakCard | null>(null);
+
+  // Ziehen mit Finger oder Maus
+  readonly drag = signal<DragState | null>(null);
+  readonly dropTarget = signal<'table' | 'hand' | number | null>(null);
+  readonly dropSlot = signal<number | null>(null);
+  private suppressClick = false;
+
+  private keyId = 0;
+  private fresh = new Set<string>();
+  readonly sortedHand = computed(() =>
+    sortHand(this.game().hand, this.sort(), this.game().trump_suit, this.customOrder()),
+  );
+  private readonly handKeys = linkedSignal<DurakCard[], KeyedCard<DurakCard>[]>({
+    source: () => this.sortedHand(),
+    computation: (hand, previous) => {
+      // Gleiche Karte = gleicher Key, auch wenn sie durch die Sortierung woanders steht
+      const old = new Map((previous?.value ?? []).map((item) => [item.card, item.key]));
+      return hand.map((card) => {
+        const key = old.get(card);
+        if (key) return { card, key };
+        const next = `h${++this.keyId}`;
+        this.fresh.add(next);
+        return { card, key: next };
+      });
+    },
+  });
+
+  readonly hand = computed(() => {
+    const cards = this.handKeys();
+    const spec = this.handSpec();
+    const layout = handLayout(cards.length, this.layout());
+    const middle = (cards.length - 1) / 2 || 1;
+    const selected = this.selected();
+    const drag = this.drag();
+    const slot = this.dropSlot();
+    // Einfügestelle beim Sortieren zählt ohne die gezogene Karte
+    let rest = 0;
+    return {
+      ...layout,
+      overlap: spec.w - layout.step,
+      slotEnd: slot !== null && slot >= cards.filter((item) => item.card !== drag?.card).length,
+      cards: cards.map((item, index) => {
+        const slotBefore = slot !== null && item.card !== drag?.card && rest++ === slot;
+        const o = index - (cards.length - 1) / 2;
+        const lift = selected === item.card ? spec.lift : 0;
+        return {
+          ...item,
+          slotBefore,
+          selected: selected === item.card,
+          dragging: drag?.moving && drag.card === item.card,
+          shake: this.shake() === item.card,
+          transform: `translateY(${spec.sag * (o / middle) ** 2 - lift}px) rotate(${o * layout.deg}deg)`,
+          label: `${cardName(item.card)}${selected === item.card ? ', gewählt' : ''}`,
+        };
+      }),
+    };
+  });
+
+  // Angriff in der Mitte: Paare in Reihen zu je 3
+  readonly pairs = computed(() => {
+    const game = this.game();
+    const defending = this.role() === 'defender' && !game.taking;
+    return game.table_cards.map((pair, index) => ({
+      ...pair,
+      index,
+      open: !pair.d,
+      target: defending && !pair.d,
+      label: pair.d
+        ? `${cardName(pair.a)}, geschlagen mit ${cardName(pair.d)}`
+        : `${cardName(pair.a)}, offen`,
+    }));
+  });
+
+  readonly trump = computed(() => {
+    const suit = this.game().trump_suit;
+    return suit
+      ? { suit, name: suitName(suit), path: suitPath(suit), red: isRed(suit as DurakSuit) }
+      : null;
+  });
+  readonly talon = computed(() => {
+    const game = this.game();
+    return {
+      count: game.talon_count,
+      // Die Trumpfkarte ist die letzte Karte des Stapels
+      showTrump: game.talon_count > 0 && !!game.trump_card,
+      backs: Math.min(3, Math.max(0, game.talon_count - 1)),
+      label:
+        game.talon_count > 0
+          ? `Stapel: ${game.talon_count} Karten, unten ${game.trump_card ? cardName(game.trump_card) : ''}`
+          : 'Stapel leer',
+    };
+  });
+
+  // Buttons über der Hand
+  readonly canTake = computed(
+    () =>
+      this.role() === 'defender' && !this.game().taking && openPairs(this.game().table_cards) > 0,
+  );
+  readonly canPass = computed(() => {
+    const role = this.role();
+    return (
+      (role === 'attacker' || role === 'thrower') &&
+      this.game().table_cards.length > 0 &&
+      !this.passed()
+    );
+  });
+  readonly helpLine = computed(() => (this.help() ? helpText(this.game(), this.mySeat()) : null));
+
+  readonly seats = computed(() => {
+    const game = this.game();
+    const table = this.table();
+    const spots = seatSpots(this.layout(), Math.max(0, game.seat_count - 1));
+    return this.others().map((player, i) => {
+      const turn = player.seat === this.turnSeat();
+      return {
+        player,
+        spot: spots[i],
+        x: (spots[i].x / table.w) * 100,
+        y: (spots[i].y / table.h) * 100,
+        turn,
+        role: this.seatRole(player),
+        winner: player.out_rank === 1,
+        waiting: this.canSkip() && turn ? formatClock(this.waitingSeconds()) : null,
+      };
+    });
+  });
+  readonly myRole = computed(() => {
+    const me = this.me();
+    return me ? this.seatRole(me) : null;
+  });
+
+  readonly center = computed(() => DURAK_CENTER[this.layout()]);
+  readonly centerPos = computed(() => {
+    const { x, y } = this.center();
+    const table = this.table();
+    return { x: (x / table.w) * 100, y: (y / table.h) * 100 };
+  });
+
+  // Nur für Screenreader
+  readonly status = computed(() => {
+    const game = this.game();
+    if (game.status !== 'playing') return 'Die Runde ist beendet.';
+    const trump = this.trump();
+    const prefix = trump ? `Trumpf ${trump.name}. ` : '';
+    const open = openPairs(game.table_cards);
+    switch (this.role()) {
+      case 'defender':
+        if (game.taking) return `${prefix}Du nimmst auf.`;
+        return open
+          ? `${prefix}Du verteidigst, ${open === 1 ? '1 Karte offen' : `${open} Karten offen`}.`
+          : `${prefix}Du verteidigst.`;
+      case 'attacker':
+        return game.table_cards.length
+          ? `${prefix}Du greifst an.`
+          : `${prefix}Du greifst an und legst die erste Karte.`;
+      case 'thrower':
+        return `${prefix}Du darfst zulegen.`;
+      case 'out':
+        return `${prefix}Du bist raus.`;
+      default:
+        return prefix;
+    }
+  });
+
+  private eventsKey: string | null = null;
+  private ownFrom: DOMRect | null = null;
+
+  constructor() {
+    afterNextRender(() => this.live.set(true));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.messageTimer);
+      this.endDrag();
+    });
+
+    effect(() => {
+      const game = this.game();
+      const key = `${game.turn_no}|${JSON.stringify(game.last_events)}`;
+      const first = this.eventsKey === null;
+      if (key === this.eventsKey) return;
+      this.eventsKey = key;
+      const from = this.ownFrom;
+      this.ownFrom = null;
+      untracked(this.handKeys);
+      const fresh = [...this.fresh];
+      this.fresh.clear();
+      if (first || reducedMotion()) return;
+      const mySeat = untracked(this.mySeat);
+      afterNextRender(() => this.animate(game, mySeat, from, fresh), {
+        injector: this.injector,
+      });
+    });
+  }
+
+  private seatRole(player: DurakPlayer): DurakSeatRole {
+    const game = this.game();
+    if (player.state === 'left') return null;
+    if (game.status === 'finished') {
+      return game.durak_seat === player.seat ? 'durak' : player.out_rank !== null ? 'out' : null;
+    }
+    if (player.out_rank !== null) return 'out';
+    if (player.seat === game.defender_seat) return game.taking ? 'taking' : 'defend';
+    if (game.table_cards.length && game.passed.includes(player.seat)) return 'passed';
+    if (player.seat === game.attacker_seat) return 'attack';
+    return null;
+  }
+
+  private say(text: string, card: DurakCard | null = null): void {
+    clearTimeout(this.messageTimer);
+    this.message.set(text);
+    this.shake.set(card);
+    this.messageTimer = setTimeout(() => {
+      this.message.set(null);
+      this.shake.set(null);
+    }, MESSAGE_MS);
+  }
+
+  private clearMessage(): void {
+    clearTimeout(this.messageTimer);
+    this.message.set(null);
+    this.shake.set(null);
+  }
+
+  // Angreifen bzw. zulegen, wenn es nach den Regeln geht
+  private tryAttack(card: DurakCard, from: Element | DOMRect | null): void {
+    const problem = attackProblem(this.game(), this.mySeat(), card);
+    if (problem) {
+      this.say(problem, card);
+      return;
+    }
+    this.clearMessage();
+    this.ownFrom = from instanceof Element ? from.getBoundingClientRect() : from;
+    this.selected.set(null);
+    this.attack.emit(card);
+  }
+
+  private tryDefend(index: number, card: DurakCard, from: Element | DOMRect | null): void {
+    const problem = defendProblem(this.game(), this.mySeat(), index, card);
+    if (problem) {
+      this.say(problem, card);
+      return;
+    }
+    this.clearMessage();
+    this.ownFrom = from instanceof Element ? from.getBoundingClientRect() : from;
+    this.selected.set(null);
+    this.defend.emit({ index, card });
+  }
+
+  // Erstes Antippen wählt, zweites legt bzw. schlägt die einzige offene Karte
+  tapCard(card: DurakCard, element: HTMLElement): void {
+    if (this.suppressClick) {
+      this.suppressClick = false;
+      return;
+    }
+    if (this.busy()) return;
+    if (this.selected() !== card) {
+      this.selected.set(card);
+      return;
+    }
+    const role = this.role();
+    if (role === 'defender') {
+      const open = this.pairs().filter((pair) => pair.open);
+      if (open.length === 1) this.tryDefend(open[0].index, card, element);
+      else if (open.length) this.say('Tippe die Angriffskarte an, die du schlagen willst.');
+      else this.say('Gerade gibt es nichts zu schlagen.');
+      return;
+    }
+    if (role === 'out' || role === 'watching') {
+      this.selected.set(null);
+      return;
+    }
+    this.tryAttack(card, element);
+  }
+
+  // Angriffskarte antippen: mit der gewählten Karte schlagen
+  tapPair(index: number): void {
+    if (this.busy()) return;
+    const card = this.selected();
+    if (!card) {
+      if (this.role() === 'defender') this.say('Wähle zuerst eine Karte aus deiner Hand.');
+      return;
+    }
+    if (this.role() !== 'defender') {
+      this.tryAttack(card, this.cardElement(card));
+      return;
+    }
+    this.tryDefend(index, card, this.cardElement(card));
+  }
+
+  // Freie Tischfläche antippen: gewählte Karte legen
+  tapTable(): void {
+    const card = this.selected();
+    if (this.busy() || !card || this.role() === 'defender') return;
+    this.tryAttack(card, this.cardElement(card));
+  }
+
+  tapTake(): void {
+    if (this.busy() || !this.canTake()) return;
+    this.clearMessage();
+    this.selected.set(null);
+    this.take.emit();
+  }
+
+  tapPass(): void {
+    if (this.busy() || !this.canPass()) return;
+    this.clearMessage();
+    this.selected.set(null);
+    this.pass.emit();
+  }
+
+  scrollHand(scroller: HTMLElement): void {
+    const end = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
+    scroller.scrollTo({
+      left: end ? 0 : scroller.scrollLeft + scroller.clientWidth * 0.8,
+      behavior: reducedMotion() ? 'auto' : 'smooth',
+    });
+  }
+
+  // Ziehen: Start beim Drücken, echtes Ziehen erst nach etwas Bewegung
+  pointerDown(event: PointerEvent, card: DurakCard): void {
+    if (event.button !== 0 || this.busy()) return;
+    this.drag.set({
+      card,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      moving: false,
+    });
+    window.addEventListener('pointermove', this.onMove, { passive: false });
+    window.addEventListener('pointerup', this.onUp);
+    window.addEventListener('pointercancel', this.onCancel);
+  }
+
+  private readonly onMove = (event: PointerEvent): void => {
+    const drag = this.drag();
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const moved = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+    if (!drag.moving && moved < DRAG_START_PX) return;
+    event.preventDefault();
+    this.drag.set({ ...drag, x: event.clientX, y: event.clientY, moving: true });
+    this.updateTarget(event.clientX, event.clientY);
+  };
+
+  private readonly onUp = (event: PointerEvent): void => {
+    const drag = this.drag();
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (drag.moving) {
+      this.suppressClick = true;
+      // Den Klick nach dem Loslassen gibt es nicht immer
+      setTimeout(() => (this.suppressClick = false), 400);
+      this.drop(drag.card, this.dropTarget(), this.dropSlot(), event);
+    }
+    this.endDrag();
+  };
+
+  private readonly onCancel = (): void => this.endDrag();
+
+  private endDrag(): void {
+    window.removeEventListener('pointermove', this.onMove);
+    window.removeEventListener('pointerup', this.onUp);
+    window.removeEventListener('pointercancel', this.onCancel);
+    this.drag.set(null);
+    this.dropTarget.set(null);
+    this.dropSlot.set(null);
+  }
+
+  // Worüber die Karte gerade schwebt (die gezogene Karte selbst lässt Klicks durch)
+  private updateTarget(x: number, y: number): void {
+    const element = document.elementFromPoint(x, y);
+    const pair = element?.closest<HTMLElement>('[data-pair]');
+    if (pair && this.host.nativeElement.contains(pair)) {
+      this.dropTarget.set(Number(pair.dataset['pair']));
+      this.dropSlot.set(null);
+      return;
+    }
+    if (element?.closest('.hand-zone')) {
+      this.dropTarget.set('hand');
+      this.dropSlot.set(this.slotAt(x));
+      return;
+    }
+    this.dropSlot.set(null);
+    this.dropTarget.set(element?.closest('.table-area') ? 'table' : null);
+  }
+
+  // Einfügestelle in der Hand: vor der ersten Karte, deren Mitte rechts vom Finger liegt
+  private slotAt(x: number): number {
+    const drag = this.drag();
+    const buttons = [...this.host.nativeElement.querySelectorAll<HTMLElement>('.hand-card')].filter(
+      (button) => button.dataset['card'] !== drag?.card,
+    );
+    const index = buttons.findIndex((button) => {
+      const rect = button.getBoundingClientRect();
+      return x < rect.left + rect.width / 2;
+    });
+    return index < 0 ? buttons.length : index;
+  }
+
+  private drop(
+    card: DurakCard,
+    target: 'table' | 'hand' | number | null,
+    slot: number | null,
+    event: PointerEvent,
+  ): void {
+    const from = new DOMRect(
+      event.clientX - this.handSpec().w / 2,
+      event.clientY - this.handSpec().h / 2,
+      this.handSpec().w,
+      this.handSpec().h,
+    );
+    if (target === 'hand') {
+      if (slot !== null) this.reorder.emit(moveCard(this.sortedHand(), card, slot));
+      return;
+    }
+    if (this.busy() || target === null) return;
+    const role = this.role();
+    if (typeof target === 'number') {
+      if (role === 'defender') this.tryDefend(target, card, from);
+      else this.tryAttack(card, from);
+      return;
+    }
+    // Auf den Tisch: angreifen; der Verteidiger schlägt so die einzige offene Karte
+    if (role === 'defender') {
+      const open = this.pairs().filter((pair) => pair.open);
+      if (open.length === 1) {
+        this.tryDefend(open[0].index, card, from);
+      } else {
+        this.say(
+          open.length
+            ? 'Zieh die Karte direkt auf die Angriffskarte, die du schlagen willst.'
+            : 'Gerade gibt es nichts zu schlagen.',
+          card,
+        );
+      }
+      return;
+    }
+    this.tryAttack(card, from);
+  }
+
+  private cardElement(card: DurakCard): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(`.hand-card[data-card="${card}"]`);
+  }
+
+  private find(selector: string): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(selector);
+  }
+
+  private seatElement(seat: number, mySeat: number | null): HTMLElement | null {
+    return seat === mySeat
+      ? this.find('.hand')
+      : (this.find(`[data-seat="${seat}"] .fan`) ?? this.find(`[data-seat="${seat}"]`));
+  }
+
+  // Gelegte Karten fliegen vom Platz auf den Tisch, aufgenommene bzw. abgewehrte Karten vom
+  // Tisch weg, gezogene vom Stapel
+  private animate(
+    game: DurakGame,
+    mySeat: number | null,
+    from: DOMRect | null,
+    fresh: string[],
+  ): void {
+    let delay = 0;
+    const sweeps: { from: DOMRect; to: DOMRect; delay: number }[] = [];
+    const small = (rect: DOMRect) =>
+      new DOMRect(
+        rect.x + (rect.width - SWEEP_W) / 2,
+        rect.y + (rect.height - SWEEP_H) / 2,
+        SWEEP_W,
+        SWEEP_H,
+      );
+    const battle = this.find('.battle')?.getBoundingClientRect();
+
+    for (const event of game.last_events) {
+      if ((event.t === 'attack' || event.t === 'defend') && event.card) {
+        const card = this.find(`.battle [data-card="${event.card}"]`);
+        const source = event.seat === mySeat ? from : this.seatElement(event.seat ?? -1, mySeat);
+        if (card && source && typeof card.animate === 'function') {
+          void flyFrom(card, source, { flip: false, delay, duration: FLY_MS });
+          delay += FLY_MS / 2;
+        }
+      }
+      if ((event.t === 'take' || event.t === 'beaten') && battle) {
+        const target =
+          event.t === 'take'
+            ? this.seatElement(event.seat ?? -1, mySeat)?.getBoundingClientRect()
+            : this.find('.discard')?.getBoundingClientRect();
+        if (target) {
+          for (let i = 0; i < SWEEP_CARDS; i++) {
+            sweeps.push({ from: small(battle), to: small(target), delay: delay + i * 70 });
+          }
+          delay += SWEEP_MS / 2;
+        }
+      }
+    }
+
+    // Mitspieler ziehen: je Zug ein Rücken vom Stapel zu ihrem Platz
+    const stack = this.find('.talon-stack');
+    const stackRect = stack?.getBoundingClientRect();
+    if (stackRect) {
+      for (const event of game.last_events) {
+        if (event.t !== 'draw' || event.seat === mySeat) continue;
+        const target = this.seatElement(event.seat ?? -1, mySeat)?.getBoundingClientRect();
+        if (target) sweeps.push({ from: small(stackRect), to: small(target), delay });
+        delay += DRAW_STAGGER_MS;
+      }
+    }
+    this.flights.launch(sweeps, SWEEP_MS);
+
+    for (const key of fresh) {
+      const card = this.find(`[data-key="${key}"] app-blackjack-card`);
+      if (card && stack && typeof card.animate === 'function') {
+        void flyFrom(card, stack, { delay, duration: FLY_MS });
+        delay += DRAW_STAGGER_MS;
+      }
+    }
+  }
+}

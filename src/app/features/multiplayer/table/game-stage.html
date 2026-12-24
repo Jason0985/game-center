@@ -173,6 +173,32 @@
         </span>
       </button>
     }
+    @if (menuItems().length) {
+      <div class="game-menu-divider" role="separator"></div>
+      @if (menuTitle()) {
+        <div class="game-menu-section">{{ menuTitle() }}</div>
+      }
+      @for (item of menuItems(); track item.id) {
+        <button
+          mat-menu-item
+          type="button"
+          [attr.role]="item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'"
+          [attr.aria-checked]="item.checked ?? null"
+          (click)="menuItem.emit(item.id)"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
+          <span class="game-menu-text">
+            {{ item.label }}
+            @if (item.sub) {
+              <span class="game-menu-sub">{{ item.sub }}</span>
+            }
+          </span>
+          @if (item.checked) {
+            <span class="material-symbols-rounded game-menu-check" aria-hidden="true">check</span>
+          }
+        </button>
+      }
+    }
     <div class="game-menu-divider" role="separator"></div>
     <button mat-menu-item type="button" (click)="openRules()">
       <span class="material-symbols-rounded" aria-hidden="true">menu_book</span>
