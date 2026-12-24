@@ -10,7 +10,8 @@ export type UserStateKey =
   | 'arrival-planner-train'
   | 'tt-counter'
   | 'tt-tournament'
-  | 'imposter-local';
+  | 'imposter-local'
+  | 'wizard';
 
 // Werkzeug-Stände im Konto (Tabelle user_app_state); localStorage bleibt Zwischenspeicher
 // für Gäste und offline

@@ -20,6 +20,22 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.12.0 – 24. Dezember 2026
+
+- Neu in der Sammlung unter „Punkte & Tabellen“: **Wizard**, ein Spielblock für das
+  Kartenspiel.
+  - 3 bis 6 Spieler in Sitzreihenfolge, Geber der ersten Runde wählbar. Es gibt 60 / Spieler
+    Runden, in Runde r werden r Karten verteilt.
+  - Je Runde erst die Ansagen in Ansagereihenfolge (der Geber zuletzt), dann die Stiche.
+  - Geber-Regel: Die Ansagen dürfen zusammen nicht genau die Zahl der Stiche ergeben. Beim
+    Geber steht, welche Zahl er nicht sagen darf, sonst geht es nicht weiter.
+  - Die Stiche müssen zusammen genau die Kartenzahl ergeben.
+  - Punkte: richtig angesagt 20 plus 10 je Stich, falsch −10 je Stich daneben.
+  - Tabelle mit Stand, Ansage/Stichen und Punkten je Runde, am Ende der Endstand mit Siegern.
+  - Letzte Runde korrigieren und neues Spiel mit denselben Spielern.
+  - Gespeichert auf dem Gerät und mit Konto im Konto. Migration `wizard_tabelle` erlaubt dafür
+    den Schlüssel `wizard` in `user_app_state`.
+
 ## 6.11.3 – 24. Dezember 2026
 
 - Durak: Aufnehmen ruckelt nicht mehr.
