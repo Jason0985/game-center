@@ -12,13 +12,11 @@ import {
   LobbyGameSettings,
   rulesOf,
   skyjoSettingsOf,
-  startMoneyOf,
   unoRulesOf,
   werwolfSettingsOf,
 } from '../lobby.model';
 import { IMPOSTER_CATEGORIES, ImpSettings } from '../imposter/imposter.model';
 import { WERWOLF_WOLF_OPTIONS, WwSettings } from '../werwolf/werwolf.model';
-import { formatMoney, START_MONEY_OPTIONS } from '../blackjack/blackjack.model';
 import { FLIP7_TARGET_OPTIONS } from '../flip7/flip7.model';
 import { UNO_HOUSE_RULES, UnoSettings } from '../uno/uno.model';
 import { SKIPBO_STOCK_DEFAULT, SKIPBO_STOCK_MAX, SKIPBO_STOCK_MIN } from '../skipbo/skipbo.model';
@@ -62,10 +60,8 @@ export class LobbyGameSheet {
   readonly houseRules = UNO_HOUSE_RULES;
   readonly stockMin = SKIPBO_STOCK_MIN;
   readonly stockMax = SKIPBO_STOCK_MAX;
-  readonly moneyOptions = START_MONEY_OPTIONS;
   readonly skyjoEndOptions = SKYJO_END_OPTIONS;
   readonly skyjoRules = SKYJO_HOUSE_RULES;
-  readonly formatMoney = formatMoney;
   readonly imposterCategories = IMPOSTER_CATEGORIES;
   readonly imposterSwitches = [
     { key: 'hints', label: 'Tipp für den Imposter (Kategorie + Hilfswort)' },
@@ -93,7 +89,6 @@ export class LobbyGameSheet {
   readonly stockSize = linkedSignal<number | null>(() => this.settings()?.stockSize ?? null);
   // Wert beim Ziehen des Reglers, gespeichert wird erst beim Loslassen
   readonly stockDraft = linkedSignal(() => this.stockSize() ?? SKIPBO_STOCK_DEFAULT);
-  readonly startMoney = linkedSignal(() => startMoneyOf(this.settings()));
   readonly skyjo = linkedSignal(() => skyjoSettingsOf(this.settings()));
   readonly imposter = linkedSignal(() => imposterSettingsOf(this.settings()));
   readonly werwolf = linkedSignal(() => werwolfSettingsOf(this.settings()));
@@ -120,10 +115,6 @@ export class LobbyGameSheet {
 
   async selectStockSize(stockSize: number): Promise<void> {
     if (stockSize !== this.stockSize()) await this.save('skip-bo', { stockSize });
-  }
-
-  async selectStartMoney(startMoney: number): Promise<void> {
-    if (startMoney !== this.startMoney()) await this.save('blackjack', { startMoney });
   }
 
   async selectSkyjoEnd(endScore: number): Promise<void> {
@@ -174,7 +165,6 @@ export class LobbyGameSheet {
       target?: number | null;
       unoRules?: UnoSettings;
       stockSize?: number;
-      startMoney?: number;
       skyjo?: SkyjoSettings;
       imposter?: ImpSettings;
       werwolf?: WwSettings;
@@ -188,7 +178,6 @@ export class LobbyGameSheet {
       target: this.target(),
       unoRules: this.unoRules(),
       stockSize: this.stockSize(),
-      startMoney: this.startMoney(),
       skyjo: this.skyjo(),
       imposter: this.imposter(),
       werwolf: this.werwolf(),
@@ -199,7 +188,6 @@ export class LobbyGameSheet {
     if (change.target !== undefined) this.target.set(change.target);
     if (change.unoRules) this.unoRules.set(change.unoRules);
     if (change.stockSize !== undefined) this.stockSize.set(change.stockSize);
-    if (change.startMoney !== undefined) this.startMoney.set(change.startMoney);
     if (change.skyjo) this.skyjo.set(change.skyjo);
     if (change.imposter) this.imposter.set(change.imposter);
     if (change.werwolf) this.werwolf.set(change.werwolf);
@@ -218,7 +206,6 @@ export class LobbyGameSheet {
       this.unoRules.set(previous.unoRules);
       this.stockSize.set(previous.stockSize);
       this.stockDraft.set(previous.stockSize ?? SKIPBO_STOCK_DEFAULT);
-      this.startMoney.set(previous.startMoney);
       this.skyjo.set(previous.skyjo);
       this.imposter.set(previous.imposter);
       this.werwolf.set(previous.werwolf);
@@ -233,7 +220,6 @@ export class LobbyGameSheet {
   private settingsFor(gameKey: string, switching: boolean): LobbyGameSettings {
     if (gameKey === 'flip-7') return { targetScore: this.target() };
     if (gameKey === 'uno') return { ...this.unoRules() };
-    if (gameKey === 'blackjack' && !switching) return { startMoney: this.startMoney() };
     if (gameKey === 'skyjo' && !switching) return { ...this.skyjo() };
     if (gameKey === 'imposter' && !switching) return { ...this.imposter() };
     if (gameKey === 'werwolf' && !switching) return { ...this.werwolf() };

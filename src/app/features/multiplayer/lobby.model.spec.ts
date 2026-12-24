@@ -45,9 +45,9 @@ describe('gameLabel', () => {
     );
   });
 
-  it('names the Blackjack start money', () => {
-    expect(gameLabel('blackjack', {})).toBe('Blackjack · 1.000 Startgeld');
-    expect(gameLabel('blackjack', { startMoney: 5000 })).toBe('Blackjack · 5.000 Startgeld');
+  it('shows no start money for Blackjack (account chips)', () => {
+    expect(gameLabel('blackjack', {})).toBe('Blackjack');
+    expect(gameLabel('blackjack', { startMoney: 5000 })).toBe('Blackjack');
   });
 
   it('handles lobbies without a game', () => {

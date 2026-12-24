@@ -22,16 +22,16 @@ export class BlackjackFinal {
     () => this.game().players.find((player) => player.user_id === this.userId()) ?? null,
   );
   readonly rounds = computed(() => this.game().round_no - 1);
-  // Wer verlassen hat, steht am Ende (ohne Rang); gleiches Guthaben = gleicher Rang
+  // Wer verlassen hat, steht am Ende (ohne Rang); gleicher Gewinn = gleicher Rang
   readonly ranking = computed(() => {
     const players = this.game().players;
     const active = players
       .filter((player) => player.state !== 'left')
-      .sort((a, b) => b.balance - a.balance || a.seat - b.seat);
+      .sort((a, b) => this.profit(b) - this.profit(a) || a.seat - b.seat);
     return [
       ...active.map((player) => ({
         player,
-        rank: active.findIndex((other) => other.balance === player.balance) + 1,
+        rank: active.findIndex((other) => this.profit(other) === this.profit(player)) + 1,
       })),
       ...players
         .filter((player) => player.state === 'left')
@@ -52,12 +52,17 @@ export class BlackjackFinal {
     () => AVATAR_COLORS[(this.winners()[0]?.seat ?? 0) % AVATAR_COLORS.length],
   );
 
+  // Gewinn seit dem Start; Chips nach einem Bankrott zählen nicht als Gewinn
+  profit(player: BjPlayer): number {
+    return player.balance - (player.start_balance ?? this.game().start_money) - player.refilled;
+  }
+
   delta(player: BjPlayer): string {
-    return formatDelta(player.balance - this.game().start_money);
+    return formatDelta(this.profit(player));
   }
 
   tone(player: BjPlayer): string {
-    const delta = player.balance - this.game().start_money;
+    const delta = this.profit(player);
     return delta > 0 ? 'win' : delta < 0 ? 'lose' : 'muted';
   }
 

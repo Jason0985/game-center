@@ -85,5 +85,7 @@ pnpm-debug.log*
 /.claude/*
 # Design-Skills fürs Beta-Design (Frontend, Apple HIG) gehören ins Repo
 !/.claude/skills/
+# Erlaubte Befehle ohne Rückfrage (Supabase, git, Release) für alle Sitzungen
+!/.claude/settings.json
 /.graphify/cache/
 /.graphify

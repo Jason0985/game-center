@@ -57,6 +57,7 @@ describe('LobbyGameSheet', () => {
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–6 Spieler'),
       expect.stringContaining('1–5 Spieler'),
+      expect.stringContaining('1–8 Spieler'),
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–8 Spieler'),
       expect.stringContaining('2–8 Spieler'),
@@ -98,23 +99,6 @@ describe('LobbyGameSheet', () => {
     segments[4].click();
     await fixture.whenStable();
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'flip-7', { targetScore: null });
-  });
-
-  it('saves the Blackjack start money and switches to it with the default', async () => {
-    await render('blackjack', {}, 'settings');
-
-    const segments = buttons('.segments button');
-    expect(segments.map((button) => button.textContent?.trim())).toEqual([
-      '500',
-      '1.000',
-      '2.500',
-      '5.000',
-      '10.000',
-    ]);
-    expect(segments[1].getAttribute('aria-pressed')).toBe('true');
-    segments[3].click();
-    await fixture.whenStable();
-    expect(setGame).toHaveBeenCalledWith('lobby-1', 'blackjack', { startMoney: 5000 });
   });
 
   it('switches to Blackjack with the default start money', async () => {
@@ -186,7 +170,7 @@ describe('LobbyGameSheet', () => {
   it('switches to Skyjo with the default settings', async () => {
     await render('nimm-6', {});
 
-    buttons('[role="radio"]')[6].click();
+    buttons('[role="radio"]')[7].click();
     await fixture.whenStable();
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'skyjo', {});
   });

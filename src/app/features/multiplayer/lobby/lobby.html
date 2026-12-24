@@ -1,5 +1,5 @@
 <div class="lobby-root ui-page-root" [class.ui-page-root--spacious]="!started()">
-  <!-- Im Spiel hat der Spieltisch seinen eigenen Kopf (flip7-game, skipbo-game, uno-game, blackjack-game, nimm6-game, skyjo-game, kniffel-game, mensch-game, imposter-game, werwolf-game, durak-game) -->
+  <!-- Im Spiel hat der Spieltisch seinen eigenen Kopf (flip7-game, skipbo-game, uno-game, blackjack-game, nimm6-game, skyjo-game, kniffel-game, mensch-game, imposter-game, werwolf-game, durak-game, roulette-game) -->
   @if (!started()) {
     <div class="ui-nav-bar lobby-block">
       <a class="ui-back-link" routerLink="/multiplayer">
@@ -29,6 +29,27 @@
         </p>
       }
     </header>
+    @if (chipGame()) {
+      <section class="lobby-block lobby-chips ui-fade-in" role="note">
+        <mat-icon aria-hidden="true">toll</mat-icon>
+        @if (isGuest()) {
+          <p>
+            <strong>Als Gast werden Chip-Gewinne nicht gespeichert.</strong>
+            Du spielst mit 1.000 Chips nur für diese Runde. Mit Konto bleiben deine Chips erhalten.
+          </p>
+        } @else {
+          <p>
+            @if (myChips(); as chips) {
+              Du spielst mit deinen eigenen Chips: <strong>{{ formatMoney(chips) }}</strong
+              >.
+            } @else {
+              Du spielst mit deinen eigenen Chips.
+            }
+            Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es 500 neue.
+          </p>
+        }
+      </section>
+    }
   }
 
   @if (loading()) {
@@ -96,6 +117,14 @@
         />
       } @else if (current.game_key === 'durak') {
         <app-durak-game
+          [lobbyId]="lobbyId"
+          [hostUserId]="current.host_user_id"
+          [userId]="userId()!"
+          (returned)="reload()"
+          (leave)="leave($event)"
+        />
+      } @else if (current.game_key === 'roulette') {
+        <app-roulette-game
           [lobbyId]="lobbyId"
           [hostUserId]="current.host_user_id"
           [userId]="userId()!"

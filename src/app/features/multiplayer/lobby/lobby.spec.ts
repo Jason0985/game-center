@@ -146,7 +146,7 @@ describe('Lobby', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ lobbyId: 'lobby-1' }) } },
         },
-        { provide: SessionService, useValue: { authUser: user } },
+        { provide: SessionService, useValue: { authUser: user, isGuest: signal(false) } },
         { provide: MultiplayerLobbyService, useValue: lobbyService },
         { provide: Flip7Service, useValue: flip7 },
         { provide: SkipboService, useValue: skipbo },
@@ -486,7 +486,7 @@ describe('Lobby', () => {
       lobbyDetail({ members: [member('host', true)], game_key: 'blackjack', game_settings: {} }),
     );
     expect(component.canStart()).toBe(true);
-    expect(text()).toContain('1.000 Startgeld');
+    expect(text()).toContain('eigenen Chips');
 
     fixture.destroy();
     const six = ['host', 'a', 'b', 'c', 'd', 'e'].map((id) => member(id, true));

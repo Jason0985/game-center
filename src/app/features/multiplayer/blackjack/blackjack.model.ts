@@ -36,7 +36,8 @@ export type BjEventType =
   | 'result'
   | 'left'
   | 'end'
-  | 'broke';
+  | 'broke'
+  | 'refill';
 
 // Die verdeckte Dealerkarte steht erst beim Aufdecken (reveal) im Verlauf
 export interface BjEvent {
@@ -62,6 +63,9 @@ export interface BjPlayer {
   seat: number;
   state: 'active' | 'left';
   balance: number;
+  // Chips beim Start (Konto) und nach Bankrott dazubekommen; null bei alten Spielen
+  start_balance: number | null;
+  refilled: number;
   // Einsatz fürs nächste Austeilen (schon abgezogen); 0 = noch keiner
   bet: number;
   last_bet: number;
@@ -115,7 +119,8 @@ export const BLACKJACK_RULES = [
   'Der Dealer zieht bis 16 und steht auf allen 17. Unentschieden: Einsatz zurück.',
   'Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: zwei gleichwertige Karten werden zwei Hände (einmal pro Runde; geteilte Asse bekommen je nur eine Karte).',
   'Einsatz ab 10, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
-  'Wer unter 10 hat, ist pleite. Kann niemand mehr setzen, endet das Spiel; sonst beendet es der Host. Es gewinnt, wer am meisten hat.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite und bekommt 500 Chips. Als Gast werden Chips nicht gespeichert.',
+  'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
 const SUITS: Record<BjSuit, { name: string; red: boolean; path: string }> = {
@@ -297,6 +302,8 @@ export function describeEvent(
       return 'Das Spiel wurde beendet';
     case 'broke':
       return 'Niemand kann mehr setzen – Spielende';
+    case 'refill':
+      return `${verb('bist', 'ist')} pleite und ${me ? 'bekommst' : 'bekommt'} ${formatMoney(n)} Chips`;
   }
 }
 
@@ -335,6 +342,8 @@ export function eventIcon(event: BjEvent): { icon: string; color: string } {
     case 'end':
     case 'broke':
       return { icon: 'stop_circle', color: MUTED };
+    case 'refill':
+      return { icon: 'paid', color: 'var(--table-gold)' };
   }
 }
 

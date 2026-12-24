@@ -9,8 +9,22 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.13',
+  version: '6.14',
   highlights: [
+    {
+      icon: 'track_changes',
+      tile: 'var(--tile-green)',
+      title: 'Roulette',
+      text: 'Neu im Multiplayer: Alle setzen, und wenn alle bereit sind, dreht sich der Kessel.',
+      link: '/multiplayer',
+    },
+    {
+      icon: 'toll',
+      tile: 'var(--tile-orange)',
+      title: 'Eigene Chips',
+      text: 'Blackjack und Roulette spielst du mit deinen Konto-Chips. Bei Bankrott gibt es 500 neue.',
+      link: '/multiplayer',
+    },
     {
       icon: 'swap_horiz',
       tile: 'var(--tile-red)',
@@ -24,20 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Wizard-Spielblock',
       text: 'Ansagen und Stiche eintragen, die Punkte rechnet die App – mit der Geber-Regel.',
       link: '/collection/wizard',
-    },
-    {
-      icon: 'style',
-      tile: 'var(--tile-red)',
-      title: 'Echte Karten bei Durak',
-      text: 'Klassisches Blatt mit echten Bildkarten und roter Rückseite.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'qr_code_2',
-      tile: 'var(--tile-green)',
-      title: 'Einladen per QR-Code',
-      text: 'In der Lobby unter „Einladen“: QR-Code scannen und man ist direkt drin.',
-      link: '/multiplayer',
     },
   ],
 };
