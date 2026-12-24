@@ -38,7 +38,7 @@
 
 .wheel-small {
   flex: none;
-  width: clamp(72px, min(28vw, 14vh), 140px);
+  width: clamp(96px, 14vh, 140px);
   transition: opacity 280ms var(--ease-ios);
 }
 
@@ -698,10 +698,81 @@
 }
 
 // ---- Bildschirmgrößen ------------------------------------------------------
-// Kleines Handy: Kessel, Chips und Abstände kompakter, damit das Tableau Platz hat
+// Handy: kein kleiner Kessel – er erscheint nur beim Drehen groß in der Mitte. Der Platz
+// gehört den Mitspielern: bis 3 nebeneinander, ab 4 kompakt im Raster, alle ohne Wischen.
+@media (max-width: 599px) and (orientation: portrait) {
+  .wheel-small {
+    display: none;
+  }
+
+  .seats li {
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-width: 0;
+  }
+
+  .seats.dense {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+
+  .seats.dense li {
+    grid-template-columns: auto minmax(0, 1fr);
+    transition: border-color 220ms var(--ease-ios);
+  }
+
+  .seats.dense .seat-balance {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Bereit: grüner Haken an der Ecke statt eigener Zeile
+  .seats.dense .seat-state {
+    display: none;
+  }
+
+  .seats.dense li.is-ready {
+    position: relative;
+    border-color: var(--table-green, #43b77a);
+  }
+
+  .seats.dense li.is-ready .seat-state {
+    position: absolute;
+    top: -5px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--table-green, #43b77a);
+    color: #ffffff;
+    font-size: 0;
+    animation: hist-in 280ms var(--ease-spring);
+  }
+
+  // Platz für die Haken, die über den Rand ragen
+  .seats {
+    margin: -5px -4px 0;
+    padding: 5px 4px 0;
+  }
+}
+
+// Handy quer: ebenfalls ohne kleinen Kessel
+@media (orientation: landscape) and (max-height: 520px) {
+  .wheel-small {
+    display: none;
+  }
+}
+
+// Kleines Handy: Chips und Abstände kompakter, damit das Tableau Platz hat
 @media (max-height: 700px) and (orientation: portrait) {
   :host {
-    --row-min: 18px;
+    --row-min: 17px;
     --chip: 44px;
     --sheet-gap: 6px;
     --felt-pad: 8px;
@@ -709,8 +780,11 @@
     padding-top: 4px;
   }
 
-  .wheel-small {
-    width: 72px;
+  // Viele Spieler: eine Zeile zum Wischen, sonst reicht die Höhe nicht fürs Tableau
+  .seats.dense {
+    grid-auto-columns: minmax(92px, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
   }
 }
 
@@ -757,10 +831,6 @@
     --sheet-gap: 6px;
     gap: 6px 12px;
     padding-top: 4px;
-  }
-
-  .wheel-small {
-    width: 72px;
   }
 
   .sheet {

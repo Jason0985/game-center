@@ -4,6 +4,7 @@ import { colorOf, WHEEL_ORDER } from './roulette.model';
 
 const STEP = 360 / 37;
 const SPIN_MS = 6800;
+let instances = 0;
 // Radien im viewBox (−100 … 100)
 const TRACK_R = 87;
 const REST_R = 56;
@@ -24,32 +25,32 @@ const wedge = (r1: number, r2: number, from: number, to: number) =>
   template: `
     <svg viewBox="-100 -100 200 200" aria-hidden="true">
       <defs>
-        <radialGradient id="rw-wood" cx="50%" cy="45%" r="60%">
+        <radialGradient [attr.id]="uid + '-wood'" cx="50%" cy="45%" r="60%">
           <stop offset="70%" stop-color="#6b3a1d" />
           <stop offset="100%" stop-color="#3b1d0c" />
         </radialGradient>
-        <radialGradient id="rw-track" r="50%">
+        <radialGradient [attr.id]="uid + '-track'" r="50%">
           <stop offset="80%" stop-color="#2a2f36" />
           <stop offset="100%" stop-color="#4a525c" />
         </radialGradient>
-        <radialGradient id="rw-cone" cx="45%" cy="40%" r="60%">
+        <radialGradient [attr.id]="uid + '-cone'" cx="45%" cy="40%" r="60%">
           <stop offset="0%" stop-color="#b98a4a" />
           <stop offset="65%" stop-color="#7a4a22" />
           <stop offset="100%" stop-color="#4a2a12" />
         </radialGradient>
-        <radialGradient id="rw-ball" cx="35%" cy="30%" r="70%">
+        <radialGradient [attr.id]="uid + '-ball'" cx="35%" cy="30%" r="70%">
           <stop offset="0%" stop-color="#ffffff" />
           <stop offset="70%" stop-color="#dfe3e8" />
           <stop offset="100%" stop-color="#9aa3ad" />
         </radialGradient>
-        <linearGradient id="rw-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient [attr.id]="uid + '-gold'" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#f6dc8b" />
           <stop offset="100%" stop-color="#b8862b" />
         </linearGradient>
       </defs>
-      <circle r="99" fill="url(#rw-wood)" />
-      <circle r="93" fill="url(#rw-track)" />
-      <circle r="80" fill="none" stroke="url(#rw-gold)" stroke-width="1.6" />
+      <circle r="99" [attr.fill]="'url(#' + uid + '-wood)'" />
+      <circle r="93" [attr.fill]="'url(#' + uid + '-track)'" />
+      <circle r="80" fill="none" [attr.stroke]="'url(#' + uid + '-gold)'" stroke-width="1.6" />
 
       <g #wheel class="wheel">
         @for (p of pockets; track p.n) {
@@ -71,12 +72,13 @@ const wedge = (r1: number, r2: number, from: number, to: number) =>
             [attr.x2]="p.sep2x"
             [attr.y2]="p.sep2y"
             class="sep"
+            [attr.stroke]="'url(#' + uid + '-gold)'"
           />
         }
-        <circle r="64.5" fill="none" stroke="url(#rw-gold)" stroke-width="1.2" />
-        <circle r="48" fill="url(#rw-cone)" />
-        <circle r="48" fill="none" stroke="url(#rw-gold)" stroke-width="1.4" />
-        <g class="turret">
+        <circle r="64.5" fill="none" [attr.stroke]="'url(#' + uid + '-gold)'" stroke-width="1.2" />
+        <circle r="48" [attr.fill]="'url(#' + uid + '-cone)'" />
+        <circle r="48" fill="none" [attr.stroke]="'url(#' + uid + '-gold)'" stroke-width="1.4" />
+        <g [attr.fill]="'url(#' + uid + '-gold)'">
           <rect x="-2.2" y="-30" width="4.4" height="60" rx="2.2" />
           <rect x="-30" y="-2.2" width="60" height="4.4" rx="2.2" />
           <circle r="9" />
@@ -88,7 +90,13 @@ const wedge = (r1: number, r2: number, from: number, to: number) =>
       </g>
 
       <g #orbit>
-        <circle #ball [attr.cy]="-trackR" r="4.6" fill="url(#rw-ball)" class="ball" />
+        <circle
+          #ball
+          [attr.cy]="-trackR"
+          r="4.6"
+          [attr.fill]="'url(#' + uid + '-ball)'"
+          class="ball"
+        />
       </g>
     </svg>
   `,
@@ -113,12 +121,7 @@ const wedge = (r1: number, r2: number, from: number, to: number) =>
     }
 
     .sep {
-      stroke: url(#rw-gold);
       stroke-width: 0.9;
-    }
-
-    .turret {
-      fill: url(#rw-gold);
     }
 
     .ball {
@@ -129,6 +132,9 @@ const wedge = (r1: number, r2: number, from: number, to: number) =>
 export class RouletteWheel {
   readonly landed = output<number>();
 
+  // Eigene Verlaufs-IDs je Kessel: Ist der kleine ausgeblendet, blieben sonst die Verläufe des
+  // großen leer
+  readonly uid = `rw${instances++}`;
   readonly trackR = TRACK_R;
   private readonly wheel = viewChild.required<ElementRef<SVGGElement>>('wheel');
   private readonly orbit = viewChild.required<ElementRef<SVGGElement>>('orbit');
