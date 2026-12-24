@@ -48,6 +48,9 @@ export class Multiplayer {
   readonly directCode = signal(normalizeCode(this.query.get('code') ?? ''));
   // App-Shortcut „Neue Lobby“ (?neu): einmal eröffnen bzw. zur eigenen Lobby wechseln
   private createOnOpen = this.query.has('neu');
+  // Einladungslink bzw. QR-Code (?code=): mit Sitzung gleich beitreten, Gäste ohne Sitzung
+  // geben erst ihren Namen ein
+  private joinOnOpen = this.directCode().length === 6;
   readonly guestName = signal('');
   readonly guestNameMaxLength = GUEST_NAME_MAX_LENGTH;
   // Nur die ID: Beim Token-Refresh kommt ein neues User-Objekt, das soll nicht neu abonnieren.
@@ -137,11 +140,19 @@ export class Multiplayer {
       }
     }
 
+    await this.joinWithCode(code);
+  }
+
+  // replaceUrl: Nach dem Beitritt per Link soll „Zurück“ nicht wieder beitreten
+  private async joinWithCode(code: string, replaceUrl = false): Promise<void> {
     const result = await this.lobbyService.joinLobbyByCode(code);
     this.busy.set(false);
 
     if (result.ok) {
-      void this.router.navigate(['/multiplayer', result.value]);
+      void this.router.navigate(
+        ['/multiplayer', result.value],
+        ...(replaceUrl ? [{ replaceUrl }] : []),
+      );
     } else {
       this.fail(result.message);
     }
@@ -236,6 +247,15 @@ export class Multiplayer {
         void this.router.navigate(['/multiplayer', myLobbyId], { replaceUrl: true });
       } else {
         void this.createLobby(true);
+      }
+    }
+
+    // Wer schon in einer Lobby ist, wechselt nicht ungefragt; der Code bleibt vorausgefüllt
+    if (this.joinOnOpen && untracked(this.session.hasSession)) {
+      this.joinOnOpen = false;
+      if (!myLobbyId && !this.busy()) {
+        this.startAction();
+        await this.joinWithCode(this.directCode(), true);
       }
     }
 

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -341,5 +341,37 @@ describe('Multiplayer', () => {
     expect(lobbyService.findMyLobbyId).toHaveBeenCalledWith('guest-user');
     expect(lobbyService.listOpenLobbies).not.toHaveBeenCalled();
     expect(component.myLobbyId()).toBe('lobby-1');
+  });
+
+  describe('Einladungslink', () => {
+    function withCode(code: string): void {
+      const route = TestBed.inject(ActivatedRoute);
+      vi.spyOn(route.snapshot, 'queryParamMap', 'get').mockReturnValue(convertToParamMap({ code }));
+    }
+
+    it('tritt mit Sitzung direkt bei', async () => {
+      withCode('abc234');
+      lobbyService.joinLobbyByCode.mockResolvedValue({ ok: true, value: 'lobby-9' });
+      await render();
+
+      expect(lobbyService.joinLobbyByCode).toHaveBeenCalledWith('ABC234');
+      expect(router.navigate).toHaveBeenCalledWith(['/multiplayer', 'lobby-9'], {
+        replaceUrl: true,
+      });
+    });
+
+    it('wechselt nicht ungefragt aus der eigenen Lobby', async () => {
+      withCode('ABC234');
+      await render('lobby-1');
+      expect(lobbyService.joinLobbyByCode).not.toHaveBeenCalled();
+    });
+
+    it('lässt Gäste ohne Sitzung erst ihren Namen eingeben', async () => {
+      withCode('ABC234');
+      authUser.set(null);
+      await render();
+      expect(lobbyService.joinLobbyByCode).not.toHaveBeenCalled();
+      expect(component.directCode()).toBe('ABC234');
+    });
   });
 });
