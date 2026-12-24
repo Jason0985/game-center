@@ -38,7 +38,6 @@
       role="group"
       aria-label="Karten im Angriff"
       [class.battle--empty]="!pairs().length"
-      (click)="tapTable()"
     >
       @for (pair of pairs(); track pair.index) {
         <button
@@ -49,7 +48,7 @@
           [attr.data-pair]="pair.index"
           [attr.aria-label]="pair.label"
           [disabled]="busy()"
-          (click)="$event.stopPropagation(); tapPair(pair.index)"
+          (click)="tapPair(pair.index, $event)"
         >
           <app-blackjack-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
           @if (pair.d) {
@@ -67,7 +66,12 @@
     </div>
   </div>
 
-  @if (message(); as text) {
+  @if (banner(); as b) {
+    <p class="banner" [class.banner--take]="b.take" role="status">
+      <span class="material-symbols-rounded" aria-hidden="true">{{ b.icon }}</span
+      >{{ b.text }}
+    </p>
+  } @else if (message(); as text) {
     <p class="message" role="alert">{{ text }}</p>
   }
   @if (layout() !== 'laptop') {
@@ -164,7 +168,9 @@
       </button>
     }
     @if (canPass()) {
-      <button type="button" class="action" [disabled]="busy()" (click)="tapPass()">Fertig</button>
+      <button type="button" class="action" [disabled]="busy()" (click)="tapPass()">
+        {{ passLabel() }}
+      </button>
     }
   </div>
   <div class="hand-wrap hand-zone" [class.drop-over]="dt === 'hand'">
@@ -193,7 +199,7 @@
             [style.transform]="item.transform"
             [disabled]="busy()"
             (pointerdown)="pointerDown($event, item.card)"
-            (click)="tapCard(item.card, cardButton)"
+            (click)="tapCard(item.card, cardButton, $event)"
           >
             <app-blackjack-card [card]="item.card" />
           </button>

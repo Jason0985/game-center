@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { finalTable } from './durak-board';
 import {
   activeSeatOf,
   attackProblem,
+  helpText,
   beats,
   defendProblem,
   describeEvent,
@@ -134,5 +136,50 @@ describe('durak model', () => {
     );
     expect(describeEvent({ t: 'durak', seat: 0 }, players, 0)).toBe('Du bist der Durak!');
     expect(describeEvent({ t: 'take', seat: 0, n: 3 }, players, 0)).toBe('Du nimmst 3 Karten auf');
+  });
+
+  it('zeigt am Ende eines Angriffs den Tisch mit der letzten Abwehr', () => {
+    const prev = game({
+      table_cards: [
+        { a: '9H', d: '10H', s: 0 },
+        { a: '9S', d: null, s: 2 },
+      ],
+    });
+    const next = game({
+      table_cards: [],
+      turn_no: 2,
+      last_events: [
+        { t: 'defend', seat: 1, card: 'JS', on: '9S' },
+        { t: 'beaten', seat: 1, n: 4 },
+        { t: 'draw', seat: 0 },
+      ],
+    });
+    const shown = finalTable(prev, next);
+    expect(shown.table_cards).toEqual([
+      { a: '9H', d: '10H', s: 0 },
+      { a: '9S', d: 'JS', s: 2 },
+    ]);
+    expect(shown.last_events.map((event) => event.t)).toEqual(['defend']);
+    expect(shown.turn_no).toBe(1);
+  });
+
+  it('nimmt beim Aufnehmen die zuletzt zugelegte Karte mit', () => {
+    const prev = game({ taking: true, table_cards: [{ a: '9H', d: null, s: 0 }] });
+    const next = game({
+      last_events: [
+        { t: 'attack', seat: 2, card: '9S' },
+        { t: 'take', seat: 1, n: 2 },
+      ],
+    });
+    const shown = finalTable(prev, next);
+    expect(shown.table_cards.map((pair) => pair.a)).toEqual(['9H', '9S']);
+    expect(shown.taking).toBe(true);
+  });
+
+  it('nennt Angreifern den Knopf zum Aufhören', () => {
+    const open = game({ table_cards: [{ a: '9H', d: null, s: 0 }] });
+    expect(helpText(open, 0)).toContain('„Angriff beenden“');
+    expect(helpText(open, 2)).toContain('„Fertig“');
+    expect(helpText(game(), 0)).toContain('Zieh');
   });
 });
