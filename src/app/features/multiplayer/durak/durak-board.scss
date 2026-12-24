@@ -6,6 +6,11 @@
 // abgelegten Karten. Lage der Mitte aus DURAK_CENTER. Weitere Teile: durak-board-own.scss
 // (Hand, Knöpfe, Hilfe), durak-board-places.scss (Mitspieler).
 :host {
+  // Rückseiten der Mitspieler-Fächer wie das Blatt: rotes Gitter mit weißem Rand
+  --table-card-back:
+    repeating-linear-gradient(45deg, #c3262e 0 0.7px, transparent 0.7px 3px),
+    repeating-linear-gradient(-45deg, #c3262e 0 0.7px, transparent 0.7px 3px), #f3d6d4;
+  --table-back-frame: #fbf8f1;
   --pointer-delay: 320ms;
   --turn-delay: 320ms;
   --pile-w: 38px;
@@ -187,7 +192,7 @@
   cursor: default;
 }
 
-.pair app-blackjack-card {
+.pair app-durak-card {
   --card-w: var(--tc-w);
   --card-h: var(--tc-h);
   position: absolute;

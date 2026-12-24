@@ -333,6 +333,10 @@
 }
 
 .content {
+  // Eigene Ebene unter dem Kopf: Schilder, Karten und Flüge am Tisch malen nie über die
+  // Kopfzeile (Chat-Blasen und Reaktionen liegen außerhalb und bleiben obenauf)
+  position: relative;
+  z-index: 0;
   display: grid;
   min-height: 0;
 }
