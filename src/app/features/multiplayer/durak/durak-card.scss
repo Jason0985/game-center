@@ -10,20 +10,21 @@
   border-radius: max(4px, calc(var(--card-w) * 0.1));
 }
 
-svg {
+// Bild mit etwas Luft zum Rand, damit die Rundung keine Eckzeichen abschneidet
+img {
   position: absolute;
-  inset: 0;
+  top: 2.7%;
+  left: 3.8%;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 92.4%;
+  height: 94.6%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-// Rückseite in Rot wie beim Kartenblatt auf dem Tisch
+// Rückseite: Papier wie vorn, das rote Muster kommt aus dem Bild
 :host([data-kind='back']) {
   border-color: rgba(0, 0, 0, 0.3);
   background: #fff;
-}
-
-:host([data-kind='back']) use {
-  fill: #d01f2b;
 }

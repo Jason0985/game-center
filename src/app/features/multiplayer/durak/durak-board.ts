@@ -131,7 +131,14 @@ export class DurakBoard {
 
   // Angezeigter Stand: am Ende eines Angriffs kurz der letzte Tisch, sonst der aktuelle
   private readonly held = signal<DurakGame | null>(null);
-  readonly game = computed(() => this.held() ?? this.state());
+  // Aufnehmen sofort zeigen, bis der Server den neuen Stand schickt
+  private readonly takingNow = signal<DurakGame | null>(null);
+  readonly game = computed(() => {
+    const held = this.held();
+    if (held) return held;
+    const state = this.state();
+    return this.takingNow() === state ? { ...state, taking: true } : state;
+  });
   readonly banner = signal<DurakBanner | null>(null);
   readonly busy = computed(() => this.busyIn() || this.held() !== null);
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -503,6 +510,7 @@ export class DurakBoard {
     if (this.busy() || !this.canTake()) return;
     this.clearMessage();
     this.selected.set(null);
+    this.takingNow.set(this.state());
     this.take.emit();
   }
 
