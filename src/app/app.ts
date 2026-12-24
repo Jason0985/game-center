@@ -1,3 +1,4 @@
+import { SheetGestures } from './ui/sheet-gestures';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -88,6 +89,8 @@ export class App {
     inject(FeedbackService);
     // Zählt ab der ersten Seite mit, wohin „Zurück“ führen kann
     inject(NavigationHistory);
+    // Alle Bottom-Sheets: Kopf bleibt oben, nach unten wegziehen schließt
+    inject(SheetGestures);
 
     const onScroll = () => this.scrolled.set(window.scrollY > 4);
     addEventListener('scroll', onScroll, { passive: true });
