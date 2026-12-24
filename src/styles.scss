@@ -613,7 +613,9 @@ mat-card.ui-surface {
     scale 300ms var(--ease-spring);
 }
 
-html:has(.top-bar--scrolled) .ui-nav-bar :is(.ui-back-link, .ui-nav-action, .ui-pill-btn, .lobby-leave, .tt-reset) {
+html:has(.top-bar--scrolled)
+  .ui-nav-bar
+  :is(.ui-back-link, .ui-nav-action, .ui-pill-btn, .lobby-leave, .tt-reset) {
   background-color: var(--color-glass);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.28),
@@ -1008,6 +1010,47 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
 
 .app-sheet-backdrop {
   background: var(--color-overlay-dim);
+}
+
+// Alle Sheets (SheetGestures): Griff und Kopf lassen sich nach unten ziehen (Wegziehen zum
+// Schließen) und bleiben beim Scrollen oben stehen; der Inhalt läuft darunter durch
+.app-sheet-panel .sheet-grip,
+.app-sheet-panel .sheet-head,
+.app-sheet-panel app-history-sheet .grip,
+.app-sheet-panel app-history-sheet .head {
+  touch-action: none;
+}
+
+.app-sheet-panel .sheet-grip {
+  cursor: grab;
+}
+
+.app-sheet-panel .sheet-sticky {
+  position: sticky;
+  top: var(--sheet-sticky-top, 0px);
+}
+
+.app-sheet-panel .sheet-grip.sheet-sticky {
+  z-index: 4;
+}
+
+// Fläche hinter dem Kopf deckt alles ab, was darüber und dahinter durchscrollt
+.app-sheet-panel .sheet-head.sheet-sticky {
+  z-index: 3;
+  isolation: isolate;
+}
+
+.app-sheet-panel .sheet-head.sheet-sticky::before {
+  position: absolute;
+  // Reicht bis über den Griff hinaus; das Sheet schneidet den Rest ab
+  top: -80px;
+  right: -40px;
+  bottom: -4px;
+  left: -40px;
+  z-index: -1;
+  background: var(--color-surface);
+  content: '';
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------

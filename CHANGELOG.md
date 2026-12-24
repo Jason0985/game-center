@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.9.1 – 24. Dezember 2026
+
+- Alle Fenster, die von unten kommen (Spiel wählen, Einladen, Chat, Verlauf, Infos usw.):
+  Griff und Titelzeile mit „Fertig“ bzw. ✕ bleiben beim Scrollen oben stehen, der Inhalt
+  läuft darunter durch. Am Griff oder an der Titelzeile lässt sich jedes Fenster nach unten
+  wegziehen; ein kurzer Zug federt zurück.
+
 ## 6.9.0 – 24. Dezember 2026
 
 - Neues Multiplayer-Spiel **Durak** (2–6 Spieler, 36 Karten). Angreifen, verteidigen,
