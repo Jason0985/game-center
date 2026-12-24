@@ -14,7 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { BlackjackCard } from '../blackjack/blackjack-card';
+import { DurakCardView } from './durak-card';
 import { flyFrom, injectFlights, reducedMotion } from '../table/table-motion';
 import {
   ARC_TABLES,
@@ -96,7 +96,7 @@ interface DragState {
 // einer Meldung stehen, bevor die Karten wegfliegen.
 @Component({
   selector: 'app-durak-board',
-  imports: [NgTemplateOutlet, BlackjackCard, DurakSeat, TableTop],
+  imports: [NgTemplateOutlet, DurakCardView, DurakSeat, TableTop],
   templateUrl: './durak-board.html',
   styleUrls: ['./durak-board.scss', './durak-board-own.scss', './durak-board-places.scss'],
   host: {
@@ -738,7 +738,7 @@ export class DurakBoard {
     this.flights.launch(sweeps, SWEEP_MS);
 
     for (const key of fresh) {
-      const card = this.find(`[data-key="${key}"] app-blackjack-card`);
+      const card = this.find(`[data-key="${key}"] app-durak-card`);
       if (card && stack && typeof card.animate === 'function') {
         void flyFrom(card, stack, { delay, duration: FLY_MS });
         delay += DRAW_STAGGER_MS;

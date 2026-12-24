@@ -20,6 +20,17 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.11.0 – 24. Dezember 2026
+
+- Durak: neues, detailliertes Kartenblatt im klassischen Stil.
+  - Vorderseiten auf cremeweißem Papier mit Eckzeichen B, D, K, A.
+  - Zahlenkarten mit den Farbsymbolen wie gedruckt, Ass mit verziertem Ring.
+  - Bube, Dame und König als gezeichnete Doppelbilder in Rot, Blau und Gold.
+  - Rückseite mit rotem Gitter, weißem Rand und Rosette, auch in den Fächern der Mitspieler.
+  - Auf kleinen Tischkarten sind die Eckzeichen größer.
+- Spielbildschirm: Der Tisch liegt in einer eigenen Ebene unter der Kopfzeile, sodass keine
+  Schilder oder Karten mehr darüber gezeichnet werden.
+
 ## 6.10.3 – 24. Dezember 2026
 
 - Kartenspiele am Bogentisch (Durak, Uno, Skip-Bo, Flip 7, Nimm 6): Kein Mitspieler-Schild

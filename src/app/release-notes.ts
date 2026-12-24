@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.10',
+  version: '6.11',
   highlights: [
+    {
+      icon: 'style',
+      tile: 'var(--tile-red)',
+      title: 'Echte Karten bei Durak',
+      text: 'Klassisches Blatt mit Bildkarten, verziertem Ass und roter Gitter-Rückseite.',
+      link: '/multiplayer',
+    },
     {
       icon: 'qr_code_2',
       tile: 'var(--tile-green)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Imposter an einem Handy',
       text: 'In der Imposter-Lobby „Ein Handy für alle“ wählen – deine Einstellungen gehen in die lokale Version mit.',
       link: '/multiplayer',
-    },
-    {
-      icon: 'bedtime',
-      tile: 'var(--tile-purple)',
-      title: 'Ins Bett gehen',
-      text: 'Der Ankunftsplaner sagt dir, wann du schlafen gehst – Standard 8 Stunden, abschaltbar.',
-      link: '/collection/arrival-planner',
     },
   ],
 };

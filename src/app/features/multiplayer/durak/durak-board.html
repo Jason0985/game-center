@@ -24,10 +24,10 @@
     <div class="talon" role="img" [attr.aria-label]="ta.label">
       <span class="talon-stack" [class.empty]="!ta.count">
         @if (ta.showTrump) {
-          <app-blackjack-card class="talon-trump" [card]="g.trump_card" />
+          <app-durak-card class="talon-trump" [card]="g.trump_card" />
         }
         @for (i of [1, 2, 3].slice(0, ta.backs); track i) {
-          <app-blackjack-card [class]="'talon-back back--' + i" [card]="null" />
+          <app-durak-card [class]="'talon-back back--' + i" [card]="null" />
         }
       </span>
       <span class="pile-label" aria-hidden="true">{{ ta.count || 'leer' }}</span>
@@ -52,9 +52,9 @@
             [disabled]="busy()"
             (click)="tapPair(pair.index, $event)"
           >
-            <app-blackjack-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
+            <app-durak-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
             @if (pair.d) {
-              <app-blackjack-card class="def" [attr.data-card]="pair.d" [card]="pair.d" />
+              <app-durak-card class="def" [attr.data-card]="pair.d" [card]="pair.d" />
             }
           </button>
         }
@@ -63,8 +63,8 @@
 
     <div class="discard" role="img" [attr.aria-label]="'Abgelegt: ' + g.discard_count">
       @if (g.discard_count) {
-        <app-blackjack-card class="discard-back discard-back--1" [card]="null" />
-        <app-blackjack-card class="discard-back discard-back--2" [card]="null" />
+        <app-durak-card class="discard-back discard-back--1" [card]="null" />
+        <app-durak-card class="discard-back discard-back--2" [card]="null" />
       }
     </div>
   </div>
@@ -135,7 +135,7 @@
 
 @if (drag(); as d) {
   @if (d.moving) {
-    <app-blackjack-card
+    <app-durak-card
       class="drag-ghost"
       aria-hidden="true"
       [card]="d.card"
@@ -146,7 +146,7 @@
 }
 
 @for (flight of sweepFlights(); track flight.id) {
-  <app-blackjack-card
+  <app-durak-card
     class="sweep-flight"
     [attr.data-flight]="flight.id"
     aria-hidden="true"
@@ -204,7 +204,7 @@
             (pointerdown)="pointerDown($event, item.card)"
             (click)="tapCard(item.card, cardButton, $event)"
           >
-            <app-blackjack-card [card]="item.card" />
+            <app-durak-card [card]="item.card" />
           </button>
         }
         @if (h.slotEnd) {

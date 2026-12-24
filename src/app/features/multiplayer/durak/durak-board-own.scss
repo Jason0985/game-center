@@ -207,12 +207,12 @@
   cursor: default;
 }
 
-.hand-card app-blackjack-card {
+.hand-card app-durak-card {
   --card-w: var(--hand-w);
   --card-h: var(--hand-h);
 }
 
-.hand-card.selected app-blackjack-card {
+.hand-card.selected app-durak-card {
   box-shadow:
     0 0 0 3px var(--table-turn),
     0 12px 22px rgba(0, 0, 0, 0.4);
@@ -222,7 +222,7 @@
   opacity: 0.3;
 }
 
-.hand-card.shake app-blackjack-card {
+.hand-card.shake app-durak-card {
   animation: card-shake 360ms ease-in-out;
 }
 
@@ -278,7 +278,7 @@
 @media (prefers-reduced-motion: reduce) {
   .help,
   .action,
-  .hand-card.shake app-blackjack-card {
+  .hand-card.shake app-durak-card {
     animation: none;
   }
 }
