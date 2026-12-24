@@ -6,11 +6,10 @@
 // abgelegten Karten. Lage der Mitte aus DURAK_CENTER. Weitere Teile: durak-board-own.scss
 // (Hand, Knöpfe, Hilfe), durak-board-places.scss (Mitspieler).
 :host {
-  // Rückseiten der Mitspieler-Fächer wie das Blatt: rotes Gitter mit weißem Rand
+  // Rückseiten der Mitspieler-Fächer wie das Blatt: rot mit weißen Punkten und Rand
   --table-card-back:
-    repeating-linear-gradient(45deg, #c3262e 0 0.7px, transparent 0.7px 3px),
-    repeating-linear-gradient(-45deg, #c3262e 0 0.7px, transparent 0.7px 3px), #f3d6d4;
-  --table-back-frame: #fbf8f1;
+    radial-gradient(circle, #fff 0.55px, transparent 0.75px) 0 0 / 2.6px 2.6px, #d01f2b;
+  --table-back-frame: #fff;
   --pointer-delay: 320ms;
   --turn-delay: 320ms;
   --pile-w: 38px;

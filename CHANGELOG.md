@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.11.1 – 24. Dezember 2026
+
+- Durak: Die Karten sind jetzt ein echtes klassisches Blatt, mit gedruckten Zahlenkarten,
+  Bildkarten mit Bube, Dame und König und roter Rückseite mit weißem Rand. Die Bilder stammen
+  aus SVG-cards (LGPL 2.1), Hinweis unter Lizenzen & Quellen.
+- Die Fächer der Mitspieler zeigen die gleiche rote Rückseite.
+
 ## 6.11.0 – 24. Dezember 2026
 
 - Durak: neues, detailliertes Kartenblatt im klassischen Stil.

@@ -15,7 +15,7 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       icon: 'style',
       tile: 'var(--tile-red)',
       title: 'Echte Karten bei Durak',
-      text: 'Klassisches Blatt mit Bildkarten, verziertem Ass und roter Gitter-Rückseite.',
+      text: 'Klassisches Blatt mit echten Bildkarten und roter Rückseite.',
       link: '/multiplayer',
     },
     {

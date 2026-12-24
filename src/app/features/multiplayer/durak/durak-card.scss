@@ -1,217 +1,28 @@
 @use '../table/card-base';
 
-// Klassisches Blatt: cremeweißes Papier, Druckfarben Rot/Schwarz, Bilder in Rot, Blau, Gold.
-// In allen Themes gleich, wie echte Karten.
+// Die Kartenbilder bringen Papier, Rand und Rundung selbst mit; die Hülle liefert nur Größe
+// und Schatten. In allen Themes gleich, wie echte Karten.
 :host {
-  --face: #fbf8f1;
-  --ink: #1b1d24;
-  --gold: #d9a72e;
-  --skin: #f3d2ae;
-  --line: #2a2420;
+  --face: transparent;
   display: block;
-  container: durak-card / inline-size;
-  overflow: hidden;
-  border-color: rgba(0, 0, 0, 0.2);
-  border-radius: max(3px, calc(var(--card-w) * 0.1));
-  background:
-    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.9), transparent 60%), var(--face);
+  border: 0;
+  border-radius: calc(var(--card-w) * 0.045);
 }
 
-:host([data-red]) {
-  --ink: #c3262e;
-}
-
-.art {
+svg {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  fill: var(--ink);
 }
 
-.ix {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.ix--ten {
-  font-size: 17px;
-  letter-spacing: -1.4px;
-}
-
-// Kleine Karten (Tisch, Stapel): Eckzeichen größer, damit man sie lesen kann
-@container durak-card (max-width: 52px) {
-  .ix {
-    font-size: 27px;
-  }
-
-  .ix--ten {
-    font-size: 21px;
-    letter-spacing: -2px;
-  }
-}
-
-// Ass: verzierter Ring um das große Symbol
-.ace-ring {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.4;
-}
-
-.ace-ring--thin {
-  stroke-width: 0.6;
-  stroke-dasharray: 2 2.4;
-}
-
-.ace-dot {
-  fill: var(--gold);
-}
-
-// Bildkarten
-.court-frame {
-  fill: #fffdf7;
-  stroke: var(--ink);
-  stroke-width: 0.9;
-}
-
-.court-mid {
-  stroke: var(--ink);
-  stroke-width: 0.5;
-  opacity: 0.5;
-}
-
-.figure path,
-.figure ellipse {
-  stroke: var(--line);
-  stroke-width: 0.55;
-  stroke-linejoin: round;
-}
-
-.figure > path:last-child {
-  fill: var(--ink);
-  stroke: none;
-}
-
-.skin {
-  fill: var(--skin);
-}
-
-.eye {
-  fill: var(--line);
-}
-
-.mouth {
-  fill: none;
-  stroke: #a3453a;
-}
-
-.trim {
-  fill: none;
-  stroke: var(--gold) !important;
-  stroke-width: 2.2 !important;
-}
-
-.trim--thin {
-  stroke-width: 0.9 !important;
-}
-
-.gold,
-.gold-dot {
-  fill: var(--gold);
-}
-
-.gold-dot {
-  stroke: none;
-}
-
-.gold-stroke {
-  fill: none;
-  stroke: var(--gold) !important;
-  stroke-width: 1.6 !important;
-}
-
-.hair {
-  fill: #8a5a2b;
-}
-
-.figure[data-rank='Q'] .hair {
-  fill: #e0b552;
-}
-
-.beard {
-  fill: #ece6da;
-}
-
-.blade {
-  fill: none;
-  stroke: #8f99a8 !important;
-  stroke-width: 1.8 !important;
-  stroke-linecap: round;
-}
-
-.axe {
-  fill: none;
-  stroke: #6f7a8a !important;
-  stroke-width: 1.2 !important;
-}
-
-.feather {
-  fill: #2f8a4c;
-}
-
-.stem {
-  fill: none;
-  stroke: #2f8a4c !important;
-  stroke-width: 1.1 !important;
-}
-
-.petal {
-  stroke-width: 0.4 !important;
-}
-
-// Rückseite: weißer Rand, rotes Gitter, Rosette in der Mitte
+// Rückseite in Rot wie beim Kartenblatt auf dem Tisch
 :host([data-kind='back']) {
-  border-color: rgba(0, 0, 0, 0.22);
-  background: #fbf8f1;
+  border: 0;
+  background: transparent;
 }
 
-.lattice {
-  position: absolute;
-  inset: max(2px, calc(var(--card-w) * 0.07));
-  border: max(1px, calc(var(--card-w) * 0.015)) solid #c3262e;
-  border-radius: max(2px, calc(var(--card-w) * 0.05));
-  background:
-    repeating-linear-gradient(45deg, #c3262e 0 0.8px, transparent 0.8px 4px),
-    repeating-linear-gradient(-45deg, #c3262e 0 0.8px, transparent 0.8px 4px), #f3d6d4;
-}
-
-.rosette {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 44%;
-  height: auto;
-  transform: translate(-50%, -50%);
-}
-
-.ro-bg {
-  fill: #fbf8f1;
-  stroke: #c3262e;
-  stroke-width: 1.2;
-}
-
-.ro-petal {
-  fill: #c3262e;
-}
-
-.ro-core {
-  fill: #fbf8f1;
-  stroke: #c3262e;
-  stroke-width: 1.2;
-}
-
-.ro-dot {
-  fill: #c3262e;
+:host([data-kind='back']) use {
+  fill: #d01f2b;
 }
