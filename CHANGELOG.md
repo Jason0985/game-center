@@ -20,6 +20,22 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.10.2 – 24. Dezember 2026
+
+- Durak, besserer Ablauf:
+  - Gelegt wird nur noch durch Ziehen, und die ganze Spielfläche nimmt Karten an. Beim
+    Verteidigen zählt die nächste offene Angriffskarte. Antippen gibt nur einen Hinweis
+    (mit der Tastatur geht Auswählen und Bestätigen weiter).
+  - Niemand wird mehr automatisch „fertig“, nur weil er nichts Passendes hat: Jeder Angreifer
+    entscheidet selbst. Der Angreifer hat dafür den Knopf „Angriff beenden“ und kann schon
+    nach der ersten Karte aufhören. Nimmt der Verteidiger auf, dürfen die anderen weiter
+    zulegen, bis alle fertig sind.
+  - Ende eines Angriffs: Der Tisch bleibt kurz mit „Alles geschlagen!“ bzw. „Anna nimmt 4
+    Karten auf“ stehen, erst dann fliegen die Karten weg und alle ziehen nach.
+  - Regeln und Hilfetexte angepasst.
+- Datenbank: `_durak_settle` meldet nur noch fertig, wer keine Karte mehr hat oder wenn nichts
+  mehr gelegt werden darf.
+
 ## 6.10.1 – 24. Dezember 2026
 
 - Lobby einladen: Die vier Knöpfe stehen jetzt wie im Teilen-Menü als runde Symbole mit

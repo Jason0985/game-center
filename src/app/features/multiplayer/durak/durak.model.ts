@@ -93,8 +93,9 @@ export const DURAK_RULES = [
   'Wer den niedrigsten Trumpf hat, greift zuerst an und legt eine beliebige Karte. Der Nächste im Uhrzeigersinn verteidigt.',
   'Verteidigen: jede Angriffskarte mit einer höheren Karte derselben Farbe schlagen oder mit Trumpf. Trumpf schlägt man nur mit höherem Trumpf.',
   'Danach dürfen alle außer dem Verteidiger zulegen – nur Werte, die schon auf dem Tisch liegen. Höchstens 6 Karten je Angriff und nie mehr, als der Verteidiger Karten hat.',
-  'Alles geschlagen und alle sagen „Fertig“: Die Karten kommen weg, der Verteidiger greift als Nächster an.',
-  'Wer nicht schlagen kann oder will, nimmt alles auf. Die anderen dürfen vorher noch zulegen. Dann greift der Spieler nach ihm an.',
+  'Jeder Angreifer entscheidet selbst, wann er aufhört: Der Angreifer tippt „Angriff beenden“, die anderen „Fertig“ – man muss nicht alles legen, was passt.',
+  'Alles geschlagen und alle sind fertig: Die Karten kommen weg, der Verteidiger greift als Nächster an.',
+  'Wer nicht schlagen kann oder will, nimmt alles auf. Pech gehabt: Die anderen dürfen vorher noch zulegen, bis alle fertig sind. Dann greift der Spieler nach ihm an.',
   'Nach jedem Angriff füllen alle auf 6 Karten auf, der Angreifer zuerst, der Verteidiger zuletzt. Ist der Stapel leer, ist raus, wer keine Karten mehr hat.',
 ];
 
@@ -251,22 +252,24 @@ export function helpText(game: DurakGame, seat: number | null): string | null {
   const empty = !game.table_cards.length;
   switch (role) {
     case 'attacker':
-    case 'thrower':
+    case 'thrower': {
+      const stop = role === 'attacker' ? '„Angriff beenden“' : '„Fertig“';
       if (empty) {
         return role === 'attacker'
-          ? 'Du greifst an: Karte antippen und noch einmal tippen – oder auf den Tisch ziehen.'
+          ? 'Du greifst an: Zieh eine Karte irgendwohin auf den Tisch.'
           : 'Gleich legt der Angreifer die erste Karte. Danach darfst du zulegen.';
       }
-      if (passed) return 'Du hast „Fertig“ gesagt. Legt jemand nach, darfst du wieder.';
+      if (passed) return 'Du bist fertig. Die Runde geht weiter, bis alle fertig sind.';
       return game.taking
-        ? 'Der Verteidiger nimmt auf. Du darfst ihm noch Karten mit Werten vom Tisch mitgeben – oder „Fertig“.'
-        : 'Zulegen: nur Werte, die schon auf dem Tisch liegen. Sonst „Fertig“.';
+        ? `Der Verteidiger nimmt auf. Du darfst ihm noch Karten mit Werten vom Tisch mitgeben – oder ${stop}.`
+        : `Zulegen: nur Werte, die schon auf dem Tisch liegen. Willst du nicht mehr: ${stop}.`;
+    }
     case 'defender':
       if (game.taking) return 'Du nimmst alles auf, sobald die anderen fertig sind.';
       if (empty) return 'Du wirst angegriffen. Warte auf die erste Karte.';
       return openPairs(game.table_cards)
-        ? 'Du verteidigst: Karte wählen und die Angriffskarte antippen – oder draufziehen. Höher in derselben Farbe oder Trumpf. Sonst „Aufnehmen“.'
-        : 'Alles geschlagen. Jetzt dürfen die anderen noch zulegen.';
+        ? 'Du verteidigst: Zieh eine Karte auf die Angriffskarte – höher in derselben Farbe oder Trumpf. Sonst „Aufnehmen“.'
+        : 'Alles geschlagen. Jetzt legen die anderen nach oder sind fertig.';
     case 'out':
       return 'Du bist raus – schau zu, wer der Durak wird.';
     default:

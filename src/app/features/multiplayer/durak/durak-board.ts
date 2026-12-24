@@ -31,10 +31,12 @@ import { DurakSeat, DurakSeatRole } from './durak-seat';
 import {
   attackProblem,
   cardName,
+  describeEvent,
   defendProblem,
   DURAK_CENTER,
   DurakCard,
   DurakGame,
+  DurakPair,
   DurakPlayer,
   DurakSort,
   DurakSuit,
@@ -66,6 +68,14 @@ const SWEEP_H = 42;
 // Erst ab so viel Bewegung wird aus dem Tippen ein Ziehen
 const DRAG_START_PX = 8;
 const MESSAGE_MS = 2600;
+// Ende eines Angriffs: Tisch und Meldung bleiben so lange stehen, dann fliegt alles weg
+const HOLD_MS = 1600;
+
+export interface DurakBanner {
+  icon: string;
+  text: string;
+  take: boolean;
+}
 
 interface DragState {
   card: DurakCard;
@@ -79,10 +89,11 @@ interface DragState {
 
 // Durak-Tisch: Bogen-Platte wie Uno mit Stapel (Trumpf quer darunter), den Karten des
 // Angriffs in der Mitte und den Plätzen der Mitspieler; unten die eigene Hand im Fächer.
-// Alles bleibt „plain“: keine Hervorhebung, was passt. Antippen wählt eine Karte, ein
-// zweites Antippen legt sie bzw. schlägt die einzige offene Karte; zum Schlagen sonst die
-// Angriffskarte antippen. Ziehen geht auch: auf den Tisch (angreifen, zulegen), auf eine
-// Angriffskarte (schlagen) oder innerhalb der Hand (eigene Reihenfolge).
+// Alles bleibt „plain“: keine Hervorhebung, was passt. Gelegt wird nur durch Ziehen: irgendwohin
+// auf den Tisch (angreifen, zulegen) bzw. auf oder neben eine Angriffskarte (schlagen; es zählt
+// die nächste offene). In der Hand sortiert Ziehen die eigene Reihenfolge. Mit der Tastatur
+// geht es weiter über Auswählen und Bestätigen. Endet ein Angriff, bleibt der Tisch kurz mit
+// einer Meldung stehen, bevor die Karten wegfliegen.
 @Component({
   selector: 'app-durak-board',
   imports: [NgTemplateOutlet, BlackjackCard, DurakSeat, TableTop],
@@ -100,9 +111,9 @@ export class DurakBoard {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  readonly game = input.required<DurakGame>();
+  readonly state = input.required<DurakGame>({ alias: 'game' });
   readonly userId = input.required<string>();
-  readonly busy = input(false);
+  readonly busyIn = input(false, { alias: 'busy' });
   readonly canSkip = input(false);
   readonly waitingSeconds = input(0);
   // Sortierung der Hand (⋮-Menü) und eigene Reihenfolge
@@ -117,6 +128,13 @@ export class DurakBoard {
   readonly pass = output<void>();
   // Neue eigene Reihenfolge nach dem Ziehen innerhalb der Hand
   readonly reorder = output<DurakCard[]>();
+
+  // Angezeigter Stand: am Ende eines Angriffs kurz der letzte Tisch, sonst der aktuelle
+  private readonly held = signal<DurakGame | null>(null);
+  readonly game = computed(() => this.held() ?? this.state());
+  readonly banner = signal<DurakBanner | null>(null);
+  readonly busy = computed(() => this.busyIn() || this.held() !== null);
+  private holdTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly layout = injectTableLayout();
   readonly table = computed(() => ARC_TABLES[this.layout()]);
@@ -258,6 +276,8 @@ export class DurakBoard {
       !this.passed()
     );
   });
+  // Der Angreifer beendet seinen Angriff, die anderen sind fertig
+  readonly passLabel = computed(() => (this.role() === 'attacker' ? 'Angriff beenden' : 'Fertig'));
   readonly helpLine = computed(() => (this.help() ? helpText(this.game(), this.mySeat()) : null));
 
   readonly seats = computed(() => {
@@ -323,7 +343,37 @@ export class DurakBoard {
     afterNextRender(() => this.live.set(true));
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.messageTimer);
+      clearTimeout(this.holdTimer);
       this.endDrag();
+    });
+
+    // Ende eines Angriffs: den letzten Tisch (mit dem Zug, der ihn beendet hat) kurz stehen
+    // lassen und sagen, was passiert; erst dann der neue Stand
+    let shown: DurakGame | null = null;
+    effect(() => {
+      const next = this.state();
+      const prev = shown;
+      shown = next;
+      if (!prev || !prev.table_cards.length || next.table_cards.length) return;
+      if (untracked(this.held)) return;
+      const end = next.last_events.find((event) => event.t === 'take' || event.t === 'beaten');
+      if (!end) return;
+      const mySeat = untracked(this.mySeat);
+      this.held.set(finalTable(prev, next));
+      this.banner.set({
+        icon: end.t === 'take' ? 'back_hand' : 'verified_user',
+        text:
+          end.t === 'take'
+            ? describeEvent(end, next.players, mySeat)
+            : end.seat === mySeat
+              ? 'Abgewehrt – alles geschlagen!'
+              : 'Alles geschlagen!',
+        take: end.t === 'take',
+      });
+      this.holdTimer = setTimeout(() => {
+        this.held.set(null);
+        this.banner.set(null);
+      }, HOLD_MS);
     });
 
     effect(() => {
@@ -399,22 +449,31 @@ export class DurakBoard {
     this.defend.emit({ index, card });
   }
 
-  // Erstes Antippen wählt, zweites legt bzw. schlägt die einzige offene Karte
-  tapCard(card: DurakCard, element: HTMLElement): void {
+  // Antippen legt nichts (gelegt wird durch Ziehen); nur mit der Tastatur wählt das erste
+  // Bestätigen die Karte und das zweite legt sie bzw. schlägt die einzige offene Karte
+  tapCard(card: DurakCard, element: HTMLElement, event: MouseEvent): void {
     if (this.suppressClick) {
       this.suppressClick = false;
       return;
     }
     if (this.busy()) return;
+    const role = this.role();
+    if (event.detail !== 0) {
+      if (role === 'defender' && this.pairs().some((pair) => pair.open)) {
+        this.say('Zum Schlagen die Karte auf die Angriffskarte ziehen.');
+      } else if (role === 'attacker' || (role === 'thrower' && this.game().table_cards.length)) {
+        this.say('Zum Legen die Karte auf den Tisch ziehen.');
+      }
+      return;
+    }
     if (this.selected() !== card) {
       this.selected.set(card);
       return;
     }
-    const role = this.role();
     if (role === 'defender') {
       const open = this.pairs().filter((pair) => pair.open);
       if (open.length === 1) this.tryDefend(open[0].index, card, element);
-      else if (open.length) this.say('Tippe die Angriffskarte an, die du schlagen willst.');
+      else if (open.length) this.say('Wähle die Angriffskarte, die du schlagen willst.');
       else this.say('Gerade gibt es nichts zu schlagen.');
       return;
     }
@@ -425,9 +484,9 @@ export class DurakBoard {
     this.tryAttack(card, element);
   }
 
-  // Angriffskarte antippen: mit der gewählten Karte schlagen
-  tapPair(index: number): void {
-    if (this.busy()) return;
+  // Angriffskarte bestätigen (Tastatur): mit der gewählten Karte schlagen
+  tapPair(index: number, event: MouseEvent): void {
+    if (this.busy() || event.detail !== 0) return;
     const card = this.selected();
     if (!card) {
       if (this.role() === 'defender') this.say('Wähle zuerst eine Karte aus deiner Hand.');
@@ -438,13 +497,6 @@ export class DurakBoard {
       return;
     }
     this.tryDefend(index, card, this.cardElement(card));
-  }
-
-  // Freie Tischfläche antippen: gewählte Karte legen
-  tapTable(): void {
-    const card = this.selected();
-    if (this.busy() || !card || this.role() === 'defender') return;
-    this.tryAttack(card, this.cardElement(card));
   }
 
   tapTake(): void {
@@ -519,22 +571,57 @@ export class DurakBoard {
     this.dropSlot.set(null);
   }
 
-  // Worüber die Karte gerade schwebt (die gezogene Karte selbst lässt Klicks durch)
+  // Worüber die Karte gerade schwebt (die gezogene Karte selbst lässt Klicks durch). Die ganze
+  // Spielfläche nimmt Karten an; der Verteidiger trifft die nächste offene Angriffskarte.
   private updateTarget(x: number, y: number): void {
+    const host = this.host.nativeElement;
     const element = document.elementFromPoint(x, y);
-    const pair = element?.closest<HTMLElement>('[data-pair]');
-    if (pair && this.host.nativeElement.contains(pair)) {
-      this.dropTarget.set(Number(pair.dataset['pair']));
+    if (!element || !host.contains(element)) {
       this.dropSlot.set(null);
+      this.dropTarget.set(null);
       return;
     }
-    if (element?.closest('.hand-zone')) {
+    if (element.closest('.hand-zone')) {
       this.dropTarget.set('hand');
       this.dropSlot.set(this.slotAt(x));
       return;
     }
     this.dropSlot.set(null);
-    this.dropTarget.set(element?.closest('.table-area') ? 'table' : null);
+    // Rund um die eigene Hand (Knöpfe, Namensschild) wird nichts gelegt
+    if (element.closest('.own-row, .mine')) {
+      this.dropTarget.set(null);
+      return;
+    }
+    if (this.role() === 'defender') {
+      this.dropTarget.set(this.nearestOpenPair(x, y) ?? 'table');
+      return;
+    }
+    const pair = element.closest<HTMLElement>('[data-pair]');
+    this.dropTarget.set(pair ? Number(pair.dataset['pair']) : 'table');
+  }
+
+  private nearestOpenPair(x: number, y: number): number | null {
+    let best: number | null = null;
+    let bestDistance = Infinity;
+    const open = new Set(
+      this.pairs()
+        .filter((pair) => pair.open)
+        .map((pair) => pair.index),
+    );
+    for (const element of this.host.nativeElement.querySelectorAll<HTMLElement>('[data-pair]')) {
+      const index = Number(element.dataset['pair']);
+      if (!open.has(index)) continue;
+      const rect = element.getBoundingClientRect();
+      const distance = Math.hypot(
+        x - (rect.left + rect.width / 2),
+        y - (rect.top + rect.height / 2),
+      );
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    }
+    return best;
   }
 
   // Einfügestelle in der Hand: vor der ersten Karte, deren Mitte rechts vom Finger liegt
@@ -573,19 +660,9 @@ export class DurakBoard {
       else this.tryAttack(card, from);
       return;
     }
-    // Auf den Tisch: angreifen; der Verteidiger schlägt so die einzige offene Karte
+    // Auf den Tisch: angreifen bzw. zulegen; beim Verteidiger ist dann nichts offen
     if (role === 'defender') {
-      const open = this.pairs().filter((pair) => pair.open);
-      if (open.length === 1) {
-        this.tryDefend(open[0].index, card, from);
-      } else {
-        this.say(
-          open.length
-            ? 'Zieh die Karte direkt auf die Angriffskarte, die du schlagen willst.'
-            : 'Gerade gibt es nichts zu schlagen.',
-          card,
-        );
-      }
+      this.say('Gerade gibt es nichts zu schlagen.', card);
       return;
     }
     this.tryAttack(card, from);
@@ -668,4 +745,28 @@ export class DurakBoard {
       }
     }
   }
+}
+
+// Der Tisch, wie er nach dem letzten Zug aussah: der vorige Stand plus die Karten, die mit dem
+// Zug dazukamen, der den Angriff beendet hat (letzte Abwehr bzw. letzte zugelegte Karte)
+export function finalTable(prev: DurakGame, next: DurakGame): DurakGame {
+  const table: DurakPair[] = prev.table_cards.map((pair) => ({ ...pair }));
+  for (const event of next.last_events) {
+    if (event.t === 'attack' && event.card) {
+      if (!table.some((pair) => pair.a === event.card)) {
+        table.push({ a: event.card, d: null, s: event.seat ?? 0 });
+      }
+    } else if (event.t === 'defend' && event.card && event.on) {
+      const pair = table.find((item) => item.a === event.on);
+      if (pair) pair.d = event.card;
+    }
+  }
+  const take = next.last_events.some((event) => event.t === 'take');
+  return {
+    ...prev,
+    table_cards: table,
+    taking: prev.taking || take,
+    // Die Karten der letzten Züge fliegen noch auf den Tisch
+    last_events: next.last_events.filter((event) => event.t === 'attack' || event.t === 'defend'),
+  };
 }
