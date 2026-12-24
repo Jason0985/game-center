@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.11.2 – 24. Dezember 2026
+
+- Durak: Karten mit deutlich runderen Ecken und eigenem hellem Rand. Das Kartenbild sitzt mit
+  etwas Luft darin, sodass die Eckzeichen von Bube, Dame und König nicht mehr am Rand kleben
+  oder abgeschnitten werden.
+
 ## 6.11.1 – 24. Dezember 2026
 
 - Durak: Die Karten sind jetzt ein echtes klassisches Blatt, mit gedruckten Zahlenkarten,

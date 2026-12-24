@@ -4,7 +4,8 @@ import { cardName, DurakCard, DurakSuit, isRed } from './durak.model';
 // Klassisches französisches Blatt für Durak: Bilder aus „SVG-cards“ (David Bellot, Huub de
 // Beer; LGPL-2.1, siehe assets/cards/LICENSE). Jede Karte ist ein Symbol in
 // assets/cards/cards.svg; card null = Rückseite. Größe kommt wie bei allen Karten über
-// --card-w/--card-h vom Elternteil.
+// --card-w/--card-h vom Elternteil. Rand und Rundung zeichnet die Hülle; das Bild sitzt mit
+// etwas Luft darin, damit die Eckzeichen nicht von der Rundung abgeschnitten werden.
 export const CARD_SPRITE = 'assets/cards/cards.svg';
 
 const SUIT: Record<DurakSuit, string> = { C: 'club', D: 'diamond', H: 'heart', S: 'spade' };
@@ -20,7 +21,7 @@ export function cardSymbol(card: DurakCard | null): string {
 @Component({
   selector: 'app-durak-card',
   template: `
-    <svg viewBox="0 0 169.075 244.64" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox="-7 -7 183.075 258.64" preserveAspectRatio="none" aria-hidden="true">
       <use [attr.href]="href()" />
     </svg>
   `,

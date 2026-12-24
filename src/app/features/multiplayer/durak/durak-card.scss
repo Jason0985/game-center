@@ -1,12 +1,13 @@
 @use '../table/card-base';
 
-// Die Kartenbilder bringen Papier, Rand und Rundung selbst mit; die Hülle liefert nur Größe
-// und Schatten. In allen Themes gleich, wie echte Karten.
+// Die Hülle ist das Papier mit Rand und runden Ecken; das Kartenbild sitzt mit Luft darin.
+// In allen Themes gleich, wie echte Karten.
 :host {
-  --face: transparent;
+  --face: #fff;
   display: block;
-  border: 0;
-  border-radius: calc(var(--card-w) * 0.045);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: max(4px, calc(var(--card-w) * 0.1));
 }
 
 svg {
@@ -19,8 +20,8 @@ svg {
 
 // Rückseite in Rot wie beim Kartenblatt auf dem Tisch
 :host([data-kind='back']) {
-  border: 0;
-  background: transparent;
+  border-color: rgba(0, 0, 0, 0.3);
+  background: #fff;
 }
 
 :host([data-kind='back']) use {
