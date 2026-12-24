@@ -1,3 +1,4 @@
+import { cardSymbol } from './durak-card';
 import { describe, expect, it } from 'vitest';
 import { finalTable } from './durak-board';
 import {
@@ -181,5 +182,15 @@ describe('durak model', () => {
     expect(helpText(open, 0)).toContain('„Angriff beenden“');
     expect(helpText(open, 2)).toContain('„Fertig“');
     expect(helpText(game(), 0)).toContain('Zieh');
+  });
+});
+
+describe('cardSymbol', () => {
+  it('maps Durak cards to the symbols in the card file', () => {
+    expect(cardSymbol('QH')).toBe('heart_queen');
+    expect(cardSymbol('AS')).toBe('spade_1');
+    expect(cardSymbol('10C')).toBe('club_10');
+    expect(cardSymbol('JD')).toBe('diamond_jack');
+    expect(cardSymbol(null)).toBe('back');
   });
 });
