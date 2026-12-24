@@ -168,9 +168,6 @@
   </div>
 
   <div class="sheet">
-    @if (message(); as text) {
-      <p class="message" role="status">{{ text }}</p>
-    }
     @if (!playing()) {
       <p class="info">
         {{ g.status === 'finished' ? 'Spiel beendet.' : 'Du schaust zu.' }}
@@ -188,6 +185,9 @@
         <button type="button" class="ui-pill-btn secondary" [disabled]="busy()" (click)="change()">
           Ändern
         </button>
+        @if (message(); as text) {
+          <p class="message" role="status">{{ text }}</p>
+        }
       </div>
     } @else {
       <div class="chip-row" role="radiogroup" aria-label="Chip">
@@ -246,8 +246,13 @@
           }
         </button>
       </div>
-      <p class="balance-line">
-        Frei: <strong>{{ formatMoney(available()) }}</strong>
+      <!-- Hinweise ersetzen kurz das Guthaben, damit die Höhe (und das Tableau) stehen bleibt -->
+      <p class="balance-line" role="status">
+        @if (message(); as text) {
+          <span class="message">{{ text }}</span>
+        } @else {
+          Frei: <strong>{{ formatMoney(available()) }}</strong>
+        }
       </p>
     }
   </div>
