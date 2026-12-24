@@ -414,7 +414,7 @@ export const DURAK_CENTER: Record<
   TableLayout,
   { x: number; y: number; r: number; meX: number; meY: number; before: number }
 > = {
-  phone: { x: 189, y: 400, r: 0, meX: 189, meY: 567, before: 30 },
+  phone: { x: 189, y: 434, r: 0, meX: 189, meY: 567, before: 30 },
   hoch: { x: 394, y: 630, r: 0, meX: 394, meY: 826, before: 80 },
   quer: { x: 570, y: 270, r: 0, meX: 570, meY: 528, before: 60 },
   laptop: { x: 610, y: 300, r: 0, meX: 610, meY: 562, before: 70 },

@@ -145,15 +145,32 @@
 
 // Angriffe: je Paar Angriff, Abwehr schräg darüber; Reihen zu je 3
 .battle {
-  display: grid;
-  grid-template-columns: repeat(3, calc(var(--tc-w) * 1.32));
-  grid-auto-rows: calc(var(--tc-h) * 1.24);
-  align-content: center;
+  // Hält nur Platz für eine Reihe; weitere Reihen wachsen darüber, ohne dass Stapel,
+  // Ablage oder die erste Reihe verrutschen
+  position: relative;
+  width: calc(var(--tc-w) * 1.32 * 3 + 12px + 12px);
+  height: calc(var(--tc-h) * 1.24 + 12px);
+}
+
+.battle-rows {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
   gap: 4px 6px;
-  min-height: calc(var(--tc-h) * 1.24);
+  min-height: 100%;
+  box-sizing: border-box;
   padding: 6px;
   border-radius: 16px;
   transition: background 160ms var(--ease-ios, ease);
+}
+
+.battle-rows > .pair {
+  width: calc(var(--tc-w) * 1.32);
+  height: calc(var(--tc-h) * 1.24);
 }
 
 .pair {
@@ -186,12 +203,12 @@
 
 // Unter dem Finger beim Ziehen (neutral, verrät nicht, ob es passt)
 .pair--over .atk,
-.table-area.drop-over .battle--empty {
+.table-area.drop-over .battle--empty .battle-rows {
   outline: 2.5px solid var(--table-turn);
   outline-offset: 2px;
 }
 
-.table-area.drop-over .battle {
+.table-area.drop-over .battle-rows {
   background: color-mix(in srgb, var(--table-turn) 6%, transparent);
 }
 

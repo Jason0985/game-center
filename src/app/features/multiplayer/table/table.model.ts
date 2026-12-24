@@ -107,16 +107,56 @@ export function arcSpots(table: TableGeometry, count: number, gap: number | null
 
 // Tischgeometrie der Bogen-Tische (Skip-Bo, Uno; Design-Pixel der Platte). Laptop: voller
 // Kreis, Plätze weiter innen als bei Flip 7 und immer 28 % Lücke um mich (Platz für die Auslage)
-export const ARC_TABLES: Record<TableLayout, TableGeometry & { gap: number | null }> = {
-  phone: { w: 378, h: 590, cx: 189, cy: 495.5, a: 150, b: 455.5, from: 158, to: 22, gap: null },
-  hoch: { w: 788, h: 860, cx: 394, cy: 752, a: 330, b: 700, from: 176, to: 4, gap: null },
-  quer: { w: 1140, h: 520, cx: 570, cy: 262, a: 488, b: 238, from: 212, to: -32, gap: null },
-  laptop: { w: 1220, h: 720, cx: 610, cy: 360, a: 560, b: 362, from: 270, to: -90, gap: 0.28 },
+export const ARC_TABLES: Record<
+  TableLayout,
+  TableGeometry & { gap: number | null; top: number | null }
+> = {
+  phone: {
+    w: 378,
+    h: 590,
+    cx: 189,
+    cy: 495.5,
+    a: 150,
+    b: 455.5,
+    from: 158,
+    to: 22,
+    gap: null,
+    top: 76,
+  },
+  hoch: { w: 788, h: 860, cx: 394, cy: 752, a: 330, b: 700, from: 176, to: 4, gap: null, top: 72 },
+  quer: {
+    w: 1140,
+    h: 520,
+    cx: 570,
+    cy: 262,
+    a: 488,
+    b: 238,
+    from: 212,
+    to: -32,
+    gap: null,
+    top: 42,
+  },
+  laptop: {
+    w: 1220,
+    h: 720,
+    cx: 610,
+    cy: 360,
+    a: 560,
+    b: 362,
+    from: 270,
+    to: -90,
+    gap: 0.28,
+    top: null,
+  },
 };
 
+// top: so tief liegt ein Schild mindestens, damit es nicht über die Kopfzeile ragt (am Scheitel
+// des Bogens, z. B. der einzige Gegner bei 2 Spielern)
 export function seatSpots(layout: TableLayout, count: number): SeatSpot[] {
   const table = ARC_TABLES[layout];
-  return arcSpots(table, count, table.gap);
+  const spots = arcSpots(table, count, table.gap);
+  const top = table.top;
+  return top === null ? spots : spots.map((spot) => ({ ...spot, y: Math.max(spot.y, top) }));
 }
 
 // Mitspieler-Schilder: ≤ 3 Spieler groß, 4 mittel, ab 5 klein
