@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.10.3 – 24. Dezember 2026
+
+- Kartenspiele am Bogentisch (Durak, Uno, Skip-Bo, Flip 7, Nimm 6): Kein Mitspieler-Schild
+  ragt mehr über die Kopfzeile, auch nicht der einzige Gegner bei 2 Spielern.
+- Durak: Eine zweite Reihe Angriffskarten wächst nach oben. Die erste Reihe, der Stapel und
+  die Ablage bleiben stehen, nichts springt mehr. Auf dem Handy sitzt die Mitte dafür etwas
+  tiefer.
+
 ## 6.10.2 – 24. Dezember 2026
 
 - Durak, besserer Ablauf:

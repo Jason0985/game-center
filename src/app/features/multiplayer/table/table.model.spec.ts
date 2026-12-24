@@ -79,9 +79,16 @@ describe('seatSpots', () => {
   it('matches the artboard seats', () => {
     const phone = seatSpots('phone', 3);
     near(phone[0], 70.9, 215);
-    near(phone[1], 189.2, 40);
+    // Am Scheitel bleibt das Schild unter der Kopfzeile (Bogen läge bei y 40)
+    near(phone[1], 189.2, 76);
     near(phone[2], 307.2, 215.4);
     near(seatSpots('laptop', 5)[0], 65.9, 274.4);
+  });
+
+  it('keeps the only opponent below the header', () => {
+    expect(seatSpots('phone', 1)[0].y).toBe(76);
+    expect(seatSpots('hoch', 1)[0].y).toBe(72);
+    expect(seatSpots('quer', 1)[0].y).toBe(42);
   });
 });
 

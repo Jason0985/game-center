@@ -39,23 +39,26 @@
       aria-label="Karten im Angriff"
       [class.battle--empty]="!pairs().length"
     >
-      @for (pair of pairs(); track pair.index) {
-        <button
-          type="button"
-          class="pair"
-          [class.pair--open]="pair.open"
-          [class.pair--over]="dt === pair.index"
-          [attr.data-pair]="pair.index"
-          [attr.aria-label]="pair.label"
-          [disabled]="busy()"
-          (click)="tapPair(pair.index, $event)"
-        >
-          <app-blackjack-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
-          @if (pair.d) {
-            <app-blackjack-card class="def" [attr.data-card]="pair.d" [card]="pair.d" />
-          }
-        </button>
-      }
+      <!-- Reihen wachsen nach oben: die erste Reihe bleibt, wo sie ist -->
+      <div class="battle-rows">
+        @for (pair of pairs(); track pair.index) {
+          <button
+            type="button"
+            class="pair"
+            [class.pair--open]="pair.open"
+            [class.pair--over]="dt === pair.index"
+            [attr.data-pair]="pair.index"
+            [attr.aria-label]="pair.label"
+            [disabled]="busy()"
+            (click)="tapPair(pair.index, $event)"
+          >
+            <app-blackjack-card class="atk" [attr.data-card]="pair.a" [card]="pair.a" />
+            @if (pair.d) {
+              <app-blackjack-card class="def" [attr.data-card]="pair.d" [card]="pair.d" />
+            }
+          </button>
+        }
+      </div>
     </div>
 
     <div class="discard" role="img" [attr.aria-label]="'Abgelegt: ' + g.discard_count">
