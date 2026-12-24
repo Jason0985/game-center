@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activeSeatOf,
+  attackProblem,
+  beats,
+  defendProblem,
+  describeEvent,
+  DurakGame,
+  moveCard,
+  rankPlayers,
+  sortHand,
+  valueOf,
+} from './durak.model';
+
+function game(overrides: Partial<DurakGame> = {}): DurakGame {
+  return {
+    id: 'g',
+    status: 'playing',
+    seat_count: 3,
+    round_no: 1,
+    trump_card: '7D',
+    trump_suit: 'D',
+    talon_count: 10,
+    discard_count: 0,
+    attacker_seat: 0,
+    defender_seat: 1,
+    table_cards: [],
+    bout_limit: 6,
+    taking: false,
+    passed: [],
+    durak_seat: null,
+    turn_no: 1,
+    last_events: [],
+    round_log: [],
+    waiting_since: null,
+    players: [0, 1, 2].map((seat) => ({
+      user_id: `u${seat}`,
+      seat,
+      state: 'active' as const,
+      hand_count: 6,
+      out_rank: null,
+      name: ['Du', 'Anna', 'Ben'][seat],
+    })),
+    hand: [],
+    turn_seat: 0,
+    ...overrides,
+  };
+}
+
+describe('durak model', () => {
+  it('liest Werte wie die Datenbank', () => {
+    expect(valueOf('6H')).toBe(6);
+    expect(valueOf('10S')).toBe(10);
+    expect(valueOf('JC')).toBe(11);
+    expect(valueOf('AD')).toBe(14);
+  });
+
+  it('schlägt mit höherer Farbe oder Trumpf', () => {
+    expect(beats('9H', '10H', 'D')).toBe(true);
+    expect(beats('9H', '8H', 'D')).toBe(false);
+    expect(beats('AH', '6D', 'D')).toBe(true);
+    expect(beats('9H', 'AS', 'D')).toBe(false);
+    expect(beats('8D', '7D', 'D')).toBe(false);
+    expect(beats('8D', '9D', 'D')).toBe(true);
+  });
+
+  it('sortiert nach Farbe oder Wert, Trumpf rechts', () => {
+    const hand = ['QD', '6H', 'AS', '7D', '6S', 'KC'];
+    expect(sortHand(hand, 'suit', 'D')).toEqual(['6S', 'AS', '6H', 'KC', '7D', 'QD']);
+    expect(sortHand(hand, 'rank', 'D')).toEqual(['6S', '6H', 'KC', 'AS', '7D', 'QD']);
+  });
+
+  it('behält die eigene Reihenfolge und hängt neue Karten an', () => {
+    expect(sortHand(['6H', 'AS', '9C'], 'custom', 'D', ['AS', '7D', '6H'])).toEqual([
+      'AS',
+      '6H',
+      '9C',
+    ]);
+    expect(moveCard(['A', 'B', 'C', 'D'], 'A', 2)).toEqual(['B', 'C', 'A', 'D']);
+    expect(moveCard(['A', 'B', 'C'], 'C', 0)).toEqual(['C', 'A', 'B']);
+  });
+
+  it('prüft Angriff und Zulegen', () => {
+    const empty = game();
+    expect(attackProblem(empty, 0, '9H')).toBeNull();
+    expect(attackProblem(empty, 2, '9H')).toContain('Angreifer');
+    expect(attackProblem(empty, 1, '9H')).toContain('verteidigst');
+
+    const open = game({ table_cards: [{ a: '9H', d: '10H', s: 0 }] });
+    expect(attackProblem(open, 2, '10S')).toBeNull();
+    expect(attackProblem(open, 2, 'KS')).toContain('Wert');
+
+    const full = game({
+      players: game().players.map((p) => (p.seat === 1 ? { ...p, hand_count: 1 } : p)),
+      table_cards: [{ a: '9H', d: null, s: 0 }],
+    });
+    expect(attackProblem(full, 2, '9S')).toContain('nicht mehr Karten');
+    expect(attackProblem({ ...full, taking: true }, 2, '9S')).toBeNull();
+  });
+
+  it('prüft das Schlagen', () => {
+    const g = game({ table_cards: [{ a: '9H', d: null, s: 0 }] });
+    expect(defendProblem(g, 1, 0, '10H')).toBeNull();
+    expect(defendProblem(g, 1, 0, '8H')).toContain('zu niedrig');
+    expect(defendProblem(g, 1, 0, 'AS')).toContain('Trumpf');
+    expect(defendProblem(g, 0, 0, '10H')).toContain('angegriffen');
+  });
+
+  it('weiß, wer dran ist', () => {
+    expect(activeSeatOf(game())).toBe(0);
+    expect(activeSeatOf(game({ table_cards: [{ a: '9H', d: null, s: 0 }] }))).toBe(1);
+    expect(activeSeatOf(game({ table_cards: [{ a: '9H', d: '10H', s: 0 }] }))).toBeNull();
+    expect(
+      activeSeatOf(game({ taking: true, table_cards: [{ a: '9H', d: null, s: 0 }] })),
+    ).toBeNull();
+  });
+
+  it('ordnet den Durak zuletzt', () => {
+    const players = game().players.map((p) => ({
+      ...p,
+      out_rank: p.seat === 0 ? null : p.seat === 1 ? 1 : 2,
+    }));
+    expect(rankPlayers(players).map((row) => [row.player.seat, row.rank])).toEqual([
+      [1, 1],
+      [2, 2],
+      [0, 3],
+    ]);
+  });
+
+  it('beschreibt Ereignisse aus meiner Sicht', () => {
+    const players = game().players;
+    expect(describeEvent({ t: 'defend', seat: 1, card: '10H', on: '9H' }, players, 0)).toBe(
+      'Anna schlägt Herz 9 mit Herz 10',
+    );
+    expect(describeEvent({ t: 'durak', seat: 0 }, players, 0)).toBe('Du bist der Durak!');
+    expect(describeEvent({ t: 'take', seat: 0, n: 3 }, players, 0)).toBe('Du nimmst 3 Karten auf');
+  });
+});

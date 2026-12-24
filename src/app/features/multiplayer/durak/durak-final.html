@@ -1,0 +1,84 @@
+@let d = durak();
+<section class="final" aria-labelledby="durak-final-title">
+  <div class="banner">
+    @if (d) {
+      <span class="avatar avatar--durak" [style.background]="durakColor()" aria-hidden="true">{{
+        d.name.trim().charAt(0).toUpperCase() || '?'
+      }}</span>
+    }
+    <p class="kicker">Runde {{ game().round_no }} beendet</p>
+    <h2 id="durak-final-title">
+      {{
+        d
+          ? d.user_id === userId()
+            ? 'Du bist der Durak!'
+            : d.name + ' ist der Durak!'
+          : 'Endstand'
+      }}
+    </h2>
+    <p class="sub">
+      {{
+        d
+          ? 'Als Letzter noch Karten auf der Hand'
+          : tie()
+            ? 'Unentschieden – kein Durak'
+            : 'Vorzeitig beendet'
+      }}
+    </p>
+  </div>
+
+  <ol class="ranking">
+    @for (row of ranking(); track row.player.user_id) {
+      @let p = row.player;
+      <li
+        [class.top]="row.rank === 1 && p.out_rank !== null"
+        [class.mine]="p.user_id === userId()"
+        [class.gone]="row.rank === null"
+        [class.loser]="p.seat === game().durak_seat"
+      >
+        <span class="rank">{{ row.rank ?? '–' }}</span>
+        <span class="name">
+          <strong>{{ p.name }}</strong>
+          @if (p.user_id === userId()) {
+            <span class="note">(du)</span>
+          }
+          @if (row.rank === null) {
+            <span class="note">verlassen</span>
+          }
+        </span>
+        @if (row.rank !== null) {
+          <span class="cards">{{
+            p.seat === game().durak_seat
+              ? 'Durak · ' + cardCount(p.hand_count)
+              : p.out_rank !== null
+                ? 'raus'
+                : cardCount(p.hand_count)
+          }}</span>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (isHost()) {
+    <div class="actions">
+      @if (canContinue()) {
+        <button type="button" class="back" [disabled]="busy()" (click)="nextRound.emit()">
+          <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+          Nächste Runde
+        </button>
+      }
+      <button
+        type="button"
+        class="back"
+        [class.back--quiet]="canContinue()"
+        [disabled]="busy()"
+        (click)="backToLobby.emit()"
+      >
+        <span class="material-symbols-rounded" aria-hidden="true">meeting_room</span>
+        Zurück zur Warte-Lobby
+      </button>
+    </div>
+  } @else {
+    <p class="hint">Der Host entscheidet, wie es weitergeht.</p>
+  }
+</section>

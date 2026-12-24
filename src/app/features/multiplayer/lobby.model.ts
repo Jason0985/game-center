@@ -7,6 +7,7 @@ import { NIMM6_RULES } from './nimm6/nimm6.model';
 import { SKYJO_DEFAULT_SETTINGS, skyjoRules, SkyjoSettings } from './skyjo/skyjo.model';
 import { KNIFFEL_RULES } from './kniffel/kniffel.model';
 import { MENSCH_RULES } from './mensch/mensch.model';
+import { DURAK_MAX_PLAYERS, DURAK_RULES } from './durak/durak.model';
 import {
   categoryLabel,
   IMPOSTER_DEFAULT_SETTINGS,
@@ -154,6 +155,18 @@ export const GAMES = [
     blurb: 'Farbe oder Zahl bedienen – wer zuerst alle Karten los ist, gewinnt.',
     minPlayers: 2,
     maxPlayers: LOBBY_MAX_MEMBERS,
+    url: null,
+  },
+  // Russisches Kartenspiel: angreifen, verteidigen, nicht der Letzte sein
+  {
+    key: 'durak',
+    tile: 'var(--tile-red)',
+    tagline: 'Nicht als Letzter Karten halten',
+    name: 'Durak',
+    icon: 'shield',
+    blurb: 'Angreifen, schlagen, zulegen – wer am Ende noch Karten hat, ist der Durak.',
+    minPlayers: 2,
+    maxPlayers: DURAK_MAX_PLAYERS,
     url: null,
   },
   // Gegen den Dealer, daher auch allein
@@ -396,6 +409,7 @@ export function rulesOf(
   if (gameKey === 'nimm-6') return NIMM6_RULES;
   if (gameKey === 'kniffel') return KNIFFEL_RULES;
   if (gameKey === 'mensch') return MENSCH_RULES;
+  if (gameKey === 'durak') return DURAK_RULES;
   if (gameKey === 'imposter') return IMPOSTER_RULES;
   if (gameKey === 'werwolf') return WERWOLF_RULES;
   if (gameKey === 'skyjo') return skyjoRules(skyjoSettingsOf(settings));

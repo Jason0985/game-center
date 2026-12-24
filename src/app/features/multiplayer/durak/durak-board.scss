@@ -1,0 +1,279 @@
+@use '../table/table-base';
+@use '../table/arc-table';
+
+// Durak-Tisch (Platte in table/_arc-table.scss): Trumpf oben rechts, in der Mitte Stapel mit
+// Trumpf quer darunter, die Angriffe (je Paar Angriff und Abwehr schräg darüber) und die
+// abgelegten Karten. Lage der Mitte aus DURAK_CENTER. Weitere Teile: durak-board-own.scss
+// (Hand, Knöpfe, Hilfe), durak-board-places.scss (Mitspieler).
+:host {
+  --pointer-delay: 320ms;
+  --turn-delay: 320ms;
+  --pile-w: 38px;
+  --pile-h: 54px;
+  --tc-w: 40px;
+  --tc-h: 58px;
+  --gap: 8px;
+  --trump: 30px;
+  --pile-label: 11px;
+}
+
+:host([data-layout='hoch']) {
+  --pile-w: 60px;
+  --pile-h: 86px;
+  --tc-w: 64px;
+  --tc-h: 92px;
+  --gap: 16px;
+  --trump: 44px;
+  --pile-label: 13px;
+}
+
+:host([data-layout='quer']) {
+  --pile-w: 54px;
+  --pile-h: 78px;
+  --tc-w: 56px;
+  --tc-h: 80px;
+  --gap: 14px;
+  --trump: 40px;
+  --pile-label: 12px;
+}
+
+:host([data-layout='laptop']) {
+  --pile-w: 66px;
+  --pile-h: 94px;
+  --tc-w: 70px;
+  --tc-h: 100px;
+  --gap: 18px;
+  --trump: 46px;
+  --pile-label: 13px;
+}
+
+// Trumpf: großes Farbsymbol oben rechts, immer sichtbar
+.trump {
+  position: absolute;
+  top: 2%;
+  right: 3%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 5px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--table-seat-shadow);
+  color: var(--color-text);
+}
+
+.trump svg {
+  width: var(--trump);
+  height: var(--trump);
+  fill: currentColor;
+}
+
+.trump.red {
+  color: #e0414b;
+}
+
+.trump-label {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.center {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  transform: translate(-50%, -50%);
+}
+
+// Stapel: Rücken obenauf, die Trumpfkarte offen und quer darunter
+.talon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.talon-stack {
+  position: relative;
+  display: block;
+  width: calc(var(--pile-w) * 0.45 + var(--pile-h));
+  height: calc(var(--pile-h) + 4px);
+}
+
+.talon-stack > * {
+  --card-w: var(--pile-w);
+  --card-h: var(--pile-h);
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+// Quer: Mitte des Rückens ist der Drehpunkt; so ragt die Karte rechts heraus
+.talon-trump {
+  translate: calc(var(--pile-h) / 2 - var(--pile-w) * 0.05) 0;
+  rotate: 90deg;
+}
+
+.talon-stack.empty {
+  border: 1.5px dashed var(--color-border-subtle);
+  border-radius: 8px;
+  width: var(--pile-w);
+  height: var(--pile-h);
+}
+
+.back--1 {
+  top: 0;
+  left: 0;
+}
+
+.back--2 {
+  top: 2px;
+  left: 2px;
+}
+
+.back--3 {
+  top: 4px;
+  left: 4px;
+}
+
+// Angriffe: je Paar Angriff, Abwehr schräg darüber; Reihen zu je 3
+.battle {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--tc-w) * 1.32));
+  grid-auto-rows: calc(var(--tc-h) * 1.24);
+  align-content: center;
+  gap: 4px 6px;
+  min-height: calc(var(--tc-h) * 1.24);
+  padding: 6px;
+  border-radius: 16px;
+  transition: background 160ms var(--ease-ios, ease);
+}
+
+.pair {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  animation: pair-in 200ms var(--ease-ios, ease-out);
+}
+
+.pair:disabled {
+  cursor: default;
+}
+
+.pair app-blackjack-card {
+  --card-w: var(--tc-w);
+  --card-h: var(--tc-h);
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pair .def {
+  top: calc(var(--tc-h) * 0.2);
+  left: calc(var(--tc-w) * 0.3);
+  rotate: 9deg;
+}
+
+// Unter dem Finger beim Ziehen (neutral, verrät nicht, ob es passt)
+.pair--over .atk,
+.table-area.drop-over .battle--empty {
+  outline: 2.5px solid var(--table-turn);
+  outline-offset: 2px;
+}
+
+.table-area.drop-over .battle {
+  background: color-mix(in srgb, var(--table-turn) 6%, transparent);
+}
+
+@keyframes pair-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+// Abgelegt: zwei verdrehte Rücken
+.discard {
+  position: relative;
+  width: calc(var(--pile-w) + 8px);
+  height: calc(var(--pile-h) + 8px);
+}
+
+.discard-back {
+  --card-w: var(--pile-w);
+  --card-h: var(--pile-h);
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+
+.discard-back--1 {
+  rotate: -12deg;
+}
+
+.discard-back--2 {
+  rotate: 7deg;
+}
+
+// Meldung nach einem Zug, der nicht geht
+.message {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 7;
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--table-seat-shadow);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: message-in 220ms var(--ease-spring, ease-out);
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+// Karte unter dem Finger beim Ziehen; liegt über allem und lässt Klicks durch
+.drag-ghost {
+  --card-w: var(--hand-w);
+  --card-h: var(--hand-h);
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform: translate(-50%, -60%) rotate(4deg) scale(1.06);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.45);
+}
+
+// Aufnehmen, Abwerfen, Ziehen: fliegende Rücken liegen über allem
+.sweep-flight {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pair,
+  .message {
+    animation: none;
+  }
+}
