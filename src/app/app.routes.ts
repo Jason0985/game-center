@@ -56,6 +56,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'collection/wizard',
+    loadComponent: () =>
+      import('./features/collection/wizard/wizard').then((module) => module.Wizard),
+  },
+  {
     path: 'collection/arrival-planner',
     loadComponent: () =>
       import('./features/collection/arrival-planner/arrival-planner').then(

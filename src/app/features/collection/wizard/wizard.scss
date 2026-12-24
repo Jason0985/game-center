@@ -1,0 +1,345 @@
+// Wizard-Spielblock: Karte, Listen und Buttons aus _social-ui.scss
+:host {
+  display: block;
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.big {
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+
+.seat {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-fill);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    transform 0.12s ease;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+// Laufende Runde
+.round-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.round-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.round-head .muted {
+  margin: 2px 0 0;
+}
+
+.step-badge {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-primary-light);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.step-badge.tricks {
+  background: color-mix(in srgb, var(--table-gold, #e5b53b) 22%, transparent);
+  color: var(--table-gold, #e5b53b);
+}
+
+.entries {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 14px;
+  background: var(--color-fill);
+}
+
+.entry.dealer {
+  outline: 1px dashed var(--color-border-strong);
+}
+
+.entry .who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.entry .name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.hint.bad,
+.sum.bad {
+  color: var(--color-danger, #e5484d);
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.stepper button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 36px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.stepper output.hit {
+  color: var(--color-success, #30a46c);
+}
+
+.stepper output.miss {
+  color: var(--color-danger, #e5484d);
+}
+
+.sum {
+  margin: 12px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.round .actions,
+.final .actions {
+  margin-top: 14px;
+}
+
+// Endstand
+.ranking {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--color-fill);
+}
+
+.ranking .place {
+  width: 28px;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.ranking .name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.ranking .points {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking .winner {
+  background: color-mix(in srgb, var(--table-gold, #e5b53b) 20%, var(--color-fill));
+}
+
+.ranking .winner mat-icon {
+  color: var(--table-gold, #e5b53b);
+}
+
+// Tabelle
+.scroll {
+  overflow-x: auto;
+  margin: 0 -4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+thead th {
+  overflow: hidden;
+  max-width: 90px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.rn {
+  position: sticky;
+  left: 0;
+  width: 36px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+td .total {
+  display: block;
+  font-weight: 700;
+}
+
+td .detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+td .detail.good {
+  color: var(--color-success, #30a46c);
+}
+
+td .detail.bad {
+  color: var(--color-danger, #e5484d);
+}
+
+tfoot td,
+tfoot th {
+  border-bottom: none;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+tfoot td.lead {
+  color: var(--table-gold, #e5b53b);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  white-space: normal;
+}
+
+.legend {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .stepper button {
+    transition: none;
+  }
+}

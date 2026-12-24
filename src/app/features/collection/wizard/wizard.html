@@ -1,0 +1,285 @@
+<div class="ui-page-root">
+  <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+      @if (started()) {
+        <button type="button" class="ui-nav-action" aria-label="Neues Spiel" (click)="newGame()">
+          <mat-icon aria-hidden="true">restart_alt</mat-icon>
+        </button>
+      }
+    </div>
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Wizard</h1>
+      <p class="ui-page-lead">Spielblock · Ansagen, Stiche und Punkte</p>
+    </header>
+
+    <div class="column">
+      @if (!started()) {
+        <section class="panel">
+          <h2>Wer spielt mit?</h2>
+          <p class="muted">In Sitzreihenfolge eintragen, die Ansagen gehen reihum.</p>
+          <form class="input-row" (submit)="$event.preventDefault(); addPlayer()">
+            <input
+              type="text"
+              autocomplete="off"
+              enterkeyhint="done"
+              placeholder="Name"
+              aria-label="Name des Spielers"
+              [attr.maxlength]="nameMax"
+              [value]="nameDraft()"
+              [disabled]="players().length >= maxPlayers"
+              (input)="nameDraft.set($any($event.target).value)"
+            />
+            <button
+              type="submit"
+              class="primary"
+              aria-label="Spieler hinzufügen"
+              [disabled]="!nameDraft().trim() || players().length >= maxPlayers"
+            >
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
+          </form>
+          @if (players().length) {
+            <ol class="players">
+              @for (name of players(); track $index; let i = $index, first = $first, last = $last) {
+                <li class="player">
+                  <span class="seat">{{ i + 1 }}</span>
+                  <span class="who"
+                    ><span class="name">{{ name }}</span></span
+                  >
+                  <button
+                    type="button"
+                    class="icon"
+                    [disabled]="first"
+                    [attr.aria-label]="name + ' nach oben'"
+                    (click)="movePlayer(i, -1)"
+                  >
+                    <mat-icon aria-hidden="true">keyboard_arrow_up</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon"
+                    [disabled]="last"
+                    [attr.aria-label]="name + ' nach unten'"
+                    (click)="movePlayer(i, 1)"
+                  >
+                    <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon"
+                    [attr.aria-label]="name + ' entfernen'"
+                    (click)="removePlayer(i)"
+                  >
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+          @if (players().length < minPlayers) {
+            <p class="muted">{{ minPlayers }} bis {{ maxPlayers }} Spieler.</p>
+          }
+        </section>
+
+        @if (players().length >= minPlayers) {
+          <section class="panel">
+            <h2>Wer gibt zuerst?</h2>
+            <div class="chips" role="radiogroup" aria-label="Geber der ersten Runde">
+              @for (name of players(); track $index; let i = $index) {
+                <button
+                  type="button"
+                  class="chip"
+                  role="radio"
+                  [attr.aria-checked]="state().firstDealer === i"
+                  (click)="setFirstDealer(i)"
+                >
+                  {{ name }}
+                </button>
+              }
+            </div>
+            <p class="muted">
+              {{ totalRounds() }} Runden, in Runde 1 eine Karte, dann jede Runde eine mehr. Der
+              Geber sagt als Letzter an und darf nicht so ansagen, dass alle Ansagen zusammen genau
+              die Stiche der Runde ergeben.
+            </p>
+          </section>
+          <button type="button" class="primary big" (click)="start()">Spiel starten</button>
+        }
+      }
+
+      @if (round(); as r) {
+        <section class="panel round" aria-live="polite">
+          <div class="round-head">
+            <div>
+              <p class="round-title">Runde {{ r.number }} von {{ totalRounds() }}</p>
+              <p class="muted">
+                {{ r.cards }} {{ r.cards === 1 ? 'Karte' : 'Karten' }} · Geber:
+                {{ players()[r.dealer] }}
+              </p>
+            </div>
+            <span class="step-badge" [class.tricks]="r.step === 'tricks'">
+              {{ r.step === 'bid' ? 'Ansagen' : 'Stiche' }}
+            </span>
+          </div>
+
+          <ul class="entries">
+            @for (row of r.rows; track row.seat) {
+              <li class="entry" [class.dealer]="row.dealer">
+                <span class="who">
+                  <span class="name">{{ row.name }}</span>
+                  @if (r.step === 'bid' && row.dealer) {
+                    <span
+                      class="hint"
+                      [class.bad]="r.forbidden !== null && row.value === r.forbidden"
+                    >
+                      Geber · sagt zuletzt
+                      @if (r.forbidden !== null) {
+                        · nicht {{ r.forbidden }}
+                      }
+                    </span>
+                  } @else if (r.step === 'tricks') {
+                    <span class="hint">Angesagt: {{ row.bid }}</span>
+                  }
+                </span>
+                <span class="stepper">
+                  <button
+                    type="button"
+                    [attr.aria-label]="row.name + ' weniger'"
+                    [disabled]="row.value <= 0"
+                    (click)="change(row.seat, -1)"
+                  >
+                    <mat-icon aria-hidden="true">remove</mat-icon>
+                  </button>
+                  <output
+                    [class.hit]="r.step === 'tricks' && row.value === row.bid"
+                    [class.miss]="r.step === 'tricks' && row.value !== row.bid"
+                    >{{ row.value }}</output
+                  >
+                  <button
+                    type="button"
+                    [attr.aria-label]="row.name + ' mehr'"
+                    [disabled]="row.value >= r.cards"
+                    (click)="change(row.seat, 1)"
+                  >
+                    <mat-icon aria-hidden="true">add</mat-icon>
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+
+          <p class="sum" [class.bad]="!r.valid">
+            @if (r.step === 'bid') {
+              Angesagt: {{ r.sum }} · Stiche: {{ r.cards }}
+              @if (!r.valid) {
+                <br />Die Ansagen dürfen nicht genau aufgehen – {{ players()[r.dealer] }} muss
+                anders ansagen.
+              }
+            } @else {
+              Stiche eingetragen: {{ r.sum }} von {{ r.cards }}
+              @if (!r.valid) {
+                <br />Zusammen müssen es genau {{ r.cards }} sein.
+              }
+            }
+          </p>
+
+          <div class="actions">
+            @if (r.step === 'tricks') {
+              <button type="button" class="secondary" (click)="backToBids()">Ansagen ändern</button>
+            } @else if (state().rounds.length) {
+              <button type="button" class="secondary" (click)="reopen()">
+                Letzte Runde ändern
+              </button>
+            }
+            <button type="button" class="primary" [disabled]="!r.valid" (click)="next()">
+              {{ r.step === 'bid' ? 'Weiter zu den Stichen' : 'Runde werten' }}
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (finished()) {
+        <section class="panel final">
+          <h2>Endstand</h2>
+          <ol class="ranking">
+            @for (row of ranking(); track row.name) {
+              <li [class.winner]="row.place === 1">
+                <span class="place">{{ row.place }}.</span>
+                <span class="name">{{ row.name }}</span>
+                @if (row.place === 1) {
+                  <mat-icon aria-hidden="true">emoji_events</mat-icon>
+                }
+                <span class="points">{{ row.total }}</span>
+              </li>
+            }
+          </ol>
+          <div class="actions">
+            <button type="button" class="secondary" (click)="reopen()">Letzte Runde ändern</button>
+            <button type="button" class="primary" (click)="newGame()">Neues Spiel</button>
+          </div>
+        </section>
+      }
+
+      @if (started()) {
+        <section class="panel board">
+          <h2>Tabelle</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" class="rn">Rd.</th>
+                  @for (name of players(); track $index) {
+                    <th scope="col">{{ name }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table(); track $index; let i = $index) {
+                  <tr>
+                    <th scope="row" class="rn">{{ i + 1 }}</th>
+                    @for (total of row.totals; track $index; let p = $index) {
+                      <td>
+                        <span class="total">{{ total }}</span>
+                        <span
+                          class="detail"
+                          [class.good]="row.points[p] > 0"
+                          [class.bad]="row.points[p] < 0"
+                        >
+                          {{ state().rounds[i].bids[p] }}/{{ state().rounds[i].tricks[p] }} ·
+                          {{ row.points[p] > 0 ? '+' : '' }}{{ row.points[p] }}
+                        </span>
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td class="empty" [attr.colspan]="players().length + 1">
+                      Nach der ersten Runde stehen hier die Punkte.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              @if (table().length) {
+                <tfoot>
+                  <tr>
+                    <th scope="row" class="rn">Σ</th>
+                    @for (total of totals(); track $index) {
+                      <td [class.lead]="total === leader()">{{ total }}</td>
+                    }
+                  </tr>
+                </tfoot>
+              }
+            </table>
+          </div>
+          <p class="muted legend">
+            Je Feld: Stand, darunter Ansage/Stiche und Punkte der Runde. Richtig angesagt gibt 20
+            Punkte plus 10 je Stich, sonst −10 je Stich daneben.
+          </p>
+        </section>
+      }
+    </div>
+  </div>
+</div>

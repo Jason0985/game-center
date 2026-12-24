@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.11',
+  version: '6.12',
   highlights: [
+    {
+      icon: 'auto_awesome',
+      tile: 'var(--tile-purple)',
+      title: 'Wizard-Spielblock',
+      text: 'Ansagen und Stiche eintragen, die Punkte rechnet die App – mit der Geber-Regel.',
+      link: '/collection/wizard',
+    },
     {
       icon: 'style',
       tile: 'var(--tile-red)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-red)',
       title: 'Neu: Durak',
       text: 'Das russische Kartenspiel für 2–6 Spieler – angreifen, schlagen, zulegen. Wer zuletzt Karten hält, ist der Durak.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'smartphone',
-      tile: 'var(--tile-orange)',
-      title: 'Imposter an einem Handy',
-      text: 'In der Imposter-Lobby „Ein Handy für alle“ wählen – deine Einstellungen gehen in die lokale Version mit.',
       link: '/multiplayer',
     },
   ],

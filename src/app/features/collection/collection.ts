@@ -126,6 +126,15 @@ export class Collection {
       path: '/collection/table-tennis-tournament',
     },
     {
+      title: 'Wizard',
+      tile: 'var(--tile-purple)',
+      group: 'Punkte & Tabellen',
+      category: 'Spielblock',
+      description: 'Ansagen und Stiche je Runde eintragen, die Punkte rechnet die App.',
+      icon: 'auto_awesome',
+      path: '/collection/wizard',
+    },
+    {
       title: 'Ankunftsplaner',
       tile: 'var(--tile-orange)',
       group: 'Werkzeuge',
