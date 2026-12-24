@@ -7,7 +7,7 @@ import { NIMM6_RULES } from './nimm6/nimm6.model';
 import { SKYJO_DEFAULT_SETTINGS, skyjoRules, SkyjoSettings } from './skyjo/skyjo.model';
 import { KNIFFEL_RULES } from './kniffel/kniffel.model';
 import { MENSCH_RULES } from './mensch/mensch.model';
-import { DURAK_MAX_PLAYERS, DURAK_RULES } from './durak/durak.model';
+import { DURAK_MAX_PLAYERS, durakRules } from './durak/durak.model';
 import {
   categoryLabel,
   IMPOSTER_DEFAULT_SETTINGS,
@@ -22,8 +22,9 @@ export type LobbyStatus = 'open' | 'started';
 // Punkteziel; Uno: die drei Hausregeln; Skip-Bo: stockSize 5–50, ohne = Standard;
 // Blackjack: startMoney 100–10.000, ohne = 1.000; Skyjo: endScore 50/100/150 und zwei
 // Regeln, ohne = 100 und beide an; Imposter: Tipp, Kategorie, Imposter- und Rundenzahl;
-// Werwölfe: Anzahl Werwölfe (0 = automatisch) und die drei Sonderrollen
+// Werwölfe: Anzahl Werwölfe (0 = automatisch) und die drei Sonderrollen; Durak: Schieben
 export interface LobbyGameSettings {
+  transfer?: boolean;
   targetScore?: number | null;
   stockSize?: number;
   startMoney?: number;
@@ -313,6 +314,7 @@ export function settingsLabel(
   if (gameKey === 'skip-bo') {
     return settings?.stockSize ? `${settings.stockSize} Karten` : null;
   }
+  if (gameKey === 'durak') return settings?.transfer ? 'mit Schieben' : null;
   if (gameKey === 'blackjack') return `${formatMoney(startMoneyOf(settings))} Startgeld`;
   if (gameKey === 'skyjo') {
     const skyjo = skyjoSettingsOf(settings);
@@ -409,7 +411,7 @@ export function rulesOf(
   if (gameKey === 'nimm-6') return NIMM6_RULES;
   if (gameKey === 'kniffel') return KNIFFEL_RULES;
   if (gameKey === 'mensch') return MENSCH_RULES;
-  if (gameKey === 'durak') return DURAK_RULES;
+  if (gameKey === 'durak') return durakRules(!!settings?.transfer);
   if (gameKey === 'imposter') return IMPOSTER_RULES;
   if (gameKey === 'werwolf') return WERWOLF_RULES;
   if (gameKey === 'skyjo') return skyjoRules(skyjoSettingsOf(settings));

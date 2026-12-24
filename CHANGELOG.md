@@ -20,6 +20,21 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.13.0 – 24. Dezember 2026
+
+- Durak: neue Regel **Schieben**, in der Lobby unter den Einstellungen ein- und ausschaltbar
+  (Standard aus).
+  - Solange der Verteidiger noch nichts geschlagen hat, darf er eine Karte vom gleichen Wert
+    wie die Angriffskarten neben die Karten auf den Tisch ziehen. Dann verteidigt der Nächste
+    alle Karten, und der Schiebende greift mit an.
+  - Geht nur, wenn der Nächste genug Karten hat und höchstens 6 Karten auf dem Tisch liegen.
+    Weiterschieben geht reihum, bis jemand schlägt oder aufnimmt.
+  - Direkt auf eine Angriffskarte gezogen heißt weiter schlagen.
+  - Verlauf („Anna schiebt mit Pik 9 weiter an Ben“), Regeln und Hilfetexte zeigen das
+    Schieben nur, wenn es an ist.
+  - Datenbank: Migration `durak_schieben` (Spalte `transfer`, Funktion `durak_transfer`,
+    Lobby-Einstellung `{"transfer": true}`).
+
 ## 6.12.0 – 24. Dezember 2026
 
 - Neu in der Sammlung unter „Punkte & Tabellen“: **Wizard**, ein Spielblock für das

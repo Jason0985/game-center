@@ -12,6 +12,9 @@ import {
   moveCard,
   rankPlayers,
   sortHand,
+  transferProblem,
+  durakRules,
+  DURAK_RULES,
   valueOf,
 } from './durak.model';
 
@@ -28,6 +31,7 @@ function game(overrides: Partial<DurakGame> = {}): DurakGame {
     attacker_seat: 0,
     defender_seat: 1,
     table_cards: [],
+    transfer: false,
     bout_limit: 6,
     taking: false,
     passed: [],
@@ -192,5 +196,37 @@ describe('cardSymbol', () => {
     expect(cardSymbol('10C')).toBe('club_10');
     expect(cardSymbol('JD')).toBe('diamond_jack');
     expect(cardSymbol(null)).toBe('back');
+  });
+});
+
+describe('Schieben', () => {
+  const attacked = (overrides: Partial<DurakGame> = {}) =>
+    game({ transfer: true, table_cards: [{ a: '9H', d: null, s: 0 }], ...overrides });
+
+  it('erlaubt dem Verteidiger den gleichen Wert, solange nichts geschlagen ist', () => {
+    expect(transferProblem(attacked(), 1, '9S')).toBeNull();
+    expect(transferProblem(attacked(), 1, '10S')).toContain('gleichen Wert');
+    expect(transferProblem(attacked(), 0, '9S')).toContain('angegriffen');
+    expect(
+      transferProblem(attacked({ table_cards: [{ a: '9H', d: 'JH', s: 0 }] }), 1, '9S'),
+    ).toContain('geschlagen');
+    expect(transferProblem(attacked({ taking: true }), 1, '9S')).toContain('nimmst');
+    expect(transferProblem(attacked({ transfer: false }), 1, '9S')).toContain('aus');
+  });
+
+  it('braucht genug Karten beim Nächsten', () => {
+    const players = game().players.map((player) =>
+      player.seat === 2 ? { ...player, hand_count: 1 } : player,
+    );
+    expect(transferProblem(attacked({ players }), 1, '9S')).toContain('nicht genug');
+  });
+
+  it('beschreibt das Schieben und zeigt die Regel nur, wenn sie an ist', () => {
+    const players = game().players;
+    expect(describeEvent({ t: 'transfer', seat: 1, card: '9S', to: 2 }, players, 0)).toBe(
+      'Anna schiebt mit Pik 9 weiter an Ben',
+    );
+    expect(durakRules(false)).toBe(DURAK_RULES);
+    expect(durakRules(true)).toHaveLength(DURAK_RULES.length + 1);
   });
 });

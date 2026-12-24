@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.12',
+  version: '6.13',
   highlights: [
+    {
+      icon: 'swap_horiz',
+      tile: 'var(--tile-red)',
+      title: 'Durak mit Schieben',
+      text: 'In der Lobby einschalten: Mit gleichem Wert schiebst du den Angriff an den Nächsten weiter.',
+      link: '/multiplayer',
+    },
     {
       icon: 'auto_awesome',
       tile: 'var(--tile-purple)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-green)',
       title: 'Einladen per QR-Code',
       text: 'In der Lobby unter „Einladen“: QR-Code scannen und man ist direkt drin.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'shield',
-      tile: 'var(--tile-red)',
-      title: 'Neu: Durak',
-      text: 'Das russische Kartenspiel für 2–6 Spieler – angreifen, schlagen, zulegen. Wer zuletzt Karten hält, ist der Durak.',
       link: '/multiplayer',
     },
   ],

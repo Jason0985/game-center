@@ -13,6 +13,7 @@ export type DurakEventType =
   | 'start'
   | 'attack'
   | 'defend'
+  | 'transfer'
   | 'taking'
   | 'take'
   | 'beaten'
@@ -31,6 +32,8 @@ export interface DurakEvent {
   card?: DurakCard;
   // defend: auf welche Angriffskarte
   on?: DurakCard;
+  // transfer: an wen weitergeschoben wurde
+  to?: number;
   // take/beaten/draw: Anzahl
   n?: number;
   round?: number;
@@ -69,6 +72,8 @@ export interface DurakGame {
   attacker_seat: number | null;
   defender_seat: number | null;
   table_cards: DurakPair[];
+  // Lobby-Regel „Schieben“: der Verteidiger darf mit gleichem Wert weiterschieben
+  transfer: boolean;
   bout_limit: number;
   taking: boolean;
   passed: number[];
@@ -98,6 +103,14 @@ export const DURAK_RULES = [
   'Wer nicht schlagen kann oder will, nimmt alles auf. Pech gehabt: Die anderen dürfen vorher noch zulegen, bis alle fertig sind. Dann greift der Spieler nach ihm an.',
   'Nach jedem Angriff füllen alle auf 6 Karten auf, der Angreifer zuerst, der Verteidiger zuletzt. Ist der Stapel leer, ist raus, wer keine Karten mehr hat.',
 ];
+
+export const DURAK_TRANSFER_RULE =
+  'Schieben (in der Lobby einstellbar): Solange der Verteidiger noch nichts geschlagen hat, darf er eine Karte vom gleichen Wert wie die Angriffskarten dazulegen. Dann verteidigt der Nächste alle Karten – wenn er genug Karten hat und höchstens 6 auf dem Tisch liegen. Der kann wieder weiterschieben.';
+
+/** Regeln für die Lobby bzw. das Spiel, mit Schieben, wenn es eingestellt ist. */
+export function durakRules(transfer: boolean): readonly string[] {
+  return transfer ? [...DURAK_RULES, DURAK_TRANSFER_RULE] : DURAK_RULES;
+}
 
 // Werte und Farben
 const VALUES: Record<string, number> = { J: 11, Q: 12, K: 13, A: 14 };
@@ -245,6 +258,46 @@ export function defendProblem(
   return null;
 }
 
+// Schieben erlaubt? null = ja (die Datenbank prüft dasselbe noch einmal)
+export function transferProblem(
+  game: DurakGame,
+  seat: number | null,
+  card: DurakCard,
+): string | null {
+  if (!game.transfer) return 'Schieben ist in diesem Spiel aus.';
+  if (roleOf(game, seat) !== 'defender') return 'Schieben kann nur, wer angegriffen wird.';
+  if (game.taking) return 'Du nimmst die Karten schon auf.';
+  if (!game.table_cards.length) return 'Erst muss angegriffen werden.';
+  if (game.table_cards.some((pair) => pair.d)) {
+    return 'Schieben geht nur, bevor du eine Karte geschlagen hast.';
+  }
+  if (game.table_cards.some((pair) => valueOf(pair.a) !== valueOf(card))) {
+    return 'Schieben geht nur mit dem gleichen Wert wie die Angriffskarten.';
+  }
+  const count = game.table_cards.length + 1;
+  if (count > 6) return 'Mehr als 6 Karten gehen nicht.';
+  const next = nextActiveSeat(game, seat);
+  const nextPlayer = game.players.find((player) => player.seat === next);
+  if (!nextPlayer || nextPlayer.hand_count < count) {
+    return 'Der Nächste hat nicht genug Karten zum Verteidigen.';
+  }
+  return null;
+}
+
+// Nächster Sitz reihum, der noch mitspielt (wie _durak_next_in)
+export function nextActiveSeat(
+  game: Pick<DurakGame, 'players' | 'seat_count'>,
+  from: number | null,
+): number | null {
+  if (from === null) return null;
+  for (let step = 1; step < game.seat_count; step++) {
+    const seat = (from + step) % game.seat_count;
+    const player = game.players.find((item) => item.seat === seat);
+    if (player && player.state === 'active' && player.out_rank === null) return seat;
+  }
+  return null;
+}
+
 // Hilfetext beim ersten Spiel: was ich jetzt tun kann (ohne zu verraten, welche Karte passt)
 export function helpText(game: DurakGame, seat: number | null): string | null {
   const role = roleOf(game, seat);
@@ -267,6 +320,9 @@ export function helpText(game: DurakGame, seat: number | null): string | null {
     case 'defender':
       if (game.taking) return 'Du nimmst alles auf, sobald die anderen fertig sind.';
       if (empty) return 'Du wirst angegriffen. Warte auf die erste Karte.';
+      if (game.transfer && !game.table_cards.some((pair) => pair.d)) {
+        return 'Du verteidigst: Zieh eine Karte auf die Angriffskarte – höher in derselben Farbe oder Trumpf. Mit gleichem Wert neben die Karten gezogen schiebst du weiter. Sonst „Aufnehmen“.';
+      }
       return openPairs(game.table_cards)
         ? 'Du verteidigst: Zieh eine Karte auf die Angriffskarte – höher in derselben Farbe oder Trumpf. Sonst „Aufnehmen“.'
         : 'Alles geschlagen. Jetzt legen die anderen nach oder sind fertig.';
@@ -298,6 +354,8 @@ export function describeEvent(
       return `${verb('legst', 'legt')} ${card}`;
     case 'defend':
       return `${verb('schlägst', 'schlägt')} ${event.on ? cardName(event.on) : 'eine Karte'} mit ${card}`;
+    case 'transfer':
+      return `${verb('schiebst', 'schiebt')} mit ${card} weiter an ${nameOf(event.to, 'dich')}`;
     case 'taking':
       return `${verb('nimmst', 'nimmt')} auf`;
     case 'take':
@@ -331,6 +389,8 @@ export function eventIcon(event: DurakEvent): { icon: string; color: string } {
       return { icon: 'swords', color: 'var(--table-danger)' };
     case 'defend':
       return { icon: 'shield', color: 'var(--color-primary-light)' };
+    case 'transfer':
+      return { icon: 'swap_horiz', color: 'var(--color-primary-light)' };
     case 'taking':
     case 'take':
       return { icon: 'back_hand', color: 'var(--table-gold)' };

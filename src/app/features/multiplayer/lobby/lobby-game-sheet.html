@@ -89,6 +89,28 @@
         </div>
       </div>
     }
+    @case ('durak') {
+      <div class="field">
+        <span class="label" id="lobby-durak-label">Regeln</span>
+        <div class="group" role="group" aria-labelledby="lobby-durak-label">
+          <button
+            type="button"
+            role="switch"
+            class="switch-row"
+            [attr.aria-checked]="durakTransfer()"
+            [disabled]="locked()"
+            (click)="toggleDurakTransfer()"
+          >
+            <span>Schieben</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="hint">
+          Der Verteidiger darf mit gleichem Wert an den Nächsten weiterschieben, solange er noch
+          nichts geschlagen hat.
+        </p>
+      </div>
+    }
     @case ('blackjack') {
       <div class="field">
         <span class="label" id="lobby-money-label">Startgeld</span>
