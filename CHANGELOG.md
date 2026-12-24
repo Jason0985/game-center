@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.1 – 24. Dezember 2026
+
+- Roulette: Der ganze Tisch passt ohne Scrollen auf den Bildschirm, das Tableau nutzt die freie
+  Höhe. Der leere Platz unter den Chips ist weg.
+- Roulette: „Ungerade“ ragt nicht mehr aus seinem Feld. Hinweise beim Setzen verschieben nichts
+  mehr, und im Querformat stehen die Chips neben dem Tableau.
+- Roulette am Handy: Der Kessel erscheint nur noch beim Drehen groß in der Mitte. Oben ist dafür
+  Platz für alle Mitspieler; wer bereit ist, bekommt einen grünen Haken.
+
 ## 6.14.0 – 24. Dezember 2026
 
 - **Roulette** im Multiplayer (1–8 Spieler, europäisch mit einer Null).
