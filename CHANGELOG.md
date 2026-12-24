@@ -20,6 +20,16 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.11.3 – 24. Dezember 2026
+
+- Durak: Aufnehmen ruckelt nicht mehr.
+  - Die Karten werden jetzt als fertige Bilder (WebP) gezeigt statt als eingebettete
+    Vektorgrafik. Beim Aufnehmen vieler Bildkarten hing die Seite vorher für einen Moment.
+    Gemessen mit gedrosselter CPU: das längste Bild 0,3 statt 1,8 Sekunden.
+  - Alle Kartenbilder werden beim Öffnen des Spiels vorgeladen.
+  - Nach dem Tippen auf „Aufnehmen“ zeigt der Tisch sofort „Nimmt auf“, ohne auf den Server
+    zu warten.
+
 ## 6.11.2 – 24. Dezember 2026
 
 - Durak: Karten mit deutlich runderen Ecken und eigenem hellem Rand. Das Kartenbild sitzt mit
