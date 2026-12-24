@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.10.1 – 24. Dezember 2026
+
+- Lobby einladen: Die vier Knöpfe stehen jetzt wie im Teilen-Menü als runde Symbole mit
+  kurzer Beschriftung (Teilen, Link, Code, QR-Code) statt als ungleich hohe Kacheln; offener
+  QR-Code bekommt einen Ring.
+
 ## 6.10.0 – 24. Dezember 2026
 
 - Lobby einladen: neuer vierter Knopf **QR-Code**. Er zeigt einen QR-Code mit dem

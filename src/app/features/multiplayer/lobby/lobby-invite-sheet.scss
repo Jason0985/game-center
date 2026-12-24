@@ -19,106 +19,70 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 10px;
+  gap: 8px;
+  padding: 2px 0 4px;
 }
 
+// Wie das Teilen-Menü von iOS: runde Symbole, kurze Beschriftung, keine Kacheln
 .action {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 12px 4px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-large);
-  background: var(--color-surface-raised);
+  background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.action:active,
-.action--on {
-  background: var(--color-segment-active);
-}
-
-// QR-Code: klappt unter den Knöpfen auf (wächst aus dem Knopf rechts), die Freundesliste
-// rückt nach unten
-.qr {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 16px;
-  border-radius: var(--radius-large);
-  background: var(--color-surface-raised);
-  transform-origin: 88% 0;
-  animation: qr-in 420ms var(--ease-spring) both;
-}
-
-.qr-image {
-  display: block;
-  width: min(62vw, 240px);
-  aspect-ratio: 1;
-  border-radius: 14px;
-}
-
-.qr figcaption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  max-width: 280px;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
-}
-
-.qr-code {
-  color: var(--color-text);
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-}
-
-@keyframes qr-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qr {
-    animation: none;
-  }
-}
-
-.action:focus-visible,
+.action:focus-visible .action-icon,
 .invite:focus-visible {
   outline: 2px solid var(--color-primary-light);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .action-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--tile);
   color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--tile) 35%, transparent);
+  transition:
+    transform 160ms var(--ease-spring),
+    box-shadow 200ms ease;
+}
+
+.action:active .action-icon {
+  transform: scale(0.9);
+  transition-duration: 80ms;
+}
+
+// QR-Code offen: Ring um das Symbol
+.action--on .action-icon {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--tile);
 }
 
 .action-icon mat-icon {
-  width: 22px;
-  height: 22px;
-  font-size: 22px;
+  width: 26px;
+  height: 26px;
+  font-size: 26px;
+}
+
+.action-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .friends {

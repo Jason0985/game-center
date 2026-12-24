@@ -8,24 +8,24 @@
 
 <div class="actions">
   @if (canShare) {
-    <button type="button" class="action" (click)="share()">
+    <button type="button" class="action" aria-label="Link teilen" (click)="share()">
       <span class="action-icon" style="--tile: var(--tile-pink)">
         <mat-icon aria-hidden="true">{{ shareIcon }}</mat-icon>
       </span>
-      Teilen
+      <span class="action-label" aria-hidden="true">Teilen</span>
     </button>
   }
-  <button type="button" class="action" (click)="copyLink()">
+  <button type="button" class="action" aria-label="Link kopieren" (click)="copyLink()">
     <span class="action-icon" style="--tile: var(--tile-blue)">
       <mat-icon aria-hidden="true">link</mat-icon>
     </span>
-    Link kopieren
+    <span class="action-label" aria-hidden="true">Link</span>
   </button>
-  <button type="button" class="action" (click)="copyCode()">
+  <button type="button" class="action" aria-label="Code kopieren" (click)="copyCode()">
     <span class="action-icon" style="--tile: var(--tile-gray)">
       <mat-icon aria-hidden="true">content_copy</mat-icon>
     </span>
-    Code kopieren
+    <span class="action-label" aria-hidden="true">Code</span>
   </button>
   <button
     type="button"
@@ -37,7 +37,7 @@
     <span class="action-icon" style="--tile: var(--tile-green)">
       <mat-icon aria-hidden="true">qr_code_2</mat-icon>
     </span>
-    QR-Code
+    <span class="action-label">QR-Code</span>
   </button>
 </div>
 
