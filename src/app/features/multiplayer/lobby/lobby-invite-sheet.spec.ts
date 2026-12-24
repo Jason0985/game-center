@@ -6,7 +6,7 @@ import { AppErrorService } from '../../../services/app-error.service';
 import { ToastService } from '../../../services/toast.service';
 import { Profile, ProfileRole } from '../../profile/profile.model';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
-import { LobbyInviteSheet, LobbyInviteSheetData } from './lobby-invite-sheet';
+import { LobbyInviteSheet, LobbyInviteSheetData, qrPath } from './lobby-invite-sheet';
 
 function relation(
   id: string,
@@ -109,5 +109,25 @@ describe('LobbyInviteSheet', () => {
 
     expect(component.rows()[0].state).toBe('none');
     expect(fixture.nativeElement.textContent).toContain('Du kannst nur Freunde einladen.');
+  });
+
+  it('zeigt auf Wunsch einen QR-Code mit dem Einladungslink', async () => {
+    const button = [...fixture.nativeElement.querySelectorAll('.action')].find((b: HTMLElement) =>
+      b.textContent?.includes('QR-Code'),
+    ) as HTMLButtonElement;
+    expect(fixture.nativeElement.querySelector('.qr')).toBeNull();
+
+    button.click();
+    await fixture.whenStable();
+
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    const path = fixture.nativeElement.querySelector('.qr-image path') as SVGPathElement;
+    expect(path.getAttribute('d')).toMatch(/^M\d+ \d+h1v1h-1z/);
+  });
+
+  it('baut den QR-Code als quadratisches Raster mit Rand', () => {
+    const qr = qrPath('https://example.org/multiplayer?code=ABC234');
+    expect(qr.size).toBeGreaterThanOrEqual(25);
+    expect(qr.d.startsWith('M2 2h1v1h-1z')).toBe(true);
   });
 });

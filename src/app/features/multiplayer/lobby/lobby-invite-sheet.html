@@ -27,7 +27,38 @@
     </span>
     Code kopieren
   </button>
+  <button
+    type="button"
+    class="action"
+    [class.action--on]="showQr()"
+    [attr.aria-pressed]="showQr()"
+    (click)="toggleQr()"
+  >
+    <span class="action-icon" style="--tile: var(--tile-green)">
+      <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+    </span>
+    QR-Code
+  </button>
 </div>
+
+@if (qr(); as code) {
+  <figure class="qr">
+    <svg
+      class="qr-image"
+      [attr.viewBox]="'0 0 ' + code.size + ' ' + code.size"
+      shape-rendering="crispEdges"
+      role="img"
+      [attr.aria-label]="'QR-Code für die Lobby ' + this.code"
+    >
+      <rect [attr.width]="code.size" [attr.height]="code.size" fill="#fff" />
+      <path [attr.d]="code.d" fill="#111" />
+    </svg>
+    <figcaption>
+      <span class="qr-code">{{ this.code }}</span>
+      Mit der Handykamera scannen – der Link führt direkt in diese Lobby.
+    </figcaption>
+  </figure>
+}
 
 <!-- Titel und Suche bleiben stehen, nur die Liste scrollt -->
 <div class="friends">

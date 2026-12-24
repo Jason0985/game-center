@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
+import { encode } from 'uqr';
 import { FriendsService } from '../../../services/friends.service';
 import { AppErrorService } from '../../../services/app-error.service';
 import { ToastService } from '../../../services/toast.service';
@@ -58,6 +59,11 @@ export class LobbyInviteSheet {
     : 'share';
   // Link zur Multiplayer-Seite mit vorausgefülltem Code; ohne Konto tritt man darüber als Gast bei
   private readonly link = appUrl(`multiplayer?code=${this.data.code}`);
+  readonly code = this.data.code;
+
+  // QR-Code mit dem Link: Kamera drauf, und man ist direkt in der Lobby
+  readonly showQr = signal(false);
+  readonly qr = computed(() => (this.showQr() ? qrPath(this.link) : null));
 
   // Suche und Zeilenzustand einmal pro Änderung statt bei jedem Rendern im Template
   readonly rows = computed<InviteRow[]>(() => {
@@ -101,6 +107,10 @@ export class LobbyInviteSheet {
       console.error('Link konnte nicht geteilt werden.', error);
       this.appErrors.report('Der Link konnte nicht geteilt werden.');
     }
+  }
+
+  toggleQr(): void {
+    this.showQr.update((shown) => !shown);
   }
 
   copyLink(): Promise<void> {
@@ -161,4 +171,16 @@ export class LobbyInviteSheet {
         .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     );
   }
+}
+
+// Ein Pfad für alle dunklen Felder (mit 2 Feldern Rand), statt hunderter Rechtecke
+export function qrPath(text: string): { size: number; d: string } {
+  const { size, data } = encode(text, { ecc: 'M', border: 2 });
+  let d = '';
+  data.forEach((row, y) =>
+    row.forEach((dark, x) => {
+      if (dark) d += `M${x} ${y}h1v1h-1z`;
+    }),
+  );
+  return { size, d };
 }

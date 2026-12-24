@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.10.0 – 24. Dezember 2026
+
+- Lobby einladen: neuer vierter Knopf **QR-Code**. Er zeigt einen QR-Code mit dem
+  Einladungslink und darunter den Lobby-Code; zum Scannen mit der Handykamera.
+- Einladungslink und QR-Code führen jetzt direkt in die Lobby: Mit Konto (oder als Gast mit
+  laufender Sitzung) tritt man sofort bei. Gäste ohne Sitzung geben vorher ihren Namen ein;
+  wer schon in einer Lobby ist, wechselt nicht ungefragt.
+
 ## 6.9.1 – 24. Dezember 2026
 
 - Alle Fenster, die von unten kommen (Spiel wählen, Einladen, Chat, Verlauf, Infos usw.):

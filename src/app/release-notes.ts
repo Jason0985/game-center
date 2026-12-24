@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.9',
+  version: '6.10',
   highlights: [
+    {
+      icon: 'qr_code_2',
+      tile: 'var(--tile-green)',
+      title: 'Einladen per QR-Code',
+      text: 'In der Lobby unter „Einladen“: QR-Code scannen und man ist direkt drin.',
+      link: '/multiplayer',
+    },
     {
       icon: 'shield',
       tile: 'var(--tile-red)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Ins Bett gehen',
       text: 'Der Ankunftsplaner sagt dir, wann du schlafen gehst – Standard 8 Stunden, abschaltbar.',
       link: '/collection/arrival-planner',
-    },
-    {
-      icon: 'tire_repair',
-      tile: 'var(--tile-pink)',
-      title: 'Reifen je Strecke',
-      text: 'Im i bei jeder F1-Strecke: welche C-Mischung Soft, Medium und Hard ist – mit optimaler Temperatur.',
-      link: '/collection/f1-strategy',
     },
   ],
 };

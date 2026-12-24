@@ -39,8 +39,64 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.action:active {
+.action:active,
+.action--on {
   background: var(--color-segment-active);
+}
+
+// QR-Code: klappt unter den Knöpfen auf (wächst aus dem Knopf rechts), die Freundesliste
+// rückt nach unten
+.qr {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+  transform-origin: 88% 0;
+  animation: qr-in 420ms var(--ease-spring) both;
+}
+
+.qr-image {
+  display: block;
+  width: min(62vw, 240px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+
+.qr figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 280px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.qr-code {
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+@keyframes qr-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr {
+    animation: none;
+  }
 }
 
 .action:focus-visible,
