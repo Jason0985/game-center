@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.20',
+  version: '6.21',
   highlights: [
+    {
+      icon: 'meeting_room',
+      tile: 'var(--tile-pink)',
+      title: 'Beim Host anfragen',
+      text: 'Kein Code? Tippe bei einer offenen Lobby auf „Beitreten“ und frag den Host.',
+      link: '/multiplayer',
+    },
     {
       icon: 'person_add',
       tile: 'var(--tile-blue)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-orange)',
       title: 'Chip-Rangliste',
       text: 'Wer hat die meisten Chips? Deinen Platz siehst du auf Home, im Profil und am Tisch im Menü ⋮.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'screen_rotation',
-      tile: 'var(--tile-blue)',
-      title: 'Blackjack im Querformat',
-      text: 'Dreh dein Handy: Der Tisch liegt links, Chips und Züge rechts am Daumen.',
       link: '/multiplayer',
     },
   ],

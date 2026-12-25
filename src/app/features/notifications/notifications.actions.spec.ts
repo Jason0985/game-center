@@ -41,7 +41,10 @@ describe('Notifications actions', () => {
     const toast = { success: vi.fn(), error: vi.fn(), show: vi.fn() };
     const appErrors = { report: vi.fn() };
     const dialog = { open: vi.fn().mockReturnValue({ afterClosed: () => of(confirmDecline) }) };
-    const lobbyService = { acceptInvite: vi.fn().mockResolvedValue(acceptInviteResult) };
+    const lobbyService = {
+      acceptInvite: vi.fn().mockResolvedValue(acceptInviteResult),
+      acceptJoinRequest: vi.fn().mockResolvedValue({ ok: true, value: true }),
+    };
     const dismiss = vi.fn().mockResolvedValue({ ok: true });
     const reload = vi.fn();
     const dismissWithUndo = vi.fn();
@@ -201,6 +204,16 @@ describe('Notifications actions', () => {
 
     expect(lobbyService.acceptInvite).toHaveBeenCalledWith('n2');
     expect(router.navigate).toHaveBeenCalledWith(['/multiplayer', 'lobby-1']);
+  });
+
+  it('lets the host accept a request to join the lobby', async () => {
+    const request = notification({ id: 'n3', type: 'lobby_request', related_id: 'lobby-1' });
+    const { lobbyService, reload, click } = await render([request]);
+
+    await click('Reinlassen');
+
+    expect(lobbyService.acceptJoinRequest).toHaveBeenCalledWith('n3');
+    expect(reload).toHaveBeenCalled();
   });
 
   it('only removes a declined game invite', async () => {

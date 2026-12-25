@@ -151,7 +151,9 @@
                     <span class="ui-row-text">
                       <span class="ui-row-title">Lobby von {{ lobby.hostName }}</span>
                       <span class="ui-row-sub">{{
-                        gameLabel(lobby.game_key, lobby.game_settings)
+                        requested().has(lobby.id) && myLobbyId() !== lobby.id
+                          ? 'Anfrage gesendet'
+                          : gameLabel(lobby.game_key, lobby.game_settings)
                       }}</span>
                     </span>
                     <span
@@ -187,9 +189,17 @@
                   </div>
 
                   @if (myLobbyId() !== lobby.id && joiningLobbyId() === lobby.id) {
-                    <form class="lobby-join-form" (submit)="joinLobby($event, lobby)">
+                    <form class="lobby-join-form ui-fade-in" (submit)="joinLobby($event, lobby)">
+                      <button
+                        class="ui-pill-btn lobby-ask"
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="requestJoin(lobby)"
+                      >
+                        {{ requested().has(lobby.id) ? 'Noch einmal anfragen' : 'Host anfragen' }}
+                      </button>
                       <label class="lobby-code-field">
-                        <span>Lobby-Code</span>
+                        <span>Oder mit Lobby-Code</span>
                         <input
                           type="text"
                           maxlength="6"
@@ -200,7 +210,6 @@
                           [value]="joinCode()"
                           (input)="onCodeInput($event)"
                           aria-label="Lobby-Code eingeben"
-                          autofocus
                         />
                       </label>
                       <div class="lobby-card-actions">
@@ -224,7 +233,9 @@
                 </article>
               }
             </div>
-            <p class="ui-section-footer">Den 6-stelligen Code bekommst du vom Host der Lobby.</p>
+            <p class="ui-section-footer">
+              Frag den Host, ob er dich reinlässt, oder tritt mit seinem 6-stelligen Code bei.
+            </p>
           }
         </section>
       }

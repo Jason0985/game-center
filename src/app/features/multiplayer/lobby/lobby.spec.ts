@@ -166,7 +166,7 @@ describe('Lobby', () => {
         { provide: MatDialog, useValue: dialog },
         { provide: MatBottomSheet, useValue: bottomSheet },
         { provide: ToastService, useValue: toast },
-        { provide: NotificationsService, useValue: { incoming: EMPTY } },
+        { provide: NotificationsService, useValue: { incoming: EMPTY, notifications: signal([]) } },
         { provide: AppErrorService, useValue: appErrors },
       ],
     }).compileComponents();

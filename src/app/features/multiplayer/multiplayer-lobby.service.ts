@@ -176,6 +176,22 @@ export class MultiplayerLobbyService {
     return error ? lobbyFailure('Einladung konnte nicht gesendet werden.', error) : { ok: true };
   }
 
+  // Beim Host um Einlass bitten (ohne Code)
+  async requestJoin(lobbyId: string): Promise<ActionResult> {
+    const { error } = await supabase.rpc('request_lobby_join', { p_lobby_id: lobbyId });
+    return error ? lobbyFailure('Anfrage konnte nicht gesendet werden.', error) : { ok: true };
+  }
+
+  // value false = Lobby ist nicht mehr offen (Anfrage wurde entfernt)
+  async acceptJoinRequest(notificationId: string): Promise<LobbyResult<boolean>> {
+    const { data, error } = await supabase.rpc('accept_lobby_request', {
+      p_notification_id: notificationId,
+    });
+    return error
+      ? lobbyFailure('Anfrage konnte nicht angenommen werden.', error)
+      : { ok: true, value: data === true };
+  }
+
   // Um Chips gebeten worden: genau diesen Betrag schenken
   async acceptChipRequest(notificationId: string): Promise<ActionResult> {
     const { error } = await supabase.rpc('accept_chip_request', {

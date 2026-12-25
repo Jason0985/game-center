@@ -21,6 +21,12 @@ const PUSH_TYPES: { type: PushType; title: string; sub: string; tile: string }[]
     tile: 'var(--tile-pink)',
   },
   {
+    type: 'lobby_request',
+    title: 'Beitrittsanfragen',
+    sub: 'Jemand möchte in deine Lobby',
+    tile: 'var(--tile-pink)',
+  },
+  {
     type: 'friend_request',
     title: 'Freundschaftsanfragen',
     sub: 'Jemand möchte dich als Freund hinzufügen',

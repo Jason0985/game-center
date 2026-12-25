@@ -92,9 +92,20 @@
   text-transform: uppercase;
 }
 
+.lobby-code-field,
+.lobby-code-field input {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .lobby-code-field input:focus {
   outline: 2px solid var(--color-primary-light);
   outline-offset: 0;
+}
+
+.lobby-ask {
+  width: 100%;
 }
 
 .lobby-join-form .ui-pill-btn {
