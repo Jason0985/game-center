@@ -63,6 +63,7 @@ import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
 import { DurakGameView } from '../durak/durak-game';
 import { RouletteGameView } from '../roulette/roulette-game';
+import { openChipRanking } from '../table/chip-ranking';
 import { openChipShare } from '../table/chip-share';
 import { CHIP_MIN, injectChipRefill, refillClock } from '../table/chip-refill';
 import { supabase } from '../../../supabase.client';
@@ -327,6 +328,10 @@ export class Lobby {
   goAway(refillAt: string | null): void {
     this.refillAt.set(refillAt);
     this.away.set(true);
+  }
+
+  showRanking(): void {
+    openChipRanking(this.dialog);
   }
 
   shareChips(): void {

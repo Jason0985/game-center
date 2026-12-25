@@ -1556,6 +1556,8 @@ button.ui-row:active {
 .ui-search {
   display: flex;
   flex: 1;
+  // Das Eingabefeld darf schrumpfen, sonst schiebt es Knöpfe daneben über den Rand
+  min-width: 0;
   align-items: center;
   gap: 6px;
   min-height: 42px;

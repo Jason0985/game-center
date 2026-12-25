@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.17',
+  version: '6.18',
   highlights: [
+    {
+      icon: 'emoji_events',
+      tile: 'var(--tile-orange)',
+      title: 'Chip-Rangliste',
+      text: 'Wer hat die meisten Chips? Deinen Platz siehst du auf Home, im Profil und am Tisch im Menü ⋮.',
+      link: '/multiplayer',
+    },
     {
       icon: 'screen_rotation',
       tile: 'var(--tile-blue)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-green)',
       title: 'Rennbahn beim Roulette',
       text: 'Nachbarn und Serien setzt du mit einem Tipp. Gedrückt halten zeigt vorher, was gesetzt wird.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'toll',
-      tile: 'var(--tile-orange)',
-      title: 'Chips nach Guthaben',
-      text: 'Die Chips in Blackjack und Roulette wachsen mit deinem Guthaben. Eigene Werte stellst du ganz rechts ein.',
       link: '/multiplayer',
     },
   ],

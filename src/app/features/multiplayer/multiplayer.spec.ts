@@ -87,6 +87,8 @@ describe('Multiplayer', () => {
             hasSession: computed(() => authUser() !== null),
             isGuest: computed(() => authUser()?.is_anonymous === true),
             isLoggedIn: computed(() => !!authUser() && !authUser()?.is_anonymous),
+            // Ohne Profil lädt die Kachel „Chip-Rangliste“ nichts
+            user: signal(null),
             displayName: signal('Alex'),
           },
         },

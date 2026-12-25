@@ -126,6 +126,18 @@
   }
 
   <mat-menu #menu="matMenu" class="game-menu" xPosition="before">
+    @if (topItem(); as item) {
+      <button mat-menu-item type="button" (click)="menuItem.emit(item.id)">
+        <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
+        <span class="game-menu-text">
+          {{ item.label }}
+          @if (item.sub) {
+            <span class="game-menu-sub">{{ item.sub }}</span>
+          }
+        </span>
+      </button>
+      <div class="game-menu-divider" role="separator"></div>
+    }
     @if (isHost()) {
       <div class="game-menu-section">Host</div>
       @if (hasGame()) {
