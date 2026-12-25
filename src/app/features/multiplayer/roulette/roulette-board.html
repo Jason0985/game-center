@@ -218,7 +218,7 @@
       </div>
     } @else {
       <div class="chip-row" role="radiogroup" aria-label="Chip">
-        @for (c of chips; track c.value) {
+        @for (c of picks.chips(); track c.value) {
           <button
             type="button"
             role="radio"
@@ -231,6 +231,9 @@
             <span>{{ shortAmount(c.value) }}</span>
           </button>
         }
+        <button type="button" class="chip-edit" aria-label="Chips anpassen" (click)="picks.edit()">
+          <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+        </button>
       </div>
       <div class="actions">
         <button

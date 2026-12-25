@@ -21,9 +21,13 @@ interface ChipPlayer {
   refill_at: string | null;
 }
 
-// Verbleibende Wartezeit („12:34“)
-export const refillClock = (refillAt: string, now: number): string =>
-  formatClock(Math.max(0, Math.ceil((Date.parse(refillAt) - now) / 1000)));
+// Verbleibende Wartezeit („12:34“, ab einer Stunde „5:12:34“)
+export function refillClock(refillAt: string, now: number): string {
+  const seconds = Math.max(0, Math.ceil((Date.parse(refillAt) - now) / 1000));
+  if (seconds < 3600) return formatClock(seconds);
+  const rest = formatClock(seconds % 3600).padStart(5, '0');
+  return `${Math.floor(seconds / 3600)}:${rest}`;
+}
 
 export const refillTime = (refillAt: string): string =>
   new Date(refillAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });

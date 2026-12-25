@@ -2,6 +2,7 @@
 // (supabase/migrations/20260918220000_core_schema.sql); hier wird nur gespiegelt, was für
 // Anzeige und Knöpfe nötig ist.
 
+import { Chip, CHIP_SCALE, chipColor } from '../table/chips';
 import { TableLayout } from '../table/table.model';
 
 // Rang + Farbe: 'AS', '10H', 'KD' (S Pik, H Herz, D Karo, C Kreuz)
@@ -105,13 +106,6 @@ export const START_MONEY_DEFAULT = 1000;
 export const BET_WINDOW_S = 20;
 export const TURN_S = 30;
 
-// Chips (Karten.dc): Wert und Farbe, kleinster zuerst
-export const CHIPS = [
-  { value: 10, color: 'var(--tile-pink)' },
-  { value: 25, color: 'var(--tile-green)' },
-  { value: 100, color: 'var(--tile-blue)' },
-  { value: 500, color: 'var(--tile-purple)' },
-] as const;
 const MAX_STACK = 6;
 
 // Kurzregeln für das ⋮-Menü im Spiel und die Lobby
@@ -121,7 +115,7 @@ export const BLACKJACK_RULES = [
   'Der Dealer zieht bis 16 und steht auf allen 17. Unentschieden: Einsatz zurück.',
   'Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: zwei gleichwertige Karten werden zwei Hände (einmal pro Runde; geteilte Asse bekommen je nur eine Karte).',
   'Einsatz ab 10, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt nach 30 Minuten 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -187,10 +181,10 @@ export function canSplit(hands: readonly BjHand[], balance: number): boolean {
 }
 
 // Chips eines Betrags, gierig von groß nach klein, höchstens 6; unterster zuerst
-export function chipStack(amount: number): (typeof CHIPS)[number][] {
-  const chips: (typeof CHIPS)[number][] = [];
+export function chipStack(amount: number): Chip[] {
+  const chips: Chip[] = [];
   let rest = amount;
-  for (const chip of [...CHIPS].reverse()) {
+  for (const chip of [...CHIP_SCALE].reverse()) {
     while (rest >= chip.value && chips.length < MAX_STACK) {
       chips.push(chip);
       rest -= chip.value;
@@ -198,10 +192,6 @@ export function chipStack(amount: number): (typeof CHIPS)[number][] {
   }
   return chips.reverse();
 }
-
-// Farbe des größten Chips im Betrag (Punkt neben "✓ 50")
-export const chipColor = (amount: number): string =>
-  [...CHIPS].reverse().find((chip) => chip.value <= amount)?.color ?? CHIPS[0].color;
 
 const moneyFormat = new Intl.NumberFormat('de-DE');
 export const formatMoney = (amount: number): string => moneyFormat.format(amount);
@@ -306,7 +296,7 @@ export function describeEvent(
       // Ohne Platz: ältere Spiele endeten damit
       return event.seat === undefined
         ? 'Niemand kann mehr setzen – Spielende'
-        : `${verb('bist', 'ist')} pleite – neue Chips in 30 Minuten`;
+        : `${verb('bist', 'ist')} pleite – neue Chips um 0 Uhr`;
     case 'refill':
       return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
   }

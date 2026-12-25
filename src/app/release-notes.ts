@@ -22,7 +22,7 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       icon: 'toll',
       tile: 'var(--tile-orange)',
       title: 'Eigene Chips',
-      text: 'Blackjack und Roulette spielst du mit deinen Konto-Chips. Bei Bankrott gibt es nach 30 Minuten 500 neue.',
+      text: 'Blackjack und Roulette spielst du mit deinen Konto-Chips. Bei Bankrott gibt es um 0 Uhr 500 neue.',
       link: '/multiplayer',
     },
     {

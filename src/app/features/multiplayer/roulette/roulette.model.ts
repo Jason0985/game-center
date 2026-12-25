@@ -2,6 +2,7 @@
 // Datenbank (supabase/migrations/20261224170000_chips_roulette.sql); hier wird gespiegelt, was
 // Tableau, Kessel und Meldungen brauchen.
 
+import { CHIP_MIN } from '../table/chip-refill';
 import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 
 // Schlüssel wie in _roulette_numbers: n:17, s:17-20, t:13, c:13, l:13, doz:1, col:1, red …
@@ -62,31 +63,12 @@ const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 
 export const colorOf = (n: number): 'green' | 'red' | 'black' =>
   n === 0 ? 'green' : RED.has(n) ? 'red' : 'black';
 
-export const ROULETTE_CHIPS = [
-  { value: 10, color: 'var(--tile-pink)' },
-  { value: 25, color: 'var(--tile-green)' },
-  { value: 100, color: 'var(--tile-blue)' },
-  { value: 500, color: 'var(--tile-purple)' },
-  { value: 1000, color: 'var(--tile-orange)' },
-] as const;
-
-export const chipColor = (amount: number): string =>
-  [...ROULETTE_CHIPS].reverse().find((chip) => amount >= chip.value)?.color ??
-  ROULETTE_CHIPS[0].color;
-
-// Kurz für Chips auf dem Tableau: 50, 250, 1,2k, 15k
-export function shortAmount(amount: number): string {
-  if (amount < 1000) return String(amount);
-  const k = amount / 1000;
-  return `${k >= 10 ? Math.floor(k) : Math.floor(k * 10) / 10}k`.replace('.', ',');
-}
-
 export const ROULETTE_RULES = [
   'Europäisches Roulette mit einer Null (0–36). Alle setzen gleichzeitig und tippen „Bereit“. Gedreht wird erst, wenn alle am Tisch bereit sind – keine Zeitlimits.',
-  'Chip wählen und aufs Tableau tippen: Mitte einer Zahl = Plein (35:1), Linie zwischen zwei Zahlen = Cheval (17:1), Außenkante einer Reihe = Transversale (11:1), Kreuzung von vier Zahlen = Carré (8:1), Außenkante zwischen zwei Reihen = Sechserreihe (5:1).',
+  'Die Chips passen sich deinem Guthaben an, ganz rechts stellst du eigene Werte ein. Chip wählen und aufs Tableau tippen: Mitte einer Zahl = Plein (35:1), Linie zwischen zwei Zahlen = Cheval (17:1), Außenkante einer Reihe = Transversale (11:1), Kreuzung von vier Zahlen = Carré (8:1), Außenkante zwischen zwei Reihen = Sechserreihe (5:1).',
   'Dutzend und Kolonne zahlen 2:1. Rot/Schwarz, Gerade/Ungerade und 1–18/19–36 zahlen 1:1 – fällt die Null, verlieren sie.',
   '„Rückgängig“ nimmt den letzten Chip weg, „Nochmal“ setzt die Einsätze der letzten Runde. Nach „Bereit“ kannst du mit „Ändern“ zurück, solange noch nicht gedreht wird.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt nach 30 Minuten 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -197,7 +179,7 @@ export function insideBetPoint(key: string): { x: number; y: number } | null {
 
 // Pleite: setzt aus, beim „Bereit“ wartet niemand auf ihn
 export const isBroke = (player: Pick<RoulettePlayer, 'balance' | 'ready'>): boolean =>
-  !player.ready && player.balance < ROULETTE_CHIPS[0].value;
+  !player.ready && player.balance < CHIP_MIN;
 
 export function betLabel(key: string): string {
   const numbers = betNumbers(key) ?? [];
@@ -258,7 +240,7 @@ export function describeEvent(
           ? `${name}: Einsatz zurück`
           : `${verb('verlierst', 'verliert')} ${formatMoney(-n)}`;
     case 'broke':
-      return `${verb('bist', 'ist')} pleite – neue Chips in 30 Minuten`;
+      return `${verb('bist', 'ist')} pleite – neue Chips um 0 Uhr`;
     case 'refill':
       return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
     case 'left':

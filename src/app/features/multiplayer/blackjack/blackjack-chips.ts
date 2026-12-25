@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { chipStack, CHIPS } from './blackjack.model';
+import { chipColor, shortAmount } from '../table/chips';
+import { chipStack } from './blackjack.model';
 
 // Chipstapel eines Betrags (Einsatzfeld, fliegende Chips) bzw. ein einzelner Chip
 // (value, Chip-Knöpfe). Gestrichelter Rand, Wert im inneren Ring (Karten.dc).
@@ -9,7 +10,7 @@ import { chipStack, CHIPS } from './blackjack.model';
   template: `
     @for (chip of chips(); track $index) {
       <span class="chip" [style.background]="chip.color" [style.--i]="$index"
-        ><span class="chip-in">{{ chip.value }}</span></span
+        ><span class="chip-in">{{ shortAmount(chip.value) }}</span></span
       >
     }
   `,
@@ -60,9 +61,10 @@ export class BlackjackChips {
   readonly amount = input(0);
   readonly value = input<number | null>(null);
 
+  readonly shortAmount = shortAmount;
+
   readonly chips = computed(() => {
     const value = this.value();
-    const chip = CHIPS.find((item) => item.value === value);
-    return chip ? [chip] : chipStack(this.amount());
+    return value === null ? chipStack(this.amount()) : [{ value, color: chipColor(value) }];
   });
 }

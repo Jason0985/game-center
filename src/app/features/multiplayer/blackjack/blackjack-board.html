@@ -186,6 +186,7 @@
       </div>
       <div class="hint-box">
         <span class="hint">{{ hint() }}</span>
+        <ng-container *ngTemplateOutlet="editTpl" />
         @if (turnRing(); as tr) {
           <span class="turn-ring" role="img" [attr.aria-label]="'Noch ' + tr.left + ' Sekunden'">
             <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -221,6 +222,7 @@
             <span class="balance">{{ formatMoney(balance()) }}</span>
           </span>
           <span class="hint">{{ hint() }}</span>
+          <ng-container *ngTemplateOutlet="editTpl" />
         </div>
         <div class="actions-row" [attr.data-panel]="panel()">
           <ng-container *ngTemplateOutlet="actionsTpl" />
@@ -314,5 +316,19 @@
         {{ setLabel() }}
       </button>
     }
+  }
+</ng-template>
+
+<!-- Ganz rechts: Chipwerte selbst einstellen -->
+<ng-template #editTpl>
+  @if (panel() === 'chips') {
+    <button
+      type="button"
+      class="chip-edit ui-hit"
+      aria-label="Chips anpassen"
+      (click)="picks.edit()"
+    >
+      <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+    </button>
   }
 </ng-template>

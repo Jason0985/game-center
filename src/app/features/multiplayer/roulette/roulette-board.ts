@@ -4,6 +4,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -12,19 +13,18 @@ import {
 import { FeedbackService } from '../../../services/feedback.service';
 import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 import { AVATAR_COLORS } from '../table/table.model';
+import { CHIP_MIN } from '../table/chip-refill';
+import { chipColor, injectChipPicks, shortAmount } from '../table/chips';
 import { RouletteWheel } from './roulette-wheel';
 import {
   betLabel,
   betNumbers,
-  chipColor,
   colorOf,
   insideBetAt,
   insideBetPoint,
   isBroke,
   RouletteBets,
   RouletteGame,
-  ROULETTE_CHIPS,
-  shortAmount,
   stakeOf,
 } from './roulette.model';
 
@@ -98,7 +98,6 @@ export class RouletteBoard {
   readonly evenChances = EVEN_CHANCES;
   readonly dozens = DOZENS;
   readonly columns = COLUMNS;
-  readonly chips = ROULETTE_CHIPS;
   readonly rows = Array.from({ length: 12 }, (_, row) => [0, 1, 2].map((col) => row * 3 + col + 1));
   readonly colorOf = colorOf;
   readonly formatMoney = formatMoney;
@@ -118,7 +117,6 @@ export class RouletteBoard {
   // Gewinnzahl auf dem Tableau hervorheben, bis neu gesetzt wird
   readonly winning = signal<number | null>(null);
 
-  readonly chip = signal<number>(ROULETTE_CHIPS[0].value);
   readonly draft = signal<RouletteBets>({});
   private undoStack: { key: string; amount: number }[] = [];
   readonly message = signal<string | null>(null);
@@ -128,6 +126,23 @@ export class RouletteBoard {
   readonly me = computed(
     () => this.view()?.players.find((player) => player.user_id === this.userId()) ?? null,
   );
+  // Guthaben mit den Einsätzen auf dem Tisch: Beim Setzen wechseln die Chips nicht
+  private readonly wealth = computed(() => {
+    const me = this.me();
+    return me ? me.balance + stakeOf(me.bets) : 0;
+  });
+  readonly picks = injectChipPicks({
+    game: 'roulette',
+    count: 5,
+    limit: this.wealth,
+    balance: this.wealth,
+  });
+  // Gewählter Chip; gibt es ihn nicht mehr, der kleinste
+  readonly chip = linkedSignal<number[], number>({
+    source: () => this.picks.chips().map((chip) => chip.value),
+    computation: (values, previous) =>
+      previous && values.includes(previous.value) ? previous.value : values[0],
+  });
   readonly playing = computed(
     () => this.view()?.status === 'playing' && this.me()?.state === 'active',
   );
@@ -308,7 +323,7 @@ export class RouletteBoard {
     const amount = this.chip();
     if (amount > this.available()) {
       this.say(
-        this.available() >= ROULETTE_CHIPS[0].value
+        this.available() >= CHIP_MIN
           ? 'Nicht genug Chips – nimm einen kleineren Chip.'
           : 'Keine Chips mehr frei.',
       );
