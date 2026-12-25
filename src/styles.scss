@@ -1044,11 +1044,16 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   position: absolute;
   // Reicht bis über den Griff hinaus; das Sheet schneidet den Rest ab
   top: -80px;
-  right: -40px;
+  right: 0;
   bottom: -4px;
-  left: -40px;
+  left: 0;
   z-index: -1;
   background: var(--color-surface);
+  // Seitenrand über Schatten statt left/right: der zählt nicht als Inhalt, sonst lässt sich
+  // das Sheet nach rechts scrollen
+  box-shadow:
+    -40px 0 0 var(--color-surface),
+    40px 0 0 var(--color-surface);
   content: '';
   pointer-events: none;
 }

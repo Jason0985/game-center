@@ -167,6 +167,26 @@ describe('LobbyGameSheet', () => {
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Einstellungen');
   });
 
+  it('klappt die Regeln am Spiel auf, ohne es auszuwählen', async () => {
+    await render('uno');
+    const toggles = buttons('.rules-toggle');
+    // Alle außer dem externen Monopoly
+    expect(toggles).toHaveLength(buttons('[role="radio"]').length - 1);
+    expect(fixture.nativeElement.querySelector('details')).toBeNull();
+
+    const toggle = toggles.find((b) => b.getAttribute('aria-label') === 'Regeln für Roulette')!;
+    const panel = fixture.nativeElement.querySelector('#rules-roulette') as HTMLElement;
+    expect(panel.textContent).toContain('Europäisches Roulette');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(setGame).not.toHaveBeenCalled();
+
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('switches to Skyjo with the default settings', async () => {
     await render('nimm-6', {});
 

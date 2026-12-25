@@ -35,7 +35,7 @@ export interface LobbyGameSheetData {
   playLocal?: (settings: ImpSettings) => void;
 }
 
-// Für den Host, als Bottom-Sheet: „Spiel wählen“ (Liste und Kurzregeln) bzw. über das Zahnrad
+// Für den Host, als Bottom-Sheet: „Spiel wählen“ (Liste, Regeln je Spiel aufklappbar) bzw. über das Zahnrad
 // in der Lobby „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
 @Component({
   selector: 'app-lobby-game-sheet',
@@ -104,6 +104,35 @@ export class LobbyGameSheet {
           : this.unoRules(),
     ),
   );
+
+  // Aufgeklappte Regeln in der Spielliste; unabhängig von der Auswahl
+  readonly openRules = signal<ReadonlySet<string>>(new Set());
+
+  rulesFor(gameKey: string): readonly string[] {
+    return gameKey === this.gameKey() ? this.rules() : rulesOf(gameKey, null);
+  }
+
+  toggleRules(gameKey: string): void {
+    this.openRules.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(gameKey)) next.add(gameKey);
+      return next;
+    });
+  }
+
+  // Fertig aufgeklappt: Ragen die Regeln unten heraus, rückt das Spiel nach oben
+  showRules(event: TransitionEvent): void {
+    const panel = event.currentTarget as HTMLElement;
+    // Chrome meldet block-size als height
+    const resized = event.propertyName === 'height' || event.propertyName === 'block-size';
+    if (event.target !== panel || !resized || panel.inert) return;
+    if (panel.getBoundingClientRect().bottom <= window.innerHeight) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.parentElement?.scrollIntoView({
+      block: 'start',
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }
 
   async selectGame(gameKey: string): Promise<void> {
     if (gameKey !== this.gameKey()) await this.save(gameKey, {});
