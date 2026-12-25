@@ -37,7 +37,7 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-orange)',
       title: 'Chip-Rangliste',
       text: 'Wer hat die meisten Chips? Deinen Platz siehst du auf Home, im Profil und am Tisch im Menü ⋮.',
-      link: '/multiplayer',
+      link: '/profile',
     },
   ],
 };
