@@ -9,6 +9,124 @@
       <h1 class="ui-large-title">Statistik</h1>
     </header>
 
+    <!-- Chips aus Blackjack und Roulette, auch ohne beendetes Spiel -->
+    <ng-template #chipSection>
+      @if (chips(); as c) {
+        <section class="ui-section" aria-labelledby="stats-chips-title">
+          <h2 id="stats-chips-title" class="ui-section-title">Chips</h2>
+          @if (c.rounds) {
+            <div class="ui-group stats-chips-sum">
+              <div class="ui-stat-row">
+                <div class="ui-stat">
+                  <strong class="stats-plus">{{ short(c.won) }}</strong>
+                  <span>Gewonnen</span>
+                </div>
+                <div class="ui-stat">
+                  <strong class="stats-minus">{{ short(c.lost) }}</strong>
+                  <span>Verloren</span>
+                </div>
+                <div class="ui-stat">
+                  <strong>{{ signed(c.net) }}</strong>
+                  <span>Bilanz</span>
+                </div>
+              </div>
+            </div>
+          }
+          <div class="ui-group ui-group--icons">
+            @if (c.rounds) {
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-green)">
+                  <mat-icon aria-hidden="true">trending_up</mat-icon>
+                </span>
+                <span class="ui-row-text"><span class="ui-row-title">Beste Runde</span></span>
+                <span class="ui-row-value">{{
+                  c.best_round ? '+' + short(c.best_round) : '–'
+                }}</span>
+              </div>
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-pink)">
+                  <mat-icon aria-hidden="true">trending_down</mat-icon>
+                </span>
+                <span class="ui-row-text"
+                  ><span class="ui-row-title">Schlechteste Runde</span></span
+                >
+                <span class="ui-row-value">{{
+                  c.worst_round ? '−' + short(c.worst_round) : '–'
+                }}</span>
+              </div>
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-blue)">
+                  <mat-icon aria-hidden="true">toll</mat-icon>
+                </span>
+                <span class="ui-row-text"><span class="ui-row-title">Höchster Einsatz</span></span>
+                <span class="ui-row-value">{{ short(c.max_stake) }}</span>
+              </div>
+            }
+            <div class="ui-row">
+              <span class="ui-row-icon" style="--tile: var(--tile-purple)">
+                <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+              </span>
+              <span class="ui-row-text"
+                ><span class="ui-row-title">Höchster Kontostand</span
+                ><span class="ui-row-sub">Jetzt {{ short(c.account.balance) }}</span></span
+              >
+              <span class="ui-row-value">{{ short(c.account.peak) }}</span>
+            </div>
+            @for (game of c.perGame; track game.game_key) {
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-orange)">
+                  <mat-icon aria-hidden="true">{{ gameInfo(game.game_key)?.icon }}</mat-icon>
+                </span>
+                <span class="ui-row-text">
+                  <span class="ui-row-title">{{ gameInfo(game.game_key)?.name }}</span>
+                  <span class="ui-row-sub">
+                    {{ money(game.rounds) }} {{ game.rounds === 1 ? 'Runde' : 'Runden' }} ·
+                    {{ percent(game.rounds_won / game.rounds) }} gewonnen
+                  </span>
+                </span>
+                <span class="ui-row-value">{{ signed(game.net) }}</span>
+              </div>
+            }
+            @if (c.account.refills) {
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-gray)">
+                  <mat-icon aria-hidden="true">replay</mat-icon>
+                </span>
+                <span class="ui-row-text"><span class="ui-row-title">Pleite gegangen</span></span>
+                <span class="ui-row-value">{{ c.account.refills }}×</span>
+              </div>
+            }
+            @if (c.account.gifts_sent || c.account.gifts_received) {
+              <div class="ui-row">
+                <span class="ui-row-icon" style="--tile: var(--tile-pink)">
+                  <mat-icon aria-hidden="true">redeem</mat-icon>
+                </span>
+                <span class="ui-row-text"
+                  ><span class="ui-row-title">Geschenke</span
+                  ><span class="ui-row-sub"
+                    >{{ short(c.account.gifts_received) }} bekommen ·
+                    {{ short(c.account.gifts_sent) }} verschenkt</span
+                  ></span
+                >
+                <span class="ui-row-value">{{
+                  signed(c.account.gifts_received - c.account.gifts_sent)
+                }}</span>
+              </div>
+            }
+          </div>
+          <p class="stats-chips-note">
+            @if (c.rounds) {
+              Gezählt seit dem 25. Dezember 2026. Der eigene Einsatz ist bei Gewinnen schon
+              abgezogen.
+            } @else {
+              Ab deiner nächsten Runde Blackjack oder Roulette siehst du hier auch Gewinne und
+              Verluste.
+            }
+          </p>
+        </section>
+      }
+    </ng-template>
+
     @if (session.initialized() && !session.isLoggedIn()) {
       <div class="ui-group ui-empty">
         <mat-icon aria-hidden="true">insights</mat-icon>
@@ -48,6 +166,7 @@
         </p>
         <a class="ui-btn" routerLink="/multiplayer">Online spielen</a>
       </div>
+      <ng-container [ngTemplateOutlet]="chipSection" />
     } @else {
       @let s = stats();
       <div class="ui-group" aria-label="Überblick">
@@ -121,6 +240,8 @@
           }
         </div>
       </section>
+
+      <ng-container [ngTemplateOutlet]="chipSection" />
 
       <section class="ui-section" aria-labelledby="stats-games-title">
         <h2 id="stats-games-title" class="ui-section-title">Nach Spiel</h2>

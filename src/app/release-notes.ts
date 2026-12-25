@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.18',
+  version: '6.19',
   highlights: [
+    {
+      icon: 'query_stats',
+      tile: 'var(--tile-purple)',
+      title: 'Chip-Statistik',
+      text: 'Gewinne, Verluste, beste Runde und höchster Kontostand stehen jetzt in deiner Statistik.',
+      link: '/profile/stats',
+    },
     {
       icon: 'emoji_events',
       tile: 'var(--tile-orange)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-pink)',
       title: 'Chips schenken',
       text: 'Schenke Freunden und Mitspielern Chips oder bitte sie darum, zum Beispiel wenn du pleite bist.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'track_changes',
-      tile: 'var(--tile-green)',
-      title: 'Rennbahn beim Roulette',
-      text: 'Nachbarn und Serien setzt du mit einem Tipp. Gedrückt halten zeigt vorher, was gesetzt wird.',
       link: '/multiplayer',
     },
   ],
