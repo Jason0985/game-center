@@ -14,6 +14,7 @@ import { NotificationItem } from './notification.model';
 import { notificationLook } from './notification-types';
 import { SystemNotificationDialog } from './system-notification-dialog';
 import { LobbySwitch } from '../multiplayer/lobby-switch';
+import { chipText } from '../multiplayer/table/chip-share';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
 import { SkeletonRows } from '../../ui/skeleton-rows';
 import { NotificationsPanel } from '../../services/notifications-panel.service';
@@ -187,6 +188,44 @@ export class Notifications {
         icon: 'info',
         title: 'Die Lobby gibt es nicht mehr.',
       });
+    }
+  }
+
+  // Schenken schickt genau den erbetenen Betrag, Ablehnen entfernt nur die Anfrage
+  async respondToChipRequest(notification: NotificationItem, accept: boolean): Promise<void> {
+    if (this.respondingIds().has(notification.id)) return;
+    if (!accept) {
+      const result = await this.notificationsService.dismiss(notification.id);
+      if (!result.ok) this.appErrors.report(result.message);
+      return;
+    }
+
+    const amount = chipText(Number(notification.related_id));
+    const confirmed = await firstValueFrom(
+      this.dialog
+        .open<ConfirmationDialog, ConfirmationDialogData, boolean>(ConfirmationDialog, {
+          data: {
+            title: `${amount} Chips schenken?`,
+            message: `${notification.sender_name} bekommt sie sofort. Das lässt sich nicht rückgängig machen.`,
+            confirmLabel: 'Schenken',
+            icon: 'redeem',
+            friendly: true,
+          },
+        })
+        .afterClosed(),
+    );
+    if (!confirmed) return;
+
+    const result = await this.whileResponding(notification.id, () =>
+      this.lobbyService.acceptChipRequest(notification.id),
+    );
+    void this.notificationsService.reload();
+    if (!result.ok) this.appErrors.report(result.message);
+    else {
+      this.toastService.success(
+        'Chips verschenkt',
+        `${notification.sender_name} bekommt ${amount} Chips von dir.`,
+      );
     }
   }
 

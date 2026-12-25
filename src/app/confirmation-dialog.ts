@@ -8,6 +8,8 @@ export interface ConfirmationDialogData {
   message: string;
   confirmLabel?: string;
   icon?: string;
+  // Nichts Gefährliches (z. B. Schenken): normale Farbe statt Rot
+  friendly?: boolean;
 }
 
 @Component({

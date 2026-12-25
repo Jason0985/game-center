@@ -38,12 +38,16 @@ export type BjEventType =
   | 'left'
   | 'end'
   | 'broke'
-  | 'refill';
+  | 'refill'
+  | 'gift'
+  | 'gave';
 
 // Die verdeckte Dealerkarte steht erst beim Aufdecken (reveal) im Verlauf
 export interface BjEvent {
   t: BjEventType;
   seat?: number;
+  // gift: Platz des Schenkenden, wenn er am selben Tisch sitzt
+  from?: number;
   hand?: number;
   card?: BjCard;
   // split: je Hand die neue Karte
@@ -115,7 +119,7 @@ export const BLACKJACK_RULES = [
   'Der Dealer zieht bis 16 und steht auf allen 17. Unentschieden: Einsatz zurück.',
   'Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: zwei gleichwertige Karten werden zwei Hände (einmal pro Runde; geteilte Asse bekommen je nur eine Karte).',
   'Einsatz ab 10, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -299,6 +303,13 @@ export function describeEvent(
         : `${verb('bist', 'ist')} pleite – neue Chips um 0 Uhr`;
     case 'refill':
       return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
+    case 'gift': {
+      const from = players.find((p) => p.seat === event.from)?.name;
+      const giver = event.from !== undefined && event.from === mySeat ? 'dir' : from;
+      return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} Chips ${giver ? `von ${giver} ` : ''}geschenkt`;
+    }
+    case 'gave':
+      return `${verb('verschenkst', 'verschenkt')} ${formatMoney(n)} Chips`;
   }
 }
 
@@ -340,6 +351,9 @@ export function eventIcon(event: BjEvent): { icon: string; color: string } {
       return { icon: 'hourglass_top', color: 'var(--table-danger)' };
     case 'refill':
       return { icon: 'paid', color: 'var(--table-gold)' };
+    case 'gift':
+    case 'gave':
+      return { icon: 'redeem', color: 'var(--table-gold)' };
   }
 }
 

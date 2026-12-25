@@ -9,9 +9,10 @@ import {
   provideRouter,
   Router,
 } from '@angular/router';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { EMPTY, BehaviorSubject, of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { SessionService } from '../../../services/session.service';
+import { NotificationsService } from '../../../services/notifications.service';
 import { ToastService } from '../../../services/toast.service';
 import { AppErrorService } from '../../../services/app-error.service';
 import { HeaderChatService } from '../../../services/header-chat.service';
@@ -165,6 +166,7 @@ describe('Lobby', () => {
         { provide: MatDialog, useValue: dialog },
         { provide: MatBottomSheet, useValue: bottomSheet },
         { provide: ToastService, useValue: toast },
+        { provide: NotificationsService, useValue: { incoming: EMPTY } },
         { provide: AppErrorService, useValue: appErrors },
       ],
     }).compileComponents();

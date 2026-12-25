@@ -12,6 +12,8 @@
   [finished]="game()?.status === 'finished'"
   endHint="Zum Endstand"
   [rules]="rules"
+  [menuItems]="menuItems()"
+  (menuItem)="shareChips()"
   [lastEvent]="lastEvent()"
   [historyNew]="historyNew()"
   (skip)="skip(game()!)"

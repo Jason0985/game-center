@@ -176,6 +176,14 @@ export class MultiplayerLobbyService {
     return error ? lobbyFailure('Einladung konnte nicht gesendet werden.', error) : { ok: true };
   }
 
+  // Um Chips gebeten worden: genau diesen Betrag schenken
+  async acceptChipRequest(notificationId: string): Promise<ActionResult> {
+    const { error } = await supabase.rpc('accept_chip_request', {
+      p_notification_id: notificationId,
+    });
+    return error ? lobbyFailure('Chips konnten nicht verschenkt werden.', error) : { ok: true };
+  }
+
   // value null = Lobby gibt es nicht mehr (Einladung wurde entfernt)
   async acceptInvite(notificationId: string): Promise<LobbyResult<string | null>> {
     const { data, error } = await supabase.rpc('accept_lobby_invite', {

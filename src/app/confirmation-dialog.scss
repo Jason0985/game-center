@@ -26,3 +26,7 @@ mat-dialog-actions {
   background-color: var(--color-danger-strong) !important;
   color: var(--color-white) !important;
 }
+
+[mat-dialog-title] mat-icon.friendly {
+  color: var(--color-primary-light);
+}

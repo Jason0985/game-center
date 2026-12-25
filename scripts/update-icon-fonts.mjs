@@ -70,6 +70,7 @@ const ROUNDED_SYMBOLS = [
   'pets',
   'play_arrow',
   'psychology',
+  'redeem',
   'refresh',
   'replay',
   'science',

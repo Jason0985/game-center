@@ -33,6 +33,18 @@ const PUSH_TYPES: { type: PushType; title: string; sub: string; tile: string }[]
     tile: 'var(--tile-green)',
   },
   {
+    type: 'chip_request',
+    title: 'Bitten um Chips',
+    sub: 'Jemand möchte Chips von dir',
+    tile: 'var(--tile-orange)',
+  },
+  {
+    type: 'chip_gift',
+    title: 'Geschenkte Chips',
+    sub: 'Jemand schenkt dir Chips',
+    tile: 'var(--tile-green)',
+  },
+  {
     type: 'system_info',
     title: 'Neuigkeiten',
     sub: 'Infos rund um das Game Center',

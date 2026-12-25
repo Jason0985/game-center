@@ -1,6 +1,6 @@
 <h2 mat-dialog-title>
   @if (data.icon) {
-    <mat-icon aria-hidden="true">{{ data.icon }}</mat-icon>
+    <mat-icon [class.friendly]="data.friendly" aria-hidden="true">{{ data.icon }}</mat-icon>
   }
   {{ data.title }}
 </h2>
@@ -9,7 +9,7 @@
 
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="cancel()">Abbrechen</button>
-  <button mat-flat-button class="confirm-button" type="button" (click)="confirm()">
+  <button mat-flat-button [class.confirm-button]="!data.friendly" type="button" (click)="confirm()">
     {{ data.confirmLabel ?? 'Beenden' }}
   </button>
 </mat-dialog-actions>

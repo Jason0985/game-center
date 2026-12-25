@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { injectBroke } from '../table/chip-refill';
-import { GameStage } from '../table/game-stage';
+import { openChipShare } from '../table/chip-share';
+import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { RouletteBoard } from './roulette-board';
 import { RouletteFinal } from './roulette-final';
@@ -37,6 +39,8 @@ const FINAL_DELAY_MS = 1500;
       [finished]="game()?.status === 'finished'"
       endHint="Offene Einsätze gehen zurück · zum Endstand"
       [rules]="rules"
+      [menuItems]="menuItems()"
+      (menuItem)="shareChips()"
       [lastEvent]="lastEvent()"
       [historyNew]="historyNew()"
       (endGame)="table.endGame(game()!)"
@@ -71,10 +75,12 @@ const FINAL_DELAY_MS = 1500;
 })
 export class RouletteGameView {
   private readonly roulette = inject(RouletteService);
+  private readonly dialog = inject(MatDialog);
 
   readonly lobbyId = input.required<string>();
   readonly hostUserId = input.required<string>();
   readonly userId = input.required<string>();
+  readonly isGuest = input(false);
   readonly returned = output<void>();
   readonly leave = output<boolean>();
   // Pleite zurück in die Lobby, während das Spiel weiterläuft; Wert: wann es neue Chips gibt
@@ -106,10 +112,24 @@ export class RouletteGameView {
     game: this.game,
     userId: this.userId,
     now: this.table.now,
+    guest: this.isGuest,
     reload: () => void this.table.load(),
     toLobby: () => void this.toLobby(),
   });
   readonly rules = { title: 'Roulette – Regeln', rules: ROULETTE_RULES };
+
+  readonly menuItems = computed((): GameMenuItem[] =>
+    this.isGuest()
+      ? []
+      : [
+          {
+            id: 'chips',
+            icon: 'redeem',
+            label: 'Chips schenken',
+            sub: 'Oder jemanden darum bitten',
+          },
+        ],
+  );
 
   readonly subtitle = computed(() => {
     const game = this.game();
@@ -149,6 +169,10 @@ export class RouletteGameView {
       return;
     }
     if (await this.table.run(() => this.roulette.endGame(game.id))) await this.table.backToLobby();
+  }
+
+  shareChips(): void {
+    openChipShare(this.dialog, { mode: 'give' });
   }
 
   openHistory(): void {

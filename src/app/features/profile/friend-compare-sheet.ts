@@ -1,9 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { FriendsService, HeadToHead } from '../../services/friends.service';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 import { gameOf } from '../multiplayer/lobby.model';
+import { openChipShare } from '../multiplayer/table/chip-share';
 
 export interface FriendCompareSheetData {
   friendId: string;
@@ -51,6 +53,8 @@ const dayFormat = new Intl.DateTimeFormat('de-DE', {
         <span class="who">{{ data.name }}</span>
       </span>
     </div>
+
+    <button type="button" class="ui-pill-btn gift" (click)="giveChips()">Chips schenken</button>
 
     @if (loading()) {
       <p class="message">Vergleich wird geladen …</p>
@@ -159,6 +163,10 @@ const dayFormat = new Intl.DateTimeFormat('de-DE', {
     .score span {
       color: var(--color-text-muted);
     }
+    .gift {
+      align-self: center;
+      flex: none;
+    }
     .message,
     .summary,
     .hint {
@@ -225,6 +233,7 @@ export class FriendCompareSheet {
   private readonly friends = inject(FriendsService);
   readonly data = inject<FriendCompareSheetData>(MAT_BOTTOM_SHEET_DATA);
   readonly sheet = inject(MatBottomSheetRef);
+  private readonly dialog = inject(MatDialog);
 
   readonly h2h = signal<HeadToHead | null>(null);
   readonly loading = signal(true);
@@ -249,6 +258,10 @@ export class FriendCompareSheet {
     const last = this.h2h()?.last_played;
     return last ? dayFormat.format(new Date(last)) : null;
   });
+
+  giveChips(): void {
+    openChipShare(this.dialog, { mode: 'give', userId: this.data.friendId });
+  }
 
   constructor() {
     void this.friends.headToHead(this.data.friendId).then((result) => {
