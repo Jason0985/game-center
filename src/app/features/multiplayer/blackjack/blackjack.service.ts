@@ -10,7 +10,7 @@ import { BjAction, BjGame, BjHand, BjPlayer } from './blackjack.model';
 const GAME_COLUMNS =
   'id, status, phase, seat_count, start_money, round_no, turn_seat, turn_hand, dealer_cards,' +
   ' dealer_hole, shoe_count, first_bet_at, last_events, round_log, waiting_since,' +
-  ' blackjack_players(user_id, seat, state, balance, start_balance, refilled, bet, last_bet,' +
+  ' blackjack_players(user_id, seat, state, balance, start_balance, refilled, refill_at, bet, last_bet,' +
   ' blackjack_hands(hand_no, cards, bet, doubled, state, result, payout))';
 
 type PlayerRow = Omit<BjPlayer, 'name' | 'hands'> & { blackjack_hands: BjHand[] };

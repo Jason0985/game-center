@@ -621,6 +621,7 @@ button.lobby-card:disabled {
 // Hinweis bei Glücksspielen: eigene Konto-Chips bzw. Gast ohne Speichern
 .lobby-chips {
   display: flex;
+  flex-wrap: nowrap;
   align-items: flex-start;
   gap: 12px;
   box-sizing: border-box;
@@ -633,6 +634,10 @@ button.lobby-card:disabled {
 .lobby-chips mat-icon {
   flex: none;
   color: var(--table-gold, #f6c445);
+}
+
+.lobby-refill {
+  font-variant-numeric: tabular-nums;
 }
 
 .lobby-chips p {

@@ -10,7 +10,7 @@ import { RouletteBets, RouletteGame, RoulettePlayer } from './roulette.model';
 const GAME_COLUMNS =
   'id, status, seat_count, round_no, last_number, history, last_events, round_log, turn_seat,' +
   ' waiting_since,' +
-  ' roulette_players(user_id, seat, state, balance, start_balance, refilled, ready, bets,' +
+  ' roulette_players(user_id, seat, state, balance, start_balance, refilled, refill_at, ready, bets,' +
   ' last_bets, last_stake, last_payout)';
 
 type GameRow = Omit<RouletteGame, 'players'> & {

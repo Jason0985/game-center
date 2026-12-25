@@ -7,7 +7,7 @@ import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 // Schlüssel wie in _roulette_numbers: n:17, s:17-20, t:13, c:13, l:13, doz:1, col:1, red …
 export type RouletteBets = Record<string, number>;
 
-export type RouletteEventType = 'ready' | 'spin' | 'result' | 'refill' | 'left' | 'end';
+export type RouletteEventType = 'ready' | 'spin' | 'result' | 'broke' | 'refill' | 'left' | 'end';
 
 export interface RouletteEvent {
   t: RouletteEventType;
@@ -26,6 +26,8 @@ export interface RoulettePlayer {
   balance: number;
   start_balance: number;
   refilled: number;
+  // Pleite: ab dann gibt es 500 neue Chips
+  refill_at: string | null;
   ready: boolean;
   bets: RouletteBets;
   last_bets: RouletteBets;
@@ -84,7 +86,7 @@ export const ROULETTE_RULES = [
   'Chip wählen und aufs Tableau tippen: Mitte einer Zahl = Plein (35:1), Linie zwischen zwei Zahlen = Cheval (17:1), Außenkante einer Reihe = Transversale (11:1), Kreuzung von vier Zahlen = Carré (8:1), Außenkante zwischen zwei Reihen = Sechserreihe (5:1).',
   'Dutzend und Kolonne zahlen 2:1. Rot/Schwarz, Gerade/Ungerade und 1–18/19–36 zahlen 1:1 – fällt die Null, verlieren sie.',
   '„Rückgängig“ nimmt den letzten Chip weg, „Nochmal“ setzt die Einsätze der letzten Runde. Nach „Bereit“ kannst du mit „Ändern“ zurück, solange noch nicht gedreht wird.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite und bekommt 500 Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt nach 30 Minuten 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -193,6 +195,10 @@ export function insideBetPoint(key: string): { x: number; y: number } | null {
   };
 }
 
+// Pleite: setzt aus, beim „Bereit“ wartet niemand auf ihn
+export const isBroke = (player: Pick<RoulettePlayer, 'balance' | 'ready'>): boolean =>
+  !player.ready && player.balance < ROULETTE_CHIPS[0].value;
+
 export function betLabel(key: string): string {
   const numbers = betNumbers(key) ?? [];
   const names: Record<string, string> = {
@@ -251,8 +257,10 @@ export function describeEvent(
         : n === 0
           ? `${name}: Einsatz zurück`
           : `${verb('verlierst', 'verliert')} ${formatMoney(-n)}`;
+    case 'broke':
+      return `${verb('bist', 'ist')} pleite – neue Chips in 30 Minuten`;
     case 'refill':
-      return `${verb('bist', 'ist')} pleite und ${me ? 'bekommst' : 'bekommt'} ${formatMoney(n)} Chips`;
+      return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
     case 'left':
       return `${name} hat das Spiel verlassen`;
     case 'end':
@@ -272,6 +280,8 @@ export function eventIcon(event: RouletteEvent): { icon: string; color: string }
       return (event.n ?? 0) > 0
         ? { icon: 'emoji_events', color: 'var(--table-gold)' }
         : { icon: 'block', color: 'var(--table-danger)' };
+    case 'broke':
+      return { icon: 'hourglass_top', color: 'var(--table-danger)' };
     case 'refill':
       return { icon: 'paid', color: 'var(--table-gold)' };
     case 'left':

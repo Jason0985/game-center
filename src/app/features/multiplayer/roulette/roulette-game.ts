@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { injectBroke } from '../table/chip-refill';
 import { GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { RouletteBoard } from './roulette-board';
@@ -7,6 +8,7 @@ import { RouletteService } from './roulette.service';
 import {
   describeEvent,
   eventIcon,
+  isBroke,
   RouletteBets,
   RouletteEvent,
   RouletteGame,
@@ -57,7 +59,10 @@ const FINAL_DELAY_MS = 1500;
             [userId]="userId()"
             [busy]="busy() || g.status !== 'playing'"
             (ready)="ready(g, $event)"
+            [refillIn]="broke.refillIn()"
             (unready)="unready(g)"
+            (broke)="broke.show()"
+            (toLobby)="toLobby()"
           />
         }
       }
@@ -72,6 +77,8 @@ export class RouletteGameView {
   readonly userId = input.required<string>();
   readonly returned = output<void>();
   readonly leave = output<boolean>();
+  // Pleite zurück in die Lobby, während das Spiel weiterläuft; Wert: wann es neue Chips gibt
+  readonly away = output<string | null>();
 
   readonly table = injectTableGame<RouletteGame>({
     service: this.roulette,
@@ -93,13 +100,22 @@ export class RouletteGameView {
     computed(() => this.game()?.status ?? null),
     FINAL_DELAY_MS,
   );
+  // Pleite: Fenster, Wartezeit und Auffüllen. Allein endet das Spiel gleich, sonst geht nur man
+  // selbst in die Lobby und die anderen spielen weiter.
+  readonly broke = injectBroke({
+    game: this.game,
+    userId: this.userId,
+    now: this.table.now,
+    reload: () => void this.table.load(),
+    toLobby: () => void this.toLobby(),
+  });
   readonly rules = { title: 'Roulette – Regeln', rules: ROULETTE_RULES };
 
   readonly subtitle = computed(() => {
     const game = this.game();
     if (!game) return null;
     if (game.status === 'finished') return 'Spiel beendet';
-    const active = game.players.filter((player) => player.state === 'active');
+    const active = game.players.filter((player) => player.state === 'active' && !isBroke(player));
     const ready = active.filter((player) => player.ready).length;
     return `Dreh ${game.round_no} · ${ready}/${active.length} bereit`;
   });
@@ -123,6 +139,16 @@ export class RouletteGameView {
 
   async unready(game: RouletteGame): Promise<void> {
     await this.table.run(() => this.roulette.unready(game));
+  }
+
+  async toLobby(): Promise<void> {
+    const game = this.game();
+    if (!game) return;
+    if (!this.isHost() || this.playerCount() > 1) {
+      this.away.emit(this.broke.refillAt());
+      return;
+    }
+    if (await this.table.run(() => this.roulette.endGame(game.id))) await this.table.backToLobby();
   }
 
   openHistory(): void {

@@ -292,6 +292,11 @@
   margin-top: 8px;
 }
 
+.actions-row[data-panel='broke'] {
+  display: grid;
+  margin-top: 8px;
+}
+
 .actions-row[data-panel='chips'] {
   display: flex;
   align-items: center;

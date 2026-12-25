@@ -20,6 +20,7 @@ import {
   colorOf,
   insideBetAt,
   insideBetPoint,
+  isBroke,
   RouletteBets,
   RouletteGame,
   ROULETTE_CHIPS,
@@ -85,9 +86,14 @@ export class RouletteBoard {
   readonly game = input.required<RouletteGame>();
   readonly userId = input.required<string>();
   readonly busy = input(false);
+  // Pleite: Zeit bis zu den neuen Chips
+  readonly refillIn = input<string | null>(null);
 
   readonly ready = output<RouletteBets>();
   readonly unready = output<void>();
+  // Pleite und die Runde ist fertig angezeigt
+  readonly broke = output<void>();
+  readonly toLobby = output<void>();
 
   readonly evenChances = EVEN_CHANCES;
   readonly dozens = DOZENS;
@@ -126,6 +132,11 @@ export class RouletteBoard {
     () => this.view()?.status === 'playing' && this.me()?.state === 'active',
   );
   readonly isReady = computed(() => !!this.me()?.ready);
+  readonly isBroke = isBroke;
+  readonly meBroke = computed(() => {
+    const me = this.me();
+    return this.playing() && !!me?.refill_at && isBroke(me);
+  });
   // Was auf dem Tableau liegt: nach „Bereit“ die Einsätze vom Server, sonst der Entwurf
   readonly bets = computed<RouletteBets>(() =>
     this.isReady() ? (this.me()?.bets ?? {}) : this.draft(),
@@ -153,7 +164,11 @@ export class RouletteBoard {
   readonly waitingFor = computed(() =>
     (this.view()?.players ?? [])
       .filter(
-        (player) => player.state === 'active' && !player.ready && player.user_id !== this.userId(),
+        (player) =>
+          player.state === 'active' &&
+          !player.ready &&
+          !isBroke(player) &&
+          player.user_id !== this.userId(),
       )
       .map((player) => player.name),
   );
@@ -214,6 +229,9 @@ export class RouletteBoard {
   });
 
   constructor() {
+    effect(() => {
+      if (this.meBroke() && this.spinning() === null) this.broke.emit();
+    });
     effect(() => {
       const game = this.game();
       untracked(() => this.receive(game));

@@ -515,4 +515,20 @@ describe('Lobby', () => {
 
     expect(lobbyService.subscribeToChanges).toHaveBeenCalledTimes(1);
   });
+
+  it('lets a broke player wait in the lobby while the game goes on', async () => {
+    await render('guest', lobbyDetail({ status: 'started' }));
+    expect(component.atTable()).toBe(true);
+
+    component.goAway(new Date(Date.now() + 60_000).toISOString());
+    fixture.detectChanges();
+    expect(text()).toContain('Das Spiel läuft weiter, du setzt aus.');
+    expect(text()).not.toContain('Du bist bereit');
+
+    const back = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
+      b.textContent.includes('Zurück ins Spiel'),
+    );
+    back.click();
+    expect(component.atTable()).toBe(true);
+  });
 });

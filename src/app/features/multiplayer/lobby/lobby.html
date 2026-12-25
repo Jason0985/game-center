@@ -1,6 +1,6 @@
-<div class="lobby-root ui-page-root" [class.ui-page-root--spacious]="!started()">
+<div class="lobby-root ui-page-root" [class.ui-page-root--spacious]="!atTable()">
   <!-- Im Spiel hat der Spieltisch seinen eigenen Kopf (flip7-game, skipbo-game, uno-game, blackjack-game, nimm6-game, skyjo-game, kniffel-game, mensch-game, imposter-game, werwolf-game, durak-game, roulette-game) -->
-  @if (!started()) {
+  @if (!atTable()) {
     <div class="ui-nav-bar lobby-block">
       <a class="ui-back-link" routerLink="/multiplayer">
         <mat-icon aria-hidden="true">chevron_left</mat-icon>Lobbys
@@ -32,7 +32,17 @@
     @if (chipGame()) {
       <section class="lobby-block lobby-chips ui-fade-in" role="note">
         <mat-icon aria-hidden="true">toll</mat-icon>
-        @if (isGuest()) {
+        @if (refillIn(); as time) {
+          <p>
+            <strong>Du bist pleite.</strong>
+            @if (time === '0:00') {
+              Deine 500 neuen Chips sind da.
+            } @else {
+              500 neue Chips gibt es in <strong class="lobby-refill">{{ time }}</strong
+              >.
+            }
+          </p>
+        } @else if (isGuest()) {
           <p>
             <strong>Als Gast werden Chip-Gewinne nicht gespeichert.</strong>
             Du spielst mit 1.000 Chips nur für diese Runde. Mit Konto bleiben deine Chips erhalten.
@@ -45,7 +55,8 @@
             } @else {
               Du spielst mit deinen eigenen Chips.
             }
-            Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es 500 neue.
+            Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es nach 30 Minuten 500
+            neue.
           </p>
         }
       </section>
@@ -58,7 +69,7 @@
       <p>Lobby wird geladen …</p>
     </section>
   } @else if (lobby(); as current) {
-    @if (started()) {
+    @if (atTable()) {
       @if (current.game_key === 'skip-bo') {
         <app-skipbo-game
           [lobbyId]="lobbyId"
@@ -130,6 +141,7 @@
           [userId]="userId()!"
           (returned)="reload()"
           (leave)="leave($event)"
+          (away)="goAway($event)"
         />
       } @else if (current.game_key === 'mensch') {
         <app-mensch-game
@@ -146,6 +158,7 @@
           [userId]="userId()!"
           (returned)="reload()"
           (leave)="leave($event)"
+          (away)="goAway($event)"
         />
       } @else {
         <app-flip7-game
@@ -170,7 +183,7 @@
                 <button
                   type="button"
                   class="lobby-invite"
-                  [disabled]="busy() || members().length >= maxMembers"
+                  [disabled]="busy() || started() || members().length >= maxMembers"
                   (click)="openInvite()"
                 >
                   <mat-icon aria-hidden="true">person_add</mat-icon>Einladen
@@ -183,7 +196,7 @@
               <button
                 type="button"
                 class="lobby-game-pick"
-                [disabled]="busy()"
+                [disabled]="busy() || started()"
                 [attr.aria-label]="'Spiel wählen: ' + (game()?.name ?? 'noch keins')"
                 (click)="openGameSheet()"
               >
@@ -202,7 +215,7 @@
                 <button
                   type="button"
                   class="lobby-settings-chip ui-hit"
-                  [disabled]="busy()"
+                  [disabled]="busy() || started()"
                   [attr.aria-label]="'Einstellungen für ' + game()?.name"
                   (click)="openSettingsSheet()"
                 >
@@ -216,7 +229,7 @@
               <button
                 type="button"
                 class="lobby-card lobby-local"
-                [disabled]="busy()"
+                [disabled]="busy() || started()"
                 (click)="playLocal()"
               >
                 <mat-icon aria-hidden="true">smartphone</mat-icon>
@@ -365,7 +378,7 @@
                 }
               </li>
             }
-            @if (isHost() && code() && members().length < maxMembers) {
+            @if (isHost() && code() && !started() && members().length < maxMembers) {
               <li>
                 <button
                   type="button"
@@ -387,7 +400,13 @@
       <!-- Klebt über der Tab-Leiste, damit Bereit/Starten immer erreichbar sind -->
       <div class="lobby-dock">
         <div class="lobby-dock-inner">
-          @if (isHost()) {
+          @if (started()) {
+            <p class="lobby-status">Das Spiel läuft weiter, du setzt aus.</p>
+            <button type="button" class="ui-btn lobby-start" (click)="away.set(false)">
+              <mat-icon aria-hidden="true">play_arrow</mat-icon>
+              Zurück ins Spiel
+            </button>
+          } @else if (isHost()) {
             @if (!canStart() && status(); as hint) {
               <p class="lobby-status" aria-live="polite">{{ hint }}</p>
             }
