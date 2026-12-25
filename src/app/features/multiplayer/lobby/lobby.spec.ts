@@ -2,8 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, signal, ViewContainerRef } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  ParamMap,
+  provideRouter,
+  Router,
+} from '@angular/router';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { SessionService } from '../../../services/session.service';
 import { ToastService } from '../../../services/toast.service';
@@ -51,6 +57,7 @@ describe('Lobby', () => {
   let fixture: ComponentFixture<Lobby>;
   let component: Lobby;
   let router: Router;
+  let routeParams: BehaviorSubject<ParamMap>;
   let user: ReturnType<typeof signal<{ id: string } | null>>;
   let confirmResult: boolean;
   let dialog: { open: ReturnType<typeof vi.fn> };
@@ -102,6 +109,7 @@ describe('Lobby', () => {
   beforeEach(async () => {
     user = signal<{ id: string } | null>(null);
     confirmResult = true;
+    routeParams = new BehaviorSubject(convertToParamMap({ lobbyId: 'lobby-1' }));
     dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmResult) })) };
     bottomSheet = { open: vi.fn() };
     toast = { success: vi.fn(), show: vi.fn() };
@@ -144,7 +152,10 @@ describe('Lobby', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ lobbyId: 'lobby-1' }) } },
+          useValue: {
+            snapshot: { paramMap: convertToParamMap({ lobbyId: 'lobby-1' }) },
+            paramMap: routeParams,
+          },
         },
         { provide: SessionService, useValue: { authUser: user, isGuest: signal(false) } },
         { provide: MultiplayerLobbyService, useValue: lobbyService },
@@ -530,5 +541,15 @@ describe('Lobby', () => {
     );
     back.click();
     expect(component.atTable()).toBe(true);
+  });
+
+  it('reopens the view when another lobby is opened from here', async () => {
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    await render('guest');
+    routeParams.next(convertToParamMap({ lobbyId: 'lobby-2' }));
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(['/multiplayer', 'lobby-2'], { replaceUrl: true }),
+    );
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/multiplayer', { skipLocationChange: true });
   });
 });

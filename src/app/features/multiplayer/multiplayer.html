@@ -23,8 +23,9 @@
             <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
           </a>
         </div>
-      } @else if (!loading()) {
-        @if (session.isLoggedIn()) {
+      }
+      @if (!loading() || myLobbyId()) {
+        @if (session.isLoggedIn() && !myLobbyId()) {
           <button class="ui-btn" type="button" [disabled]="busy()" (click)="createLobby()">
             <mat-icon aria-hidden="true">add</mat-icon>
             Lobby eröffnen
@@ -73,6 +74,9 @@
           <p class="ui-section-footer">
             @if (session.hasSession()) {
               Den 6-stelligen Code bekommst du vom Host der Lobby.
+              @if (myLobbyId()) {
+                Deine jetzige Lobby verlässt du dabei.
+              }
             } @else {
               Ohne Konto spielst du als Gast. Zum Eröffnen eigener Lobbys
               <a routerLink="/profile/auth">melde dich an</a>.
@@ -162,7 +166,7 @@
                           >Öffnen</a
                         >
                       </div>
-                    } @else if (!myLobbyId() && joiningLobbyId() !== lobby.id) {
+                    } @else if (joiningLobbyId() !== lobby.id) {
                       <div class="lobby-card-actions">
                         <button
                           class="ui-pill-btn lobby-button ui-stretch"
@@ -180,7 +184,7 @@
                     }
                   </div>
 
-                  @if (!myLobbyId() && joiningLobbyId() === lobby.id) {
+                  @if (myLobbyId() !== lobby.id && joiningLobbyId() === lobby.id) {
                     <form class="lobby-join-form" (submit)="joinLobby($event, lobby)">
                       <label class="lobby-code-field">
                         <span>Lobby-Code</span>

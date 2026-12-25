@@ -8,6 +8,7 @@ import {
   untracked,
   ViewContainerRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,6 +22,7 @@ import { ToastService } from '../../../services/toast.service';
 import { AppErrorService } from '../../../services/app-error.service';
 import { ActionResult } from '../../../services/supabase-errors';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../../confirmation-dialog';
+import { LobbySwitch } from '../lobby-switch';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
   canStartLobby,
@@ -98,6 +100,7 @@ export class Lobby {
   private readonly dialog = inject(MatDialog);
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly lobbyService = inject(MultiplayerLobbyService);
+  private readonly lobbySwitch = inject(LobbySwitch);
   private readonly toastService = inject(ToastService);
   private readonly appErrors = inject(AppErrorService);
   private readonly session = inject(SessionService);
@@ -300,6 +303,17 @@ export class Lobby {
     inject(DestroyRef).onDestroy(() => this.headerChat.chat.set(null));
 
     inject(DestroyRef).onDestroy(() => (this.leaving = true));
+
+    // Einladung in eine andere Lobby angenommen, während diese offen ist: Angular würde dieselbe
+    // Ansicht weiterbenutzen, deshalb einmal über die Übersicht neu öffnen
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const next = params.get('lobbyId');
+      if (!next || next === this.lobbyId) return;
+      this.leaving = true;
+      void this.router
+        .navigateByUrl('/multiplayer', { skipLocationChange: true })
+        .then(() => this.router.navigate(['/multiplayer', next], { replaceUrl: true }));
+    });
   }
 
   goAway(refillAt: string | null): void {
@@ -561,12 +575,18 @@ export class Lobby {
   }
 
   private async load(): Promise<void> {
-    if (this.leaving) return;
+    if (this.leaving || this.lobbySwitch.leavingId === this.lobbyId) return;
 
     // Nur das Ergebnis des neuesten Ladevorgangs übernehmen
     const sequence = ++this.loadSequence;
     const result = await this.lobbyService.getLobby(this.lobbyId);
-    if (sequence !== this.loadSequence || this.leaving) return;
+    if (
+      sequence !== this.loadSequence ||
+      this.leaving ||
+      this.lobbySwitch.leavingId === this.lobbyId
+    ) {
+      return;
+    }
 
     if (!result.ok) {
       this.loading.set(false);

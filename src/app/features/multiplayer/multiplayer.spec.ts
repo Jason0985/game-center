@@ -24,6 +24,8 @@ describe('Multiplayer', () => {
     createLobby: ReturnType<typeof vi.fn>;
     joinLobby: ReturnType<typeof vi.fn>;
     joinLobbyByCode: ReturnType<typeof vi.fn>;
+    getLobby: ReturnType<typeof vi.fn>;
+    leave: ReturnType<typeof vi.fn>;
   };
   let authService: {
     signInAsGuest: ReturnType<typeof vi.fn>;
@@ -58,6 +60,11 @@ describe('Multiplayer', () => {
       createLobby: vi.fn(),
       joinLobby: vi.fn(),
       joinLobbyByCode: vi.fn(),
+      getLobby: vi.fn().mockResolvedValue({
+        ok: true,
+        value: { host_user_id: 'guest-user', status: 'open', members: [{}, {}, {}] },
+      }),
+      leave: vi.fn().mockResolvedValue({ ok: true }),
     };
     authService = {
       signInAsGuest: vi.fn().mockResolvedValue({ error: null }),
@@ -155,7 +162,7 @@ describe('Multiplayer', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('hides create and join while already in a lobby', async () => {
+  it('hides create but still offers joining while already in a lobby', async () => {
     await render('lobby-1');
     fixture.detectChanges();
 
@@ -163,7 +170,7 @@ describe('Multiplayer', () => {
       (button as HTMLButtonElement).textContent?.trim(),
     );
     expect(labels.some((label) => label?.includes('Lobby eröffnen'))).toBe(false);
-    expect(labels.some((label) => label?.includes('Beitreten'))).toBe(false);
+    expect(labels.some((label) => label?.includes('Beitreten'))).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Du bist in einer Lobby');
   });
 
@@ -360,10 +367,35 @@ describe('Multiplayer', () => {
       });
     });
 
-    it('wechselt nicht ungefragt aus der eigenen Lobby', async () => {
+    const other = { ok: false, message: 'Du bist bereits in einer anderen Lobby.' };
+
+    it('wechselt nach Rückfrage aus der eigenen Lobby', async () => {
       withCode('ABC234');
+      lobbyService.joinLobbyByCode
+        .mockResolvedValueOnce(other)
+        .mockResolvedValue({ ok: true, value: 'lobby-9' });
       await render('lobby-1');
-      expect(lobbyService.joinLobbyByCode).not.toHaveBeenCalled();
+      await vi.waitFor(() =>
+        expect(router.navigate).toHaveBeenCalledWith(['/multiplayer', 'lobby-9'], {
+          replaceUrl: true,
+        }),
+      );
+      expect(dialog.open.mock.calls[0][1].data.message).toContain(
+        'Deine Lobby wird dabei geschlossen und 2 Mitspieler entfernt.',
+      );
+      expect(lobbyService.leave).toHaveBeenCalledWith('lobby-1');
+    });
+
+    it('bleibt in der eigenen Lobby, wenn man ablehnt', async () => {
+      withCode('ABC234');
+      dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+      lobbyService.joinLobbyByCode.mockResolvedValue(other);
+      await render('lobby-1');
+      await vi.waitFor(() => expect(component.busy()).toBe(false));
+      expect(dialog.open).toHaveBeenCalledTimes(1);
+      expect(lobbyService.leave).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(appErrors.report).not.toHaveBeenCalled();
     });
 
     it('lässt Gäste ohne Sitzung erst ihren Namen eingeben', async () => {

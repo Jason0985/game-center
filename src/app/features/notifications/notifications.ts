@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { NotificationItem } from './notification.model';
 import { notificationLook } from './notification-types';
 import { SystemNotificationDialog } from './system-notification-dialog';
+import { LobbySwitch } from '../multiplayer/lobby-switch';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
 import { SkeletonRows } from '../../ui/skeleton-rows';
 import { NotificationsPanel } from '../../services/notifications-panel.service';
@@ -51,6 +52,7 @@ export class Notifications {
   private readonly toastService = inject(ToastService);
   private readonly appErrors = inject(AppErrorService);
   private readonly lobbyService = inject(MultiplayerLobbyService);
+  private readonly lobbySwitch = inject(LobbySwitch);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
   readonly panel = inject(NotificationsPanel);
@@ -161,17 +163,24 @@ export class Notifications {
       return;
     }
 
+    let lobbyId: string | null = null;
     const result = await this.whileResponding(notification.id, () =>
-      this.lobbyService.acceptInvite(notification.id),
+      this.lobbySwitch.join(async () => {
+        const accepted = await this.lobbyService.acceptInvite(notification.id);
+        if (accepted.ok) lobbyId = accepted.value;
+        return accepted;
+      }),
     );
+    // Lieber in der eigenen Lobby geblieben: Die Einladung bleibt stehen
+    if (!result) return;
 
     // Auch nach Fehlern neu laden: Realtime meldet gelöschte Einladungen nicht,
     // eine veraltete Einladung bliebe sonst stehen
     void this.notificationsService.reload();
     if (!result.ok) {
       this.appErrors.report(result.message);
-    } else if (result.value) {
-      void this.router.navigate(['/multiplayer', result.value]);
+    } else if (lobbyId) {
+      void this.router.navigate(['/multiplayer', lobbyId]);
     } else {
       this.toastService.show({
         tone: 'info',
