@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.18 – 25. Dezember 2026
+
+- Chip-Rangliste: alle Spieler mit Konto, die schon einmal Blackjack oder Roulette gespielt haben,
+  nach Guthaben, umschaltbar auf „Freunde“. Dein Platz steht als Kachel auf Home, im Profil und
+  unter Multiplayer. Am Tisch öffnest du sie ganz oben im Menü ⋮, in der Lobby neben „Chips
+  schenken“.
+- In den Einstellungen kannst du dich aus der Rangliste ausblenden.
+- Behoben: Im Profil ragte der Knopf „Freunde hinzufügen“ am Handy über den Rand.
+
 ## 6.17 – 25. Dezember 2026
 
 - Blackjack hat ein eigenes Querformat fürs Handy: Der Tisch liegt links über die volle Höhe, das

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { injectBroke } from '../table/chip-refill';
+import { openChipRanking, RANKING_ITEM } from '../table/chip-ranking';
 import { openChipShare } from '../table/chip-share';
 import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
@@ -40,7 +41,8 @@ const FINAL_DELAY_MS = 1500;
       endHint="Offene Einsätze gehen zurück · zum Endstand"
       [rules]="rules"
       [menuItems]="menuItems()"
-      (menuItem)="shareChips()"
+      [topItem]="isGuest() ? null : rankingItem"
+      (menuItem)="menu($event)"
       [lastEvent]="lastEvent()"
       [historyNew]="historyNew()"
       (endGame)="table.endGame(game()!)"
@@ -118,6 +120,7 @@ export class RouletteGameView {
   });
   readonly rules = { title: 'Roulette – Regeln', rules: ROULETTE_RULES };
 
+  readonly rankingItem = RANKING_ITEM;
   readonly menuItems = computed((): GameMenuItem[] =>
     this.isGuest()
       ? []
@@ -171,8 +174,9 @@ export class RouletteGameView {
     if (await this.table.run(() => this.roulette.endGame(game.id))) await this.table.backToLobby();
   }
 
-  shareChips(): void {
-    openChipShare(this.dialog, { mode: 'give' });
+  menu(id: string): void {
+    if (id === RANKING_ITEM.id) openChipRanking(this.dialog);
+    else openChipShare(this.dialog, { mode: 'give' });
   }
 
   openHistory(): void {

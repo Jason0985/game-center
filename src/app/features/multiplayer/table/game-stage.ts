@@ -112,6 +112,8 @@ export class GameStage {
   // Eigene Menüpunkte des Spiels (über „Regeln“), mit Überschrift
   readonly menuTitle = input('');
   readonly menuItems = input<readonly GameMenuItem[]>([]);
+  // Eintrag ganz oben im Menü (meldet sich auch über menuItem)
+  readonly topItem = input<GameMenuItem | null>(null);
 
   readonly skip = output<void>();
   readonly endGame = output<void>();

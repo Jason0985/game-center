@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { describeAuthError } from '../../services/supabase-errors';
 import { AppErrorService } from '../../services/app-error.service';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-dialog';
+import { ChipRankingTile } from './table/chip-ranking';
 import { LobbySwitch } from './lobby-switch';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
 import { gameLabel, LOBBY_MAX_MEMBERS, LobbySummary } from './lobby.model';
@@ -21,7 +22,7 @@ const normalizeCode = (value: string): string => value.toUpperCase().replace(/\s
 import { SkeletonRows } from '../../ui/skeleton-rows';
 @Component({
   selector: 'app-multiplayer',
-  imports: [MatIcon, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows],
+  imports: [MatIcon, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows, ChipRankingTile],
   templateUrl: './multiplayer.html',
   styleUrl: './multiplayer.scss',
 })

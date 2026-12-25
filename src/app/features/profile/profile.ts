@@ -18,6 +18,7 @@ import { FriendCompareSheet, FriendCompareSheetData } from './friend-compare-she
 import { AccountDeleteDialog, AccountDeleteDialogData } from './account-delete-dialog';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 import { SkeletonRows } from '../../ui/skeleton-rows';
+import { ChipRankingTile } from '../multiplayer/table/chip-ranking';
 import { computeStats, GameResultsService, GameStats } from './stats/game-stats';
 
 const LEGAL_LINKS = [
@@ -44,7 +45,15 @@ const LEGAL_LINKS = [
 
 @Component({
   selector: 'app-profile',
-  imports: [MatIcon, MatTooltip, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows],
+  imports: [
+    MatIcon,
+    MatTooltip,
+    RouterLink,
+    InitialsPipe,
+    AvatarColorPipe,
+    SkeletonRows,
+    ChipRankingTile,
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })

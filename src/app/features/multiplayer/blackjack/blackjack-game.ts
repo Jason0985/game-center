@@ -11,6 +11,7 @@ import {
 import { ActionResult } from '../../../services/supabase-errors';
 import { MatDialog } from '@angular/material/dialog';
 import { injectBroke } from '../table/chip-refill';
+import { openChipRanking, RANKING_ITEM } from '../table/chip-ranking';
 import { openChipShare } from '../table/chip-share';
 import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
@@ -100,6 +101,7 @@ export class BlackjackGameView {
   });
   readonly rules = { title: 'Blackjack – Regeln', rules: BLACKJACK_RULES };
 
+  readonly rankingItem = RANKING_ITEM;
   readonly menuItems = computed((): GameMenuItem[] =>
     this.isGuest()
       ? []
@@ -224,8 +226,9 @@ export class BlackjackGameView {
     if (await this.table.run(() => this.blackjack.endGame(game.id))) await this.table.backToLobby();
   }
 
-  shareChips(): void {
-    openChipShare(this.dialog, { mode: 'give' });
+  menu(id: string): void {
+    if (id === RANKING_ITEM.id) openChipRanking(this.dialog);
+    else openChipShare(this.dialog, { mode: 'give' });
   }
 
   openHistory(): void {

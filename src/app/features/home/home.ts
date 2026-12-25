@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { PwaService } from '../../services/pwa.service';
 import { GameResult, GameResultsService, resultGameName } from '../profile/stats/game-stats';
+import { ChipRankingTile } from '../multiplayer/table/chip-ranking';
 import { GAMES } from '../multiplayer/lobby.model';
 import { RELEASE_NOTES } from '../../release-notes';
 
@@ -87,7 +88,7 @@ const HELP_TOPICS: HelpTopic[] = [
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [MatIconModule, RouterLink],
+  imports: [ChipRankingTile, MatIconModule, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
