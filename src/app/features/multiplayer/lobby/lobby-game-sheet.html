@@ -16,25 +16,57 @@
 @if (!settingsMode) {
   <div class="group" role="radiogroup" aria-label="Spiel">
     @for (option of games; track option.key) {
-      <button
-        type="button"
-        role="radio"
-        class="game"
-        [attr.aria-checked]="option.key === gameKey()"
-        [disabled]="locked()"
-        (click)="selectGame(option.key)"
-      >
-        <span class="tile" [style.--tile]="option.tile">
-          <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-        </span>
-        <span class="game-text">
-          <span class="game-name">{{ option.name }}</span>
-          <span class="game-meta">{{ option.meta }}</span>
-        </span>
-        @if (option.key === gameKey()) {
-          <span class="check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+      @let expanded = openRules().has(option.key);
+      @let gameRules = rulesFor(option.key);
+      <div class="game" role="presentation" [class.game--open]="expanded">
+        <div class="game-row" role="presentation">
+          <button
+            type="button"
+            role="radio"
+            class="game-pick"
+            [attr.aria-checked]="option.key === gameKey()"
+            [disabled]="locked()"
+            (click)="selectGame(option.key)"
+          >
+            <span class="tile" [style.--tile]="option.tile">
+              <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+            </span>
+            <span class="game-text">
+              <span class="game-name">{{ option.name }}</span>
+              <span class="game-meta">{{ option.meta }}</span>
+            </span>
+            @if (option.key === gameKey()) {
+              <span class="check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+            }
+          </button>
+          @if (gameRules.length) {
+            <button
+              type="button"
+              class="rules-toggle"
+              [attr.aria-label]="'Regeln für ' + option.name"
+              [attr.aria-expanded]="expanded"
+              [attr.aria-controls]="'rules-' + option.key"
+              (click)="toggleRules(option.key)"
+            >
+              <mat-icon class="rules-chevron" aria-hidden="true">expand_more</mat-icon>
+            </button>
+          }
+        </div>
+        @if (gameRules.length) {
+          <div
+            class="game-rules"
+            [id]="'rules-' + option.key"
+            [inert]="!expanded"
+            (transitionend)="showRules($event)"
+          >
+            <ul>
+              @for (rule of gameRules; track $index) {
+                <li>{{ rule }}</li>
+              }
+            </ul>
+          </div>
         }
-      </button>
+      </div>
     }
   </div>
 }
@@ -319,7 +351,7 @@
   <p class="hint">{{ game()?.name }} läuft extern – die Lobby zeigt allen den Link.</p>
 }
 
-@if (rules().length) {
+@if (settingsMode && rules().length) {
   <details class="group rules">
     <summary>
       <mat-icon class="rules-icon" aria-hidden="true">menu_book</mat-icon>

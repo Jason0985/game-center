@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.2 – 25. Dezember 2026
+
+- Spiel wählen: Die Regeln klappen jetzt direkt beim jeweiligen Spiel auf (Pfeil rechts), auch
+  ohne es auszuwählen. Der Block „Kurzregeln“ ganz unten in der Liste ist weg.
+- Alle Bottom-Sheets: Kein Scrollen nach rechts mehr, am PC ist der untere Scrollbalken weg.
+
 ## 6.14.1 – 24. Dezember 2026
 
 - Roulette: Der ganze Tisch passt ohne Scrollen auf den Bildschirm, das Tableau nutzt die freie

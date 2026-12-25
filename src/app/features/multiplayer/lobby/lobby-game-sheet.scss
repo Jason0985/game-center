@@ -32,7 +32,7 @@
   background: var(--color-surface-raised);
 }
 
-.game,
+.game-pick,
 .switch-row {
   display: flex;
   align-items: center;
@@ -53,12 +53,13 @@
   box-shadow: inset 0 0.5px 0 var(--color-border);
 }
 
-.game:disabled,
+.game-pick:disabled,
 .switch-row:disabled {
   cursor: default;
 }
 
-.game:focus-visible,
+.game-pick:focus-visible,
+.rules-toggle:focus-visible,
 .switch-row:focus-visible,
 .segments button:focus-visible,
 .rules summary:focus-visible,
@@ -68,11 +69,72 @@
 }
 
 .game {
-  min-height: 60px;
-  padding: 8px 14px;
+  // Platz für den klebenden Kopf, wenn das Spiel nach oben rückt
+  scroll-margin-top: 80px;
 }
 
-.game[aria-checked='true'] {
+.game-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.game-pick {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 4px 8px 14px;
+}
+
+// Regeln auf- und zuklappen: eigene Tippfläche neben der Auswahl
+.rules-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rules-toggle .rules-chevron {
+  transition: rotate 280ms var(--ease-ios);
+}
+
+.game--open .rules-chevron {
+  rotate: 180deg;
+}
+
+// Gleitet auf wie „details“ (styles.scss), lässt sich mittendrin umkehren
+.game-rules {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 280ms var(--ease-ios),
+    opacity 200ms var(--ease-ios);
+}
+
+.game--open .game-rules {
+  block-size: auto;
+  opacity: 1;
+  transition-duration: 420ms, 300ms;
+}
+
+.game-rules ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  // Bündig unter dem Namen (Kachel 36 + Abstände)
+  padding: 2px 16px 16px 78px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.game:has([aria-checked='true']) {
   background: color-mix(in srgb, var(--color-primary-light) 12%, transparent);
 }
 
