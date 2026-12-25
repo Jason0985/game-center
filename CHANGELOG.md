@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.5 – 25. Dezember 2026
+
+- Lobby wechseln: Wer schon in einer Lobby ist und eine Einladung annimmt, einen Link öffnet oder
+  per Code beitritt, wird gefragt und wechselt dann direkt. Bisher ging das gar nicht.
+
 ## 6.14.4 – 25. Dezember 2026
 
 - Blackjack und Roulette: Die Chips passen sich deinem Guthaben an. Mit 100.000 setzt du z. B. mit

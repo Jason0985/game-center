@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { describeAuthError } from '../../services/supabase-errors';
 import { AppErrorService } from '../../services/app-error.service';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-dialog';
+import { LobbySwitch } from './lobby-switch';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
 import { gameLabel, LOBBY_MAX_MEMBERS, LobbySummary } from './lobby.model';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
@@ -27,6 +28,7 @@ import { SkeletonRows } from '../../ui/skeleton-rows';
 export class Multiplayer {
   readonly session = inject(SessionService);
   private readonly lobbyService = inject(MultiplayerLobbyService);
+  private readonly lobbySwitch = inject(LobbySwitch);
   private readonly appErrors = inject(AppErrorService);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -34,7 +36,7 @@ export class Multiplayer {
   readonly maxMembers = LOBBY_MAX_MEMBERS;
   readonly gameLabel = gameLabel;
   readonly lobbies = signal<LobbySummary[]>([]);
-  // Lobby, in der man selbst gerade ist (dann kein Eröffnen/Beitreten)
+  // Lobby, in der man selbst gerade ist (Eröffnen gibt es dann nicht, Beitreten fragt nach)
   readonly myLobbyId = signal<string | null>(null);
   readonly loading = signal(true);
   readonly busy = signal(false);
@@ -145,14 +147,17 @@ export class Multiplayer {
 
   // replaceUrl: Nach dem Beitritt per Link soll „Zurück“ nicht wieder beitreten
   private async joinWithCode(code: string, replaceUrl = false): Promise<void> {
-    const result = await this.lobbyService.joinLobbyByCode(code);
+    let lobbyId = '';
+    const result = await this.lobbySwitch.join(async () => {
+      const joined = await this.lobbyService.joinLobbyByCode(code);
+      if (joined.ok) lobbyId = joined.value;
+      return joined;
+    });
     this.busy.set(false);
+    if (!result) return;
 
     if (result.ok) {
-      void this.router.navigate(
-        ['/multiplayer', result.value],
-        ...(replaceUrl ? [{ replaceUrl }] : []),
-      );
+      void this.router.navigate(['/multiplayer', lobbyId], ...(replaceUrl ? [{ replaceUrl }] : []));
     } else {
       this.fail(result.message);
     }
@@ -195,8 +200,9 @@ export class Multiplayer {
     }
 
     this.startAction();
-    const result = await this.lobbyService.joinLobby(lobby.id, code);
+    const result = await this.lobbySwitch.join(() => this.lobbyService.joinLobby(lobby.id, code));
     this.busy.set(false);
+    if (!result) return;
 
     if (result.ok) {
       void this.router.navigate(['/multiplayer', lobby.id]);
@@ -250,10 +256,10 @@ export class Multiplayer {
       }
     }
 
-    // Wer schon in einer Lobby ist, wechselt nicht ungefragt; der Code bleibt vorausgefüllt
+    // Wer schon in einer anderen Lobby ist, wird vor dem Wechsel gefragt
     if (this.joinOnOpen && untracked(this.session.hasSession)) {
       this.joinOnOpen = false;
-      if (!myLobbyId && !this.busy()) {
+      if (!this.busy()) {
         this.startAction();
         await this.joinWithCode(this.directCode(), true);
       }
