@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.16.1 – 25. Dezember 2026
+
+- Blackjack: „Löschen“ und „All-in“ liegen jetzt im Bedienfeld bei den Chips und sind nicht mehr
+  verdeckt.
+- Blackjack: Allein gespielt liegt der Einsatz auf Laptop, iPad quer und kleinen Handys neben den
+  Karten statt hinter Namensschild oder Bedienfeld. „Verdoppeln“ passt am Laptop in seinen Knopf.
+- Behoben: Nach einem Update konnten neue Symbole als Text erscheinen, z. B. „INFO“ bei der
+  Rennbahn. Die Icon-Schriften bekommen jetzt mit jeder Änderung einen neuen Dateinamen.
+
 ## 6.16 – 25. Dezember 2026
 
 - Chips schenken und um Chips bitten: an Freunde und an Leute in deiner Lobby. Zu finden in der

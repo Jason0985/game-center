@@ -131,7 +131,7 @@ ausführen (braucht Playwright mit Chromium).
 
 ## Rechtliches
 
-Die Icon-Schriften liegen in `public/fonts`, damit keine Verbindung zu Google entsteht. Ein
+Die Icon-Schriften liegen in `src/fonts`, damit keine Verbindung zu Google entsteht. Ein
 neues Symbol in `scripts/update-icon-fonts.mjs` alphabetisch ergänzen und
 `node scripts/update-icon-fonts.mjs` ausführen, sonst erscheint sein Name als Text.
 

@@ -1,9 +1,11 @@
-/* Selbst gehostete Icon-Schriften (Apache-2.0, Google). Neu laden: node scripts/update-icon-fonts.mjs */
+/* Selbst gehostete Icon-Schriften (Apache-2.0, Google). Neu laden: node scripts/update-icon-fonts.mjs
+   Kommt über angular.json in den Build: Die Dateinamen bekommen einen Hash, sonst zeigt ein Gerät
+   mit alter Schrift im Cache neue Symbole als Text („INFO“). */
 @font-face {
   font-family: 'Material Icons Outlined';
   font-style: normal;
   font-weight: 400;
-  src: url(material-icons-outlined.woff2) format('woff2');
+  src: url(./material-icons-outlined.woff2) format('woff2');
 }
 
 @font-face {
@@ -11,7 +13,7 @@
   font-style: normal;
   font-weight: 400 600;
   font-display: block;
-  src: url(material-symbols-rounded.woff2) format('woff2');
+  src: url(./material-symbols-rounded.woff2) format('woff2');
 }
 
 .material-icons-outlined,
@@ -46,7 +48,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(monocraft-400.woff2) format('woff2');
+  src: url(./monocraft-400.woff2) format('woff2');
 }
 
 @font-face {
@@ -54,5 +56,5 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(monocraft-700.woff2) format('woff2');
+  src: url(./monocraft-700.woff2) format('woff2');
 }

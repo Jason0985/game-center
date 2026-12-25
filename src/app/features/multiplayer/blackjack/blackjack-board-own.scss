@@ -134,35 +134,55 @@
   line-height: 16px;
 }
 
+// So hoch wie die Karten, damit der Einsatz beim Austeilen seinen Platz behält
 .bet-text {
   display: flex;
   align-items: center;
-  height: var(--own-h);
+  height: var(--bet-text-h, var(--own-h));
   color: var(--color-text-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
+// Löschen und All-in: Handy als Zeile unter den Chips, quer/Laptop übereinander neben ihnen
 .draft-actions {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.controls .draft-actions {
+  grid-template-columns: auto;
+  gap: 4px;
 }
 
 .clear {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  height: 28px;
-  margin-top: -2px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
   color: var(--color-text);
-  font-size: 12px;
+  font: inherit;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: scale 300ms var(--ease-spring);
+}
+
+.clear:active {
+  scale: 0.95;
+  transition-duration: 90ms;
+}
+
+.controls .clear {
+  height: 28px;
 }
 
 .clear span {
@@ -174,50 +194,68 @@
   opacity: 0.38;
 }
 
-// Mit Mitspielern: Einsatz rechts neben den Karten, Wert darüber, Ergebnis darunter
-:host(:not([data-solo])) .own-hand:not(.own-hand--bet) {
-  display: grid;
-  grid-template-areas:
-    'pill pill'
-    'cards spot'
-    'stake stake';
-  align-items: center;
-  justify-items: center;
-  gap: 6px 8px;
+// Einsatz rechts neben den Karten (spart Höhe), Wert darüber, Ergebnis darunter
+@mixin bet-beside {
+  .own-hand:not(.own-hand--bet) {
+    display: grid;
+    grid-template-areas:
+      'pill pill'
+      'cards spot'
+      'stake stake';
+    align-items: center;
+    justify-items: center;
+    gap: 6px 8px;
+  }
+
+  .own-hand > .pill {
+    grid-area: pill;
+  }
+
+  .own-cards {
+    grid-area: cards;
+  }
+
+  .own-hand > .bet-spot {
+    grid-area: spot;
+  }
+
+  .own-hand--bet > .bet-spot {
+    grid-area: auto;
+  }
+
+  .stake {
+    grid-area: stake;
+  }
 }
 
-:host(:not([data-solo])) .own-hand > .pill {
-  grid-area: pill;
+// Geteilt: zwei kleinere Hände nebeneinander, nur Betrag statt Stapel
+@mixin split-small {
+  .own--split {
+    --own-w: 52px;
+    --own-h: 74px;
+  }
+
+  .own--split .own-hand {
+    grid-template-areas:
+      'pill'
+      'cards'
+      'stake';
+    padding: 6px;
+  }
+
+  .own--split .bet-spot {
+    display: none;
+  }
 }
 
-:host(:not([data-solo])) .own-cards {
-  grid-area: cards;
+:host(:not([data-solo])) {
+  @include bet-beside;
+  @include split-small;
 }
 
-:host(:not([data-solo])) .own-hand > .bet-spot {
-  grid-area: spot;
-}
-
-:host(:not([data-solo])) .stake {
-  grid-area: stake;
-}
-
-// Geteilt mit Mitspielern: zwei kleinere Hände nebeneinander, nur Betrag statt Stapel
-:host(:not([data-solo])) .own--split {
-  --own-w: 52px;
-  --own-h: 74px;
-}
-
-:host(:not([data-solo])) .own--split .own-hand {
-  grid-template-areas:
-    'pill'
-    'cards'
-    'stake';
-  padding: 6px;
-}
-
-:host(:not([data-solo])) .own--split .bet-spot {
-  display: none;
+:host([data-layout='quer']),
+:host([data-layout='laptop']) {
+  @include bet-beside;
 }
 
 // Laptop: eigene Pille mittig auf der Unterkante der Platte
@@ -455,8 +493,9 @@ kbd {
 .controls .act {
   flex-direction: row;
   gap: 8px;
-  width: 132px;
+  min-width: 132px;
   height: 56px;
+  padding: 0 12px;
   font-size: 15px;
 }
 
@@ -520,4 +559,48 @@ kbd {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
+}
+
+// Wenig Höhe: Einsatzfeld näher an den Text, sonst liegt es hinter Bedienfeld bzw. eigener Pille
+:host([data-layout='quer']),
+:host([data-layout='laptop']) {
+  --bet-text-h: 32px;
+}
+
+@media (max-height: 700px) {
+  :host([data-layout='phone']) {
+    --bet-text-h: 28px;
+  }
+
+  // Allein stehen die Regeln direkt darüber
+  :host([data-layout='phone'][data-solo]) {
+    --bet-text-h: 54px;
+
+    @include bet-beside;
+    @include split-small;
+  }
+}
+
+// Sehr wenig Höhe (Laptop mit Browserleisten, kleinste Handys): kleinere Karten
+@media (max-height: 740px) {
+  :host([data-layout='laptop']) {
+    --own-w: 64px;
+    --own-h: 90px;
+    --own-step: 36px;
+  }
+}
+
+@media (max-height: 600px) {
+  :host([data-layout='phone']) {
+    --own-w: 48px;
+    --own-h: 68px;
+    --own-step: 30px;
+  }
+}
+
+@media (max-width: 340px) {
+  .set {
+    padding: 0 4px;
+    font-size: 13px;
+  }
 }
