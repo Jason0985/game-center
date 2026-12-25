@@ -13,8 +13,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { map } from 'rxjs';
 import { flyFrom, injectFlights, reducedMotion } from '../table/table-motion';
 import { ARC_TABLES, AVATAR_COLORS, injectTableLayout, seatsAfter } from '../table/table.model';
 import { TableTop } from '../table/table-top';
@@ -29,12 +32,14 @@ import {
   BjAction,
   BjGame,
   BjHand,
+  BjLayout,
   BjPlayer,
   BjTone,
   blackjackSeats,
   canDouble,
   canSplit,
   chipStack,
+  FLAT_QUERY,
   formatDelta,
   formatMoney,
   handDelta,
@@ -89,6 +94,7 @@ interface HandView {
     './blackjack-board.scss',
     './blackjack-board-own.scss',
     './blackjack-board-places.scss',
+    './blackjack-board-flat.scss',
   ],
   host: {
     '[attr.data-layout]': 'layout()',
@@ -118,8 +124,16 @@ export class BlackjackBoard {
   // Pleite: Zeit bis zu den neuen Chips
   readonly refillIn = input<string | null>(null);
 
-  readonly layout = injectTableLayout();
-  readonly table = computed(() => ARC_TABLES[this.layout()]);
+  private readonly tableLayout = injectTableLayout();
+  private readonly flat = toSignal(
+    inject(BreakpointObserver)
+      .observe(FLAT_QUERY)
+      .pipe(map((state) => state.matches)),
+    { requireSync: true },
+  );
+  readonly layout = computed((): BjLayout => (this.flat() ? 'flach' : this.tableLayout()));
+  // Flach füllt die Platte ihren Bereich, das Seitenverhältnis zählt dann nicht
+  readonly table = computed(() => ARC_TABLES[this.tableLayout()]);
   readonly wide = computed(() => this.layout() === 'quer' || this.layout() === 'laptop');
   readonly solo = computed(() => this.game().seat_count === 1);
   // Guthaben mit dem Einsatz: Beim Setzen wechseln die Chips nicht. Der größte passt zweimal

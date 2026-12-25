@@ -9,10 +9,15 @@
 .table {
   position: relative;
   flex: none;
-  height: min(
-    calc(var(--table-h) * 1px),
-    calc(100dvh - var(--head-h) - var(--area-top) - var(--below)),
-    calc((100vw - var(--table-margin)) * var(--table-h) / var(--table-w))
+  // --table-fill-…: Platte füllt ihren Bereich ohne festes Seitenverhältnis (Blackjack flach)
+  width: var(--table-fill-w, auto);
+  height: var(
+    --table-fill-h,
+    min(
+      calc(var(--table-h) * 1px),
+      calc(100dvh - var(--head-h) - var(--area-top) - var(--below)),
+      calc((100vw - var(--table-margin)) * var(--table-h) / var(--table-w))
+    )
   );
   border-radius: var(--table-radius);
   background: radial-gradient(

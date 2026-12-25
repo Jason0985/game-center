@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.16',
+  version: '6.17',
   highlights: [
+    {
+      icon: 'screen_rotation',
+      tile: 'var(--tile-blue)',
+      title: 'Blackjack im Querformat',
+      text: 'Dreh dein Handy: Der Tisch liegt links, Chips und Züge rechts am Daumen.',
+      link: '/multiplayer',
+    },
     {
       icon: 'redeem',
       tile: 'var(--tile-pink)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-orange)',
       title: 'Chips nach Guthaben',
       text: 'Die Chips in Blackjack und Roulette wachsen mit deinem Guthaben. Eigene Werte stellst du ganz rechts ein.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'hourglass_empty',
-      tile: 'var(--tile-red)',
-      title: 'Pleite?',
-      text: 'Um 0 Uhr gibt es 500 neue Chips. Bis dahin schaust du zu oder gehst zurück in die Lobby.',
       link: '/multiplayer',
     },
   ],
