@@ -121,23 +121,6 @@
           >
             <app-blackjack-chips class="bet-chips" [amount]="s.amount" />
           </div>
-          @if (!s.placed && !meBroke()) {
-            <div class="draft-actions">
-              <button type="button" class="clear" [disabled]="!draft()" (click)="clearDraft()">
-                <span class="material-symbols-rounded" aria-hidden="true">undo</span>
-                {{ formatMoney(draft()) }} · Löschen
-              </button>
-              <button
-                type="button"
-                class="clear"
-                [disabled]="busy() || settling() || betRoom() <= 0"
-                (click)="allIn()"
-              >
-                <span class="material-symbols-rounded" aria-hidden="true">all_inclusive</span>
-                All-in
-              </button>
-            </div>
-          }
         </div>
       } @else {
         @for (h of hands(); track h.key) {
@@ -227,6 +210,9 @@
         <div class="actions-row" [attr.data-panel]="panel()">
           <ng-container *ngTemplateOutlet="actionsTpl" />
         </div>
+        @if (panel() === 'chips') {
+          <ng-container *ngTemplateOutlet="draftTpl" />
+        }
       </div>
     </section>
   }
@@ -307,6 +293,9 @@
           <app-blackjack-chips [value]="chip.value" />
         </button>
       }
+      @if (wide()) {
+        <ng-container *ngTemplateOutlet="draftTpl" />
+      }
       <button
         type="button"
         class="btn btn--primary set"
@@ -331,4 +320,23 @@
       <span class="material-symbols-rounded" aria-hidden="true">tune</span>
     </button>
   }
+</ng-template>
+
+<!-- Einsatz zurücknehmen oder alles setzen: im Bedienfeld, auf dem Tisch wäre es verdeckt -->
+<ng-template #draftTpl>
+  <div class="draft-actions">
+    <button type="button" class="clear" [disabled]="!draft()" (click)="clearDraft()">
+      <span class="material-symbols-rounded" aria-hidden="true">undo</span>
+      Löschen
+    </button>
+    <button
+      type="button"
+      class="clear"
+      [disabled]="busy() || settling() || !!me()?.bet || betRoom() <= 0"
+      (click)="allIn()"
+    >
+      <span class="material-symbols-rounded" aria-hidden="true">all_inclusive</span>
+      All-in
+    </button>
+  </div>
 </ng-template>

@@ -107,11 +107,11 @@ const ROUNDED_SYMBOLS = [
 
 const FONTS = [
   {
-    file: 'public/fonts/material-icons-outlined.woff2',
+    file: 'src/fonts/material-icons-outlined.woff2',
     css: 'https://fonts.googleapis.com/icon?family=Material+Icons+Outlined',
   },
   {
-    file: 'public/fonts/material-symbols-rounded.woff2',
+    file: 'src/fonts/material-symbols-rounded.woff2',
     css:
       'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0' +
       `&icon_names=${ROUNDED_SYMBOLS.join(',')}&display=block`,

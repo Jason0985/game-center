@@ -37,7 +37,7 @@
                 "output": "assets/flags"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": ["src/fonts/icons.css", "src/styles.scss"],
             "security": {
               "allowedHosts": ["localhost", "127.0.0.1"]
             },
