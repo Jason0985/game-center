@@ -9,8 +9,10 @@ import {
   untracked,
 } from '@angular/core';
 import { ActionResult } from '../../../services/supabase-errors';
+import { MatDialog } from '@angular/material/dialog';
 import { injectBroke } from '../table/chip-refill';
-import { GameStage } from '../table/game-stage';
+import { openChipShare } from '../table/chip-share';
+import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { BlackjackBoard } from './blackjack-board';
 import { BlackjackFinal } from './blackjack-final';
@@ -40,10 +42,12 @@ const FINAL_DELAY_MS = 4000;
 })
 export class BlackjackGameView {
   private readonly blackjack = inject(BlackjackService);
+  private readonly dialog = inject(MatDialog);
 
   readonly lobbyId = input.required<string>();
   readonly hostUserId = input.required<string>();
   readonly userId = input.required<string>();
+  readonly isGuest = input(false);
   // Host ist zurück in der Warte-Lobby (die Lobby lädt dann neu)
   readonly returned = output<void>();
   // Spiel verlassen bzw. (Host) Lobby schließen; Bestätigung macht die Lobby.
@@ -82,10 +86,24 @@ export class BlackjackGameView {
     game: this.game,
     userId: this.userId,
     now: this.table.now,
+    guest: this.isGuest,
     reload: () => void this.table.load(),
     toLobby: () => void this.toLobby(),
   });
   readonly rules = { title: 'Blackjack – Regeln', rules: BLACKJACK_RULES };
+
+  readonly menuItems = computed((): GameMenuItem[] =>
+    this.isGuest()
+      ? []
+      : [
+          {
+            id: 'chips',
+            icon: 'redeem',
+            label: 'Chips schenken',
+            sub: 'Oder jemanden darum bitten',
+          },
+        ],
+  );
 
   readonly subtitle = computed(() => {
     const game = this.game();
@@ -196,6 +214,10 @@ export class BlackjackGameView {
       return;
     }
     if (await this.table.run(() => this.blackjack.endGame(game.id))) await this.table.backToLobby();
+  }
+
+  shareChips(): void {
+    openChipShare(this.dialog, { mode: 'give' });
   }
 
   openHistory(): void {

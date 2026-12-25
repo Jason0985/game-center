@@ -7,6 +7,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { supabase } from '../../../supabase.client';
+import { openChipShare } from './chip-share';
 import { formatClock } from './table.model';
 
 // Glücksspiele: Unter 10 Chips ist man pleite, 500 neue gibt es erst zur Zeit refill_at
@@ -54,6 +55,8 @@ export function injectChipRefill(options: {
 interface BrokeDialogData {
   refillAt: Signal<string | null>;
   now: Signal<number>;
+  // Gäste können keine Chips geschenkt bekommen
+  guest: Signal<boolean>;
 }
 
 @Component({
@@ -71,6 +74,10 @@ interface BrokeDialogData {
           <span class="material-symbols-rounded" aria-hidden="true">hourglass_top</span>
           {{ clock(at) }}
         </p>
+        @if (!data.guest()) {
+          <p class="ask">Nicht warten? Freunde und Mitspieler können dir Chips schenken.</p>
+          <button type="button" class="ui-pill-btn" (click)="ask()">Um Chips bitten</button>
+        }
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
@@ -96,6 +103,15 @@ interface BrokeDialogData {
       font-weight: 800;
     }
 
+    .ask {
+      margin: 16px 0 12px;
+    }
+
+    .ui-pill-btn {
+      width: 100%;
+      min-height: 44px;
+    }
+
     .clock span {
       color: var(--table-gold, #f6c445);
     }
@@ -103,6 +119,7 @@ interface BrokeDialogData {
 })
 export class BrokeDialog {
   readonly data = inject<BrokeDialogData>(MAT_DIALOG_DATA);
+  private readonly dialog = inject(MatDialog);
   readonly time = refillTime;
 
   constructor() {
@@ -111,6 +128,10 @@ export class BrokeDialog {
     effect(() => {
       if (!this.data.refillAt()) ref.close();
     });
+  }
+
+  ask(): void {
+    openChipShare(this.dialog, { mode: 'ask' });
   }
 
   clock(at: string): string {
@@ -126,6 +147,7 @@ export function injectBroke(options: {
   game: Signal<{ status: string; players: readonly ChipPlayer[] } | null>;
   userId: Signal<string>;
   now: Signal<number>;
+  guest: Signal<boolean>;
   reload(): void;
   toLobby(): void;
 }) {
@@ -154,7 +176,7 @@ export function injectBroke(options: {
       if (!at || at === shownFor) return;
       shownFor = at;
       ref = dialog.open<BrokeDialog, BrokeDialogData, boolean>(BrokeDialog, {
-        data: { refillAt, now: options.now },
+        data: { refillAt, now: options.now, guest: options.guest },
         maxWidth: 'min(92vw, 380px)',
       });
       ref.afterClosed().subscribe((toLobby) => {

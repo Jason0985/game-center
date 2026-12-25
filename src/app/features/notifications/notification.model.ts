@@ -6,6 +6,9 @@ export type NotificationType =
   | 'system_alert'
   // Routen-Check: Stau, Sperrung oder Lage zur Check-Zeit
   | 'route_alert'
+  // Chips für die Glücksspiele (related_id = Betrag)
+  | 'chip_gift'
+  | 'chip_request'
   // Nur lokal auf dem Gerät (Fehler beim Benutzen der App), nie in der DB
   | 'app_error';
 

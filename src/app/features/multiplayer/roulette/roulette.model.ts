@@ -8,11 +8,14 @@ import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 // Schlüssel wie in _roulette_numbers: n:17, s:17-20, t:13, c:13, l:13, doz:1, col:1, red …
 export type RouletteBets = Record<string, number>;
 
-export type RouletteEventType = 'ready' | 'spin' | 'result' | 'broke' | 'refill' | 'left' | 'end';
+export type RouletteEventType =
+  'ready' | 'spin' | 'result' | 'broke' | 'refill' | 'gift' | 'gave' | 'left' | 'end';
 
 export interface RouletteEvent {
   t: RouletteEventType;
   seat?: number;
+  // gift: Platz des Schenkenden, wenn er am selben Tisch sitzt
+  from?: number;
   // ready: Einsatz; spin: Zahl; result: Gewinn (negativ = verloren); refill: 500
   n?: number;
   stake?: number;
@@ -80,7 +83,7 @@ export const ROULETTE_RULES = [
   'Rechts daneben liegt die Rennbahn mit der Reihenfolge des Kessels: Damit setzt du eine Zahl mit ihren Nachbarn oder eine ganze Serie auf einmal. Das Info-Symbol darunter erklärt sie.',
   'Dutzend und Kolonne zahlen 2:1. Rot/Schwarz, Gerade/Ungerade und 1–18/19–36 zahlen 1:1 – fällt die Null, verlieren sie.',
   '„Rückgängig“ nimmt den letzten Chip weg, „Nochmal“ setzt die Einsätze der letzten Runde. Nach „Bereit“ kannst du mit „Ändern“ zurück, solange noch nicht gedreht wird.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -262,6 +265,13 @@ export function describeEvent(
       return `${verb('bist', 'ist')} pleite – neue Chips um 0 Uhr`;
     case 'refill':
       return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
+    case 'gift': {
+      const from = players.find((p) => p.seat === event.from)?.name;
+      const giver = event.from !== undefined && event.from === mySeat ? 'dir' : from;
+      return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} Chips ${giver ? `von ${giver} ` : ''}geschenkt`;
+    }
+    case 'gave':
+      return `${verb('verschenkst', 'verschenkt')} ${formatMoney(n)} Chips`;
     case 'left':
       return `${name} hat das Spiel verlassen`;
     case 'end':
@@ -285,6 +295,9 @@ export function eventIcon(event: RouletteEvent): { icon: string; color: string }
       return { icon: 'hourglass_top', color: 'var(--table-danger)' };
     case 'refill':
       return { icon: 'paid', color: 'var(--table-gold)' };
+    case 'gift':
+    case 'gave':
+      return { icon: 'redeem', color: 'var(--table-gold)' };
     case 'left':
       return { icon: 'logout', color: MUTED };
     case 'end':

@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.16 – 25. Dezember 2026
+
+- Chips schenken und um Chips bitten: an Freunde und an Leute in deiner Lobby. Zu finden in der
+  Lobby, im Menü ⋮ am Tisch, im Direktvergleich mit Freunden und im Fenster beim Bankrott. Eine
+  Bitte kommt als Mitteilung an und lässt sich dort mit „Schenken“ erfüllen.
+- Mindestens 10 Chips bleiben immer bei dir, Gäste können nicht mitmachen. Geschenkte Chips zählen
+  am Tisch nicht als Gewinn.
+
 ## 6.15 – 25. Dezember 2026
 
 - Roulette: Neben dem Tableau liegt jetzt die Rennbahn. Eine Zahl mit ihren zwei Nachbarn links und

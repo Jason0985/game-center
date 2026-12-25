@@ -32,32 +32,40 @@
     @if (chipGame()) {
       <section class="lobby-block lobby-chips ui-fade-in" role="note">
         <mat-icon aria-hidden="true">toll</mat-icon>
-        @if (refillIn(); as time) {
-          <p>
-            <strong>Du bist pleite.</strong>
-            @if (time === '0:00') {
-              Deine 500 neuen Chips sind da.
-            } @else {
-              500 neue Chips gibt es in <strong class="lobby-refill">{{ time }}</strong
-              >.
-            }
-          </p>
-        } @else if (isGuest()) {
-          <p>
-            <strong>Als Gast werden Chip-Gewinne nicht gespeichert.</strong>
-            Du spielst mit 1.000 Chips nur für diese Runde. Mit Konto bleiben deine Chips erhalten.
-          </p>
-        } @else {
-          <p>
-            @if (myChips(); as chips) {
-              Du spielst mit deinen eigenen Chips: <strong>{{ formatMoney(chips) }}</strong
-              >.
-            } @else {
-              Du spielst mit deinen eigenen Chips.
-            }
-            Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es um 0 Uhr 500 neue.
-          </p>
-        }
+        <div>
+          @if (refillIn(); as time) {
+            <p>
+              <strong>Du bist pleite.</strong>
+              @if (time === '0:00') {
+                Deine 500 neuen Chips sind da.
+              } @else {
+                500 neue Chips gibt es in <strong class="lobby-refill">{{ time }}</strong
+                >.
+              }
+            </p>
+          } @else if (isGuest()) {
+            <p>
+              <strong>Als Gast werden Chip-Gewinne nicht gespeichert.</strong>
+              Du spielst mit 1.000 Chips nur für diese Runde. Mit Konto bleiben deine Chips
+              erhalten.
+            </p>
+          } @else {
+            <p>
+              @if (myChips(); as chips) {
+                Du spielst mit deinen eigenen Chips: <strong>{{ formatMoney(chips) }}</strong
+                >.
+              } @else {
+                Du spielst mit deinen eigenen Chips.
+              }
+              Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es um 0 Uhr 500 neue.
+            </p>
+          }
+          @if (!isGuest()) {
+            <button type="button" class="ui-pill-btn" (click)="shareChips()">
+              {{ refillIn() ? 'Um Chips bitten' : 'Chips schenken' }}
+            </button>
+          }
+        </div>
       </section>
     }
   }
@@ -135,6 +143,7 @@
         />
       } @else if (current.game_key === 'roulette') {
         <app-roulette-game
+          [isGuest]="isGuest()"
           [lobbyId]="lobbyId"
           [hostUserId]="current.host_user_id"
           [userId]="userId()!"
@@ -152,6 +161,7 @@
         />
       } @else if (current.game_key === 'blackjack') {
         <app-blackjack-game
+          [isGuest]="isGuest()"
           [lobbyId]="lobbyId"
           [hostUserId]="current.host_user_id"
           [userId]="userId()!"

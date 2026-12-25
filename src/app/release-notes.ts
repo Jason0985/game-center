@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.15',
+  version: '6.16',
   highlights: [
+    {
+      icon: 'redeem',
+      tile: 'var(--tile-pink)',
+      title: 'Chips schenken',
+      text: 'Schenke Freunden und Mitspielern Chips oder bitte sie darum, zum Beispiel wenn du pleite bist.',
+      link: '/multiplayer',
+    },
     {
       icon: 'track_changes',
       tile: 'var(--tile-green)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-red)',
       title: 'Pleite?',
       text: 'Um 0 Uhr gibt es 500 neue Chips. Bis dahin schaust du zu oder gehst zurück in die Lobby.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'swap_horiz',
-      tile: 'var(--tile-purple)',
-      title: 'Lobby wechseln',
-      text: 'Einladung annehmen, obwohl du schon in einer Lobby bist: Die App fragt kurz und wechselt dann.',
       link: '/multiplayer',
     },
   ],

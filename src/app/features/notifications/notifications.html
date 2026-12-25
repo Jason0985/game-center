@@ -151,6 +151,26 @@
                       </button>
                     </div>
                   }
+                  @case ('chip-request') {
+                    <div class="notification-actions">
+                      <button
+                        class="ui-pill-btn ui-pill-btn--neutral"
+                        type="button"
+                        [disabled]="respondingIds().has(notification.id)"
+                        (click)="respondToChipRequest(notification, false)"
+                      >
+                        Ablehnen
+                      </button>
+                      <button
+                        class="ui-pill-btn ui-pill-btn--filled"
+                        type="button"
+                        [disabled]="respondingIds().has(notification.id)"
+                        (click)="respondToChipRequest(notification, true)"
+                      >
+                        Schenken
+                      </button>
+                    </div>
+                  }
                 }
               </article>
             </div>

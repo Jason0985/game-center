@@ -18,6 +18,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../../services/session.service';
 import { HeaderChatService } from '../../../services/header-chat.service';
+import { NotificationsService } from '../../../services/notifications.service';
 import { ToastService } from '../../../services/toast.service';
 import { AppErrorService } from '../../../services/app-error.service';
 import { ActionResult } from '../../../services/supabase-errors';
@@ -62,6 +63,7 @@ import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
 import { DurakGameView } from '../durak/durak-game';
 import { RouletteGameView } from '../roulette/roulette-game';
+import { openChipShare } from '../table/chip-share';
 import { CHIP_MIN, injectChipRefill, refillClock } from '../table/chip-refill';
 import { supabase } from '../../../supabase.client';
 
@@ -246,6 +248,12 @@ export class Lobby {
       const clock = setInterval(() => this.now.set(Date.now()), 1000);
       onCleanup(() => clearInterval(clock));
     });
+    // Chips geschenkt bekommen: neues Guthaben anzeigen
+    inject(NotificationsService)
+      .incoming.pipe(takeUntilDestroyed())
+      .subscribe((item) => {
+        if (item.type === 'chip_gift' && this.chipGame()) void this.loadChips();
+      });
     // Läuft das Spiel noch, füllt erst der Tisch auf – sonst warten dort alle auf einen, der
     // gar nicht da ist
     injectChipRefill({
@@ -319,6 +327,14 @@ export class Lobby {
   goAway(refillAt: string | null): void {
     this.refillAt.set(refillAt);
     this.away.set(true);
+  }
+
+  shareChips(): void {
+    openChipShare(this.dialog, { mode: this.refillIn() ? 'ask' : 'give' })
+      .afterClosed()
+      .subscribe((done) => {
+        if (done) void this.loadChips();
+      });
   }
 
   private async loadChips(): Promise<void> {
