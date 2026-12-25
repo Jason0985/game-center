@@ -8,7 +8,6 @@ import { AuthService } from '../../services/auth.service';
 import { describeAuthError } from '../../services/supabase-errors';
 import { AppErrorService } from '../../services/app-error.service';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-dialog';
-import { ChipRankingTile } from './table/chip-ranking';
 import { LobbyRequests } from './lobby-requests';
 import { LobbySwitch } from './lobby-switch';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
@@ -24,15 +23,7 @@ import { SkeletonRows } from '../../ui/skeleton-rows';
 import { PlayerCardTrigger } from './table/player-card';
 @Component({
   selector: 'app-multiplayer',
-  imports: [
-    MatIcon,
-    RouterLink,
-    InitialsPipe,
-    AvatarColorPipe,
-    SkeletonRows,
-    ChipRankingTile,
-    PlayerCardTrigger,
-  ],
+  imports: [MatIcon, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows, PlayerCardTrigger],
   templateUrl: './multiplayer.html',
   styleUrl: './multiplayer.scss',
 })

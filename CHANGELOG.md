@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.21.1 – 25. Dezember 2026
+
+- Die Chip-Rangliste steht nicht mehr in der Lobbyübersicht. Es gibt sie weiter auf Home, im
+  Profil, in der Lobby und am Tisch im Menü ⋮.
+
 ## 6.21 – 25. Dezember 2026
 
 - Host anfragen: Bei offenen Lobbys kann man jetzt den Host um Einlass bitten, ohne Code. Er
