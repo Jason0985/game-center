@@ -1,32 +1,43 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { SessionService } from '../../../services/session.service';
 import { computeStats, GameResult, GameResultsService, resultGameName } from './game-stats';
+import { ChipStats, ChipStatsService } from './chip-stats';
 import { gameOf } from '../../multiplayer/lobby.model';
 import { cardCount } from '../../multiplayer/table/table.model';
-import { formatMoney } from '../../multiplayer/blackjack/blackjack.model';
+import { formatDelta, formatMoney } from '../../multiplayer/blackjack/blackjack.model';
 import { bullsLabel } from '../../multiplayer/nimm6/nimm6.model';
 import { SkeletonRows } from '../../../ui/skeleton-rows';
 
 const percentFormat = new Intl.NumberFormat('de-DE', { style: 'percent' });
 const decimalFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const shortFormat = new Intl.NumberFormat('de-DE', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 const timeFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 @Component({
   selector: 'app-stats',
-  imports: [MatIconModule, RouterLink, SkeletonRows],
+  imports: [MatIconModule, NgTemplateOutlet, RouterLink, SkeletonRows],
   templateUrl: './stats.html',
   styleUrl: './stats.scss',
 })
 export class Stats {
   readonly session = inject(SessionService);
   private readonly resultsService = inject(GameResultsService);
+  private readonly chipService = inject(ChipStatsService);
   private readonly results = signal<GameResult[] | null>(null);
   readonly loading = signal(true);
   readonly stats = computed(() => computeStats(this.results() ?? []));
+  // null = noch nie um Chips gespielt (oder nicht geladen)
+  readonly chips = signal<ChipStats | null>(null);
   readonly gameName = resultGameName;
+  readonly gameInfo = gameOf;
+  readonly money = formatMoney;
   readonly skeletonStats = [
     ['Spiele', 'Siege', 'Siegquote'],
     ['Spieleabende', 'Top-3-Quote', 'Ø Platz'],
@@ -36,12 +47,26 @@ export class Stats {
     effect(() => {
       const userId = this.session.user()?.id;
       if (!userId) return;
-      void this.resultsService.getResults(userId).then((results) => {
-        if (this.session.user()?.id !== userId) return;
-        this.results.set(results);
-        this.loading.set(false);
-      });
+      void Promise.all([this.resultsService.getResults(userId), this.chipService.get(userId)]).then(
+        ([results, chips]) => {
+          if (this.session.user()?.id !== userId) return;
+          this.results.set(results);
+          this.chips.set(chips);
+          this.loading.set(false);
+        },
+      );
     });
+  }
+
+  // Ab einer Million kurz ("1,3 Mio."), damit drei Werte nebeneinander passen
+  short(value: number): string {
+    return Math.abs(value) >= 1_000_000 ? shortFormat.format(value) : formatMoney(value);
+  }
+
+  signed(value: number): string {
+    return Math.abs(value) >= 1_000_000
+      ? `${value > 0 ? '+' : '−'}${shortFormat.format(Math.abs(value))}`
+      : formatDelta(value);
   }
 
   percent(value: number | null): string {

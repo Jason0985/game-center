@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.19 – 25. Dezember 2026
+
+- Statistik: neuer Abschnitt „Chips“ mit Gewinnen, Verlusten und Bilanz, bester und schlechtester
+  Runde, höchstem Einsatz und Kontostand, Blackjack und Roulette einzeln, Pleiten und Geschenken.
+  Gezählt wird ab dieser Version; sichtbar nur für dich selbst.
+
 ## 6.18 – 25. Dezember 2026
 
 - Chip-Rangliste: alle Spieler mit Konto, die schon einmal Blackjack oder Roulette gespielt haben,
