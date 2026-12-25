@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.19',
+  version: '6.20',
   highlights: [
+    {
+      icon: 'person_add',
+      tile: 'var(--tile-blue)',
+      title: 'Freunde schneller hinzufügen',
+      text: 'Tippe in der Lobby, im Spiel oder in der Rangliste auf ein Profilbild.',
+      link: '/multiplayer',
+    },
     {
       icon: 'query_stats',
       tile: 'var(--tile-purple)',
@@ -30,13 +37,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       tile: 'var(--tile-blue)',
       title: 'Blackjack im Querformat',
       text: 'Dreh dein Handy: Der Tisch liegt links, Chips und Züge rechts am Daumen.',
-      link: '/multiplayer',
-    },
-    {
-      icon: 'redeem',
-      tile: 'var(--tile-pink)',
-      title: 'Chips schenken',
-      text: 'Schenke Freunden und Mitspielern Chips oder bitte sie darum, zum Beispiel wenn du pleite bist.',
       link: '/multiplayer',
     },
   ],

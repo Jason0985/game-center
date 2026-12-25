@@ -34,13 +34,11 @@
             [class.gone]="p.state === 'left' || isBroke(p)"
             [class.is-ready]="p.ready && p.state === 'active'"
           >
-            <span class="dot" [style.background]="avatarColor(p.seat)" aria-hidden="true">{{
+            <span class="dot" [appPlayerCard]="p" [style.background]="avatarColor(p.seat)">{{
               p.name.trim().charAt(0).toUpperCase() || '?'
             }}</span>
             <span class="seat-name">{{ p.user_id === userId() ? 'Du' : p.name }}</span>
-            <span class="seat-balance">{{
-              p.balance >= 100000 ? shortAmount(p.balance) : formatMoney(p.balance)
-            }}</span>
+            <span class="seat-balance">{{ formatMoney(p.balance) }}</span>
             @if (p.state === 'left') {
               <span class="seat-state">weg</span>
             } @else if (p.ready) {

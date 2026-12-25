@@ -158,7 +158,7 @@ describe('Lobby', () => {
             paramMap: routeParams,
           },
         },
-        { provide: SessionService, useValue: { authUser: user, isGuest: signal(false) } },
+        { provide: SessionService, useValue: { authUser: user, user, isGuest: signal(false) } },
         { provide: MultiplayerLobbyService, useValue: lobbyService },
         { provide: Flip7Service, useValue: flip7 },
         { provide: SkipboService, useValue: skipbo },

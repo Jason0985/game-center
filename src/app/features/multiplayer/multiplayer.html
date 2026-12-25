@@ -145,7 +145,7 @@
                     <span
                       class="ui-avatar-initials lobby-avatar"
                       [style.--avatar]="lobby.hostName | avatarColor"
-                      aria-hidden="true"
+                      [appPlayerCard]="{ user_id: lobby.host_user_id, name: lobby.hostName }"
                       >{{ lobby.hostName | initials }}</span
                     >
                     <span class="ui-row-text">

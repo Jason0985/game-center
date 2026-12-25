@@ -7,6 +7,7 @@ import {
   flip7Score,
   FLIP7_BONUS,
 } from './flip7.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 const CHOICE_LABELS: Record<Flip7ActionCard, string> = {
   FREEZE: 'Einfrieren',
@@ -25,6 +26,7 @@ const CHOICE_ARIA: Record<Flip7ActionCard, (name: string) => string> = {
 // <div>. Größen kommen vom Tisch (CSS-Variablen).
 @Component({
   selector: '[appFlip7Seat]',
+  imports: [PlayerCardTrigger],
   templateUrl: './flip7-seat.html',
   styleUrl: './flip7-seat.scss',
   host: {

@@ -3,6 +3,7 @@ import { reducedMotion } from '../table/table-motion';
 import { AVATAR_COLORS } from '../table/table.model';
 import { Nimm6CardView } from './nimm6-card';
 import { BULL_PATH, bullsLabel, COUNT_UP_MS, N6Player } from './nimm6.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Karte am Platz: verdeckt gelegt (card null), aufgedeckt, oder gerade auf dem Weg in die
 // Reihe (hidden: Platz bleibt, damit der Flug dort starten kann)
@@ -22,7 +23,7 @@ export interface N6Laid {
 // roter Rand und „+8“. Größen kommen vom Tisch (CSS-Variablen).
 @Component({
   selector: '[appNimm6Seat]',
-  imports: [Nimm6CardView],
+  imports: [Nimm6CardView, PlayerCardTrigger],
   template: `
     @let p = player();
     <span class="avatar-wrap">
@@ -31,7 +32,7 @@ export interface N6Laid {
           <span class="material-symbols-rounded">event_seat</span>
         </span>
       } @else {
-        <span class="avatar" [style.background]="color()" aria-hidden="true">{{ initial() }}</span>
+        <span class="avatar" [appPlayerCard]="p" [style.background]="color()">{{ initial() }}</span>
         @if (status() !== null) {
           <span class="token token--ready" [class.on]="status() === 'ready'" aria-hidden="true">
             <span class="material-symbols-rounded fill">{{

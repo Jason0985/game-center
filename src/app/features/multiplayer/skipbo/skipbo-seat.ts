@@ -3,6 +3,7 @@ import { AVATAR_COLORS, BACK_TILTS, cardCount } from '../table/table.model';
 import { SkipboCardView } from './skipbo-card';
 import { SkipboFan } from './skipbo-fan';
 import { cardName, SkipboCard, SkipboPlayer } from './skipbo.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Namensschild am Tisch. Mitspieler (column: iPad hoch, row: quer/Laptop, line: Zeile
 // in der Handy-Liste) mit Stapel-Chip, Handanzahl und ihrer Auslage (Spielstapel-
@@ -11,7 +12,7 @@ import { cardName, SkipboCard, SkipboPlayer } from './skipbo.model';
 // Größen kommen vom Tisch (CSS-Variablen).
 @Component({
   selector: '[appSkipboSeat]',
-  imports: [SkipboCardView, SkipboFan],
+  imports: [SkipboCardView, SkipboFan, PlayerCardTrigger],
   templateUrl: './skipbo-seat.html',
   styleUrl: './skipbo-seat.scss',
   host: {

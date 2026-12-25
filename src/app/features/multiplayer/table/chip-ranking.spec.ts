@@ -12,7 +12,7 @@ describe('Chip-Rangliste: Kachel', () => {
   };
 
   it('zeigt Platz und Guthaben', () => {
-    expect(rankingSummary(ranking, 'a')).toEqual({ sub: '125.000 Chips · 12 Spieler', place: 1 });
+    expect(rankingSummary(ranking, 'a')).toEqual({ sub: '125k Chips · 12 Spieler', place: 1 });
   });
 
   it('erklärt, warum man fehlt', () => {

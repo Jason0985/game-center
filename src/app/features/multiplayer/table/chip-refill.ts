@@ -10,8 +10,8 @@ import { supabase } from '../../../supabase.client';
 import { openChipShare } from './chip-share';
 import { formatClock } from './table.model';
 
-// Glücksspiele: Unter 10 Chips ist man pleite, 500 neue gibt es erst zur Zeit refill_at
-export const CHIP_MIN = 10;
+// Glücksspiele: Mit 0 Chips ist man pleite, 500 neue gibt es erst zur Zeit refill_at
+export const CHIP_MIN = 1;
 // Geht die Uhr am Gerät vor, ist die Zeit auf dem Server noch nicht um: so lange später nochmal
 const RETRY_MS = 10_000;
 

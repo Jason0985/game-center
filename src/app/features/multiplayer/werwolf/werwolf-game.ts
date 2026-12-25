@@ -12,12 +12,13 @@ import {
   WwPlayer,
   WwRole,
 } from './werwolf.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Werwölfe mit der App als Erzähler: Nacht (Werwölfe + Seherin), Hexe, Morgen, Abstimmung,
 // Jäger. Lädt über werwolf_load und hält das Spiel per Realtime aktuell.
 @Component({
   selector: 'app-werwolf-game',
-  imports: [GameStage, InitialsPipe, AvatarColorPipe],
+  imports: [GameStage, InitialsPipe, AvatarColorPipe, PlayerCardTrigger],
   templateUrl: './werwolf-game.html',
   styleUrls: ['../social/social-board.scss', './werwolf-game.scss'],
 })

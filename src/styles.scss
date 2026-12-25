@@ -814,6 +814,21 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   position: relative;
 }
 
+// Antippbares Profilbild (PlayerCardTrigger)
+.player-card-trigger {
+  cursor: pointer;
+  transition: scale 300ms var(--ease-spring);
+}
+
+.player-card-trigger:active {
+  scale: 0.92;
+}
+
+.player-card-trigger:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
 .ui-hit::after {
   position: absolute;
   inset: min(0px, calc((100% - 44px) / 2)) -4px;

@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { AVATAR_COLORS, BACK_TILTS, cardCount } from '../table/table.model';
 import { DurakPlayer } from './durak.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Rücken unter dem Schild: höchstens so viele, danach zählt nur die Zahl
 const MAX_FAN = 10;
@@ -22,6 +23,7 @@ const ROLE_LABELS: Record<Exclude<DurakSeatRole, null>, string> = {
 // Pille. Größen kommen vom Tisch (CSS-Variablen).
 @Component({
   selector: '[appDurakSeat]',
+  imports: [PlayerCardTrigger],
   templateUrl: './durak-seat.html',
   styleUrl: './durak-seat.scss',
   host: {

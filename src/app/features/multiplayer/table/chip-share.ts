@@ -13,10 +13,10 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 import { lobbyFailure } from '../multiplayer-lobby.service';
 
 // So viel behält man beim Schenken mindestens (wie in der Datenbank)
-const KEEP = 10;
-const MIN = 10;
+const KEEP = 1;
+const MIN = 1;
 const PICKS = [
-  10, 50, 100, 500, 1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 10_000_000,
+  1, 5, 10, 50, 100, 500, 1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 10_000_000,
 ];
 const ASK_PICKS = [100, 500, 1_000, 5_000];
 
@@ -100,7 +100,7 @@ export const givePicks = (max: number): number[] => PICKS.filter((value) => valu
             <input
               type="number"
               inputmode="numeric"
-              min="10"
+              min="1"
               step="1"
               [value]="amount() ?? ''"
               (input)="setAmount($any($event.target).value)"
@@ -109,7 +109,7 @@ export const givePicks = (max: number): number[] => PICKS.filter((value) => valu
           </label>
           <p class="hint">
             @if (mode() === 'give') {
-              Du hast {{ text(balance()) }} Chips. Mindestens 10 bleiben bei dir.
+              Du hast {{ text(balance()) }} Chips. Mindestens 1 Chip bleibt bei dir.
             } @else {
               Die Person bekommt eine Mitteilung und kann dir die Chips dort schenken.
             }

@@ -14,7 +14,7 @@ import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-d
 import { Profile as UserProfile } from './profile.model';
 import { ProfileEditDialog, ProfileEditDialogData } from './profile-edit-dialog';
 import { FriendAddDialog, FriendAddDialogData } from './friend-add-dialog';
-import { FriendCompareSheet, FriendCompareSheetData } from './friend-compare-sheet';
+import { openFriendCompare } from './friend-compare-sheet';
 import { AccountDeleteDialog, AccountDeleteDialogData } from './account-delete-dialog';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 import { SkeletonRows } from '../../ui/skeleton-rows';
@@ -208,17 +208,11 @@ export class Profile {
 
   openCompare(friend: FriendRelation): void {
     const me = this.session.profile();
-    this.bottomSheet.open<FriendCompareSheet, FriendCompareSheetData>(FriendCompareSheet, {
-      data: {
-        friendId: friend.profile.id,
-        name: this.nameOf(friend),
-        username: friend.profile.username,
-        myName: me?.display_name || me?.username || 'Du',
-      },
-      panelClass: 'app-sheet-panel',
-      backdropClass: 'app-sheet-backdrop',
-      ariaLabel: `Direktvergleich mit ${this.nameOf(friend)}`,
-      autoFocus: 'dialog',
+    openFriendCompare(this.bottomSheet, {
+      friendId: friend.profile.id,
+      name: this.nameOf(friend),
+      username: friend.profile.username,
+      myName: me?.display_name || me?.username || 'Du',
     });
   }
 

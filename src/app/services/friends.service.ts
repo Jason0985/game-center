@@ -25,6 +25,12 @@ export interface HeadToHead {
   games: { game_key: string; played: number; my_wins: number; their_wins: number }[];
 }
 
+// Eine Person und die Beziehung zu ihr (relation null = noch keine Anfrage)
+export interface PersonInfo {
+  profile: Profile;
+  relation: Omit<FriendRelation, 'profile'> | null;
+}
+
 interface FriendshipRow {
   id: string;
   requester_id: string;
@@ -74,6 +80,32 @@ export class FriendsService {
       const profile = profilesById.get(outgoing ? row.addressee_id : row.requester_id);
       return profile ? [{ friendshipId: row.id, profile, status: row.status, outgoing }] : [];
     });
+  }
+
+  // null = Laden fehlgeschlagen
+  async getPerson(userId: string, personId: string): Promise<PersonInfo | null> {
+    const [profile, rows] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', personId).maybeSingle(),
+      supabase
+        .from('friendships')
+        .select('id, requester_id, addressee_id, status')
+        .or(
+          `and(requester_id.eq.${userId},addressee_id.eq.${personId}),` +
+            `and(requester_id.eq.${personId},addressee_id.eq.${userId})`,
+        ),
+    ]);
+    if (profile.error || rows.error || !profile.data) {
+      console.error('Person konnte nicht geladen werden.', profile.error ?? rows.error);
+      return null;
+    }
+    const found = (rows.data as FriendshipRow[]) ?? [];
+    const row = found.find((item) => item.status === 'accepted') ?? found[0];
+    return {
+      profile: profile.data as Profile,
+      relation: row
+        ? { friendshipId: row.id, status: row.status, outgoing: row.requester_id === userId }
+        : null,
+    };
   }
 
   async addFriend(userId: string, friendId: string): Promise<ActionResult> {

@@ -34,6 +34,7 @@ import {
   UPPER,
   upperSum,
 } from './kniffel.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Die sieben möglichen Augen eines Würfels; welche zu sehen sind, steuert data-face im CSS
 const PIPS = ['tl', 'tr', 'ml', 'c', 'mr', 'bl', 'br'];
@@ -104,7 +105,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 // für alle nachgezählt.
 @Component({
   selector: 'app-kniffel-board',
-  imports: [TableDecor, KniffelDecor],
+  imports: [TableDecor, KniffelDecor, PlayerCardTrigger],
   templateUrl: './kniffel-board.html',
   styleUrl: './kniffel-board.scss',
 })

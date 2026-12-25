@@ -332,7 +332,7 @@
                   <span
                     class="ui-avatar-initials"
                     [style.--avatar]="member.profile?.username ?? member.name | avatarColor"
-                    aria-hidden="true"
+                    [appPlayerCard]="member"
                     >{{ member.name | initials }}</span
                   >
                   @if (member.ready) {

@@ -86,6 +86,7 @@
             <div class="reads-person" role="listitem">
               <span
                 class="reads-avatar reads-avatar--big"
+                [appPlayerCard]="{ user_id: person.userId, name: person.name }"
                 [style.--avatar]="person.seed | avatarColor"
                 >{{ person.name | initials }}</span
               >

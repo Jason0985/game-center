@@ -83,7 +83,7 @@ export const ROULETTE_RULES = [
   'Rechts daneben liegt die Rennbahn mit der Reihenfolge des Kessels: Damit setzt du eine Zahl mit ihren Nachbarn oder eine ganze Serie auf einmal. Das Info-Symbol darunter erklärt sie.',
   'Dutzend und Kolonne zahlen 2:1. Rot/Schwarz, Gerade/Ungerade und 1–18/19–36 zahlen 1:1 – fällt die Null, verlieren sie.',
   '„Rückgängig“ nimmt den letzten Chip weg, „Nochmal“ setzt die Einsätze der letzten Runde. Nach „Bereit“ kannst du mit „Ändern“ zurück, solange noch nicht gedreht wird.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer keine Chips mehr hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 

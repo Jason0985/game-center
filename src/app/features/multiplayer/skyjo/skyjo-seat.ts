@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { AVATAR_COLORS } from '../table/table.model';
 import { SkyjoCardView } from './skyjo-card';
 import { SkPlayer } from './skyjo.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Eine Zelle des Rasters, wie sie gerade zu sehen ist: Karte (null = Rücken), abgeräumt
 // (gone: gestrichelte Lücke) oder leuchtend kurz vor dem Abräumen (glow)
@@ -23,7 +24,7 @@ export interface SkSeatTag {
 // Mini-Karten. Am Zug weißer Rand, Rundenbeender gold. Größen kommen vom Tisch (--mini-w …).
 @Component({
   selector: '[appSkyjoSeat]',
-  imports: [SkyjoCardView],
+  imports: [SkyjoCardView, PlayerCardTrigger],
   template: `
     @let p = player();
     <span class="head">
@@ -32,7 +33,7 @@ export interface SkSeatTag {
           <span class="material-symbols-rounded">event_seat</span>
         </span>
       } @else {
-        <span class="avatar" [style.background]="color()" aria-hidden="true">{{ initial() }}</span>
+        <span class="avatar" [appPlayerCard]="p" [style.background]="color()">{{ initial() }}</span>
       }
       <span class="name">{{ p.name }}</span>
       @if (p.state === 'left') {

@@ -69,6 +69,7 @@ import { CHIP_MIN, injectChipRefill, refillClock } from '../table/chip-refill';
 import { supabase } from '../../../supabase.client';
 
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
+import { PlayerCardTrigger } from '../table/player-card';
 
 @Component({
   selector: 'app-lobby',
@@ -91,6 +92,7 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
     RouletteGameView,
     InitialsPipe,
     AvatarColorPipe,
+    PlayerCardTrigger,
   ],
   // Chat gilt für Warte-Lobby und Spieltisch (Chat-Sheet im Spiel), Reaktionen fürs Spiel
   providers: [LobbyChatStore, GameReactions],

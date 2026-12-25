@@ -103,7 +103,7 @@ export interface BjGame {
   players: BjPlayer[];
 }
 
-export const BET_MIN = 10;
+export const BET_MIN = 1;
 export const START_MONEY_OPTIONS = [500, 1000, 2500, 5000, 10000] as const;
 export const START_MONEY_DEFAULT = 1000;
 // Setzzeit ab dem ersten Einsatz, Zugzeit (nur mit Mitspielern); danach handelt der Tisch
@@ -118,8 +118,8 @@ export const BLACKJACK_RULES = [
   'Ass und Zehn als erste zwei Karten sind Blackjack und zahlen 3 zu 2 (abgerundet, 25 bringt 37).',
   'Der Dealer zieht bis 16 und steht auf allen 17. Unentschieden: Einsatz zurück.',
   'Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: zwei gleichwertige Karten werden zwei Hände (einmal pro Runde; geteilte Asse bekommen je nur eine Karte).',
-  'Einsatz ab 10, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
+  'Einsatz ab 1, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer keine Chips mehr hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Mitspieler und Freunde können sich Chips schenken (Menü ⋮). Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -197,8 +197,16 @@ export function chipStack(amount: number): Chip[] {
   return chips.reverse();
 }
 
+const shortFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 const moneyFormat = new Intl.NumberFormat('de-DE');
-export const formatMoney = (amount: number): string => moneyFormat.format(amount);
+// Unter 10.000 genau, darüber kurz mit bis zu zwei Stellen: 9.500, 12,34k, 1,25 Mio, 2 Mrd.
+// Abgerundet, damit nie mehr dasteht, als da ist.
+export function formatMoney(amount: number): string {
+  if (amount < 10_000) return moneyFormat.format(amount);
+  const [unit, name] =
+    amount < 1_000_000 ? [1e3, 'k'] : amount < 1e9 ? [1e6, '\u00a0Mio'] : [1e9, '\u00a0Mrd'];
+  return shortFormat.format(Math.floor(amount / (unit / 100)) / 100) + name;
+}
 
 // "+50", "−25" (echtes Minus), "±0"
 export const formatDelta = (delta: number): string =>

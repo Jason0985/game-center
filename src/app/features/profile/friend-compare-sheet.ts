@@ -1,5 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import {
+  MAT_BOTTOM_SHEET_DATA,
+  MatBottomSheet,
+  MatBottomSheetRef,
+} from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { FriendsService, HeadToHead } from '../../services/friends.service';
@@ -270,4 +274,14 @@ export class FriendCompareSheet {
       else this.failed.set(true);
     });
   }
+}
+
+export function openFriendCompare(sheet: MatBottomSheet, data: FriendCompareSheetData): void {
+  sheet.open<FriendCompareSheet, FriendCompareSheetData>(FriendCompareSheet, {
+    data,
+    panelClass: 'app-sheet-panel',
+    backdropClass: 'app-sheet-backdrop',
+    ariaLabel: `Direktvergleich mit ${data.name}`,
+    autoFocus: 'dialog',
+  });
 }

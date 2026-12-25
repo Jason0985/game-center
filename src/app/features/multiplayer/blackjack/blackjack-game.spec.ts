@@ -295,7 +295,7 @@ describe('BlackjackGameView', () => {
 
   it('ends a solo game when the broke player goes back to the lobby', async () => {
     const refillAt = new Date(Date.now() + 29 * 60_000).toISOString();
-    await render('host', makeGame({ players: [player(0, { balance: 5, refill_at: refillAt })] }));
+    await render('host', makeGame({ players: [player(0, { balance: 0, refill_at: refillAt })] }));
     button('Zur Lobby')!.click();
     await vi.waitFor(() => expect(blackjack['returnToLobby']).toHaveBeenCalledWith('lobby-1'));
     expect(blackjack['endGame']).toHaveBeenCalledWith('game-1');

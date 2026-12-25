@@ -86,7 +86,7 @@
         [style.--c]="colors[seat.player.color].piece"
         [attr.data-player]="seat.player.user_id"
       >
-        <span class="chip" aria-hidden="true"></span>
+        <span class="chip" [appPlayerCard]="seat.player"></span>
         <span class="who">{{ seat.mine ? 'Du' : seat.player.name }}</span>
         <span class="goal" [attr.aria-label]="seat.goal + ' von 4 im Ziel'">
           @for (slot of goalSlots; track slot) {

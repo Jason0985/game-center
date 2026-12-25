@@ -299,7 +299,7 @@
       <button
         type="button"
         class="btn btn--primary set"
-        [disabled]="busy() || !!me()?.bet || draft() < 10"
+        [disabled]="busy() || !!me()?.bet || !draft()"
         (click)="placeBet()"
       >
         {{ setLabel() }}

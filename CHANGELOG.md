@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.20 – 25. Dezember 2026
+
+- Profilbild antippen: Eine kleine Karte zeigt, wer das ist, und fügt die Person als Freund hinzu.
+  Geht in der Lobby, bei offenen Lobbys, in allen Spielen, im Chat und in der Chip-Rangliste.
+- Pleite ist man erst mit 0 Chips. Einsätze gehen ab 1 Chip, dafür gibt es Chips mit 1 und 5.
+- Große Beträge stehen kurz da: 12,34k, 1,25 Mio, 2 Mrd.
+
 ## 6.19 – 25. Dezember 2026
 
 - Statistik: neuer Abschnitt „Chips“ mit Gewinnen, Verlusten und Bilanz, bester und schlechtester
