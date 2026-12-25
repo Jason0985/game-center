@@ -2,6 +2,8 @@ export type NotificationType =
   | 'friend_request'
   | 'friend_accepted'
   | 'game_invite'
+  // Jemand möchte in die eigene Lobby (related_id = Lobby)
+  | 'lobby_request'
   | 'system_info'
   | 'system_alert'
   // Routen-Check: Stau, Sperrung oder Lage zur Check-Zeit

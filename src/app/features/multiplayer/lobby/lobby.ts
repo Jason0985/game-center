@@ -23,6 +23,8 @@ import { ToastService } from '../../../services/toast.service';
 import { AppErrorService } from '../../../services/app-error.service';
 import { ActionResult } from '../../../services/supabase-errors';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../../confirmation-dialog';
+import { NotificationItem } from '../../notifications/notification.model';
+import { LobbyRequests } from '../lobby-requests';
 import { LobbySwitch } from '../lobby-switch';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
@@ -130,6 +132,21 @@ export class Lobby {
     return !!lobby && lobby.host_user_id === this.userId();
   });
   readonly started = computed(() => this.lobby()?.status === 'started');
+  private readonly lobbyRequests = inject(LobbyRequests);
+  private readonly notificationItems = inject(NotificationsService).notifications;
+  readonly answering = signal(false);
+  // Wer beim Host um Einlass bittet: je Person die neueste Anfrage
+  readonly joinRequests = computed(() => {
+    const lobby = this.lobby();
+    if (!lobby || !this.isHost() || this.started()) return [];
+    const seen = new Set<string | null>(lobby.members.map((member) => member.user_id));
+    return this.notificationItems().filter((item) => {
+      if (item.type !== 'lobby_request' || item.related_id !== lobby.id) return false;
+      if (seen.has(item.sender_id)) return false;
+      seen.add(item.sender_id);
+      return true;
+    });
+  });
   // Pleite aus dem laufenden Spiel zurück in die Lobby: nur diese Ansicht, der Platz bleibt
   readonly away = signal(false);
   readonly atTable = computed(() => this.started() && !this.away());
@@ -583,6 +600,13 @@ export class Lobby {
   }
 
   // Aktion ausführen und danach neu laden – auch bei Fehlern, sonst bleibt die Ansicht veraltet
+  async answerRequest(request: NotificationItem, accept: boolean): Promise<void> {
+    if (this.answering()) return;
+    this.answering.set(true);
+    await this.lobbyRequests.respond(request, accept);
+    this.answering.set(false);
+  }
+
   private async run(action: () => Promise<ActionResult>): Promise<boolean> {
     if (this.busy()) return false;
 

@@ -6,7 +6,8 @@ export type NotificationCategory = 'social' | 'game' | 'system';
 export type NotificationTone = 'social' | 'success' | 'game' | 'info' | 'alert' | 'error';
 
 // Welche Buttons eine Benachrichtigung hat; 'none' = nur wegklicken
-export type NotificationActions = 'friend-request' | 'game-invite' | 'chip-request' | 'none';
+export type NotificationActions =
+  'friend-request' | 'game-invite' | 'lobby-request' | 'chip-request' | 'none';
 
 export interface NotificationTypeConfig {
   category: NotificationCategory;
@@ -37,6 +38,13 @@ export const NOTIFICATION_TYPES: Record<NotificationType, NotificationTypeConfig
     icon: 'sports_esports',
     tone: 'game',
     actions: 'game-invite',
+  },
+  lobby_request: {
+    category: 'game',
+    label: 'Lobby',
+    icon: 'meeting_room',
+    tone: 'game',
+    actions: 'lobby-request',
   },
   chip_gift: {
     category: 'game',

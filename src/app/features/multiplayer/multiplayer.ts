@@ -9,6 +9,7 @@ import { describeAuthError } from '../../services/supabase-errors';
 import { AppErrorService } from '../../services/app-error.service';
 import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-dialog';
 import { ChipRankingTile } from './table/chip-ranking';
+import { LobbyRequests } from './lobby-requests';
 import { LobbySwitch } from './lobby-switch';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
 import { gameLabel, LOBBY_MAX_MEMBERS, LobbySummary } from './lobby.model';
@@ -39,6 +40,8 @@ export class Multiplayer {
   readonly session = inject(SessionService);
   private readonly lobbyService = inject(MultiplayerLobbyService);
   private readonly lobbySwitch = inject(LobbySwitch);
+  private readonly lobbyRequests = inject(LobbyRequests);
+  readonly requested = this.lobbyRequests.requested;
   private readonly appErrors = inject(AppErrorService);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
@@ -219,6 +222,15 @@ export class Multiplayer {
     } else {
       this.fail(result.message);
     }
+  }
+
+  async requestJoin(lobby: LobbySummary): Promise<void> {
+    if (this.busy()) return;
+    this.startAction();
+    const result = await this.lobbyRequests.request(lobby.id);
+    this.busy.set(false);
+    if (result.ok) this.joiningLobbyId.set(null);
+    else this.fail(result.message);
   }
 
   isFull(lobby: LobbySummary): boolean {

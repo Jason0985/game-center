@@ -151,6 +151,26 @@
                       </button>
                     </div>
                   }
+                  @case ('lobby-request') {
+                    <div class="notification-actions">
+                      <button
+                        class="ui-pill-btn ui-pill-btn--neutral"
+                        type="button"
+                        [disabled]="respondingIds().has(notification.id)"
+                        (click)="respondToLobbyRequest(notification, false)"
+                      >
+                        Ablehnen
+                      </button>
+                      <button
+                        class="ui-pill-btn ui-pill-btn--filled"
+                        type="button"
+                        [disabled]="respondingIds().has(notification.id)"
+                        (click)="respondToLobbyRequest(notification, true)"
+                      >
+                        Reinlassen
+                      </button>
+                    </div>
+                  }
                   @case ('chip-request') {
                     <div class="notification-actions">
                       <button

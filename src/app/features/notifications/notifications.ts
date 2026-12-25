@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { NotificationItem } from './notification.model';
 import { notificationLook } from './notification-types';
 import { SystemNotificationDialog } from './system-notification-dialog';
+import { LobbyRequests } from '../multiplayer/lobby-requests';
 import { LobbySwitch } from '../multiplayer/lobby-switch';
 import { chipText } from '../multiplayer/table/chip-share';
 import { MultiplayerLobbyService } from '../multiplayer/multiplayer-lobby.service';
@@ -54,6 +55,7 @@ export class Notifications {
   private readonly appErrors = inject(AppErrorService);
   private readonly lobbyService = inject(MultiplayerLobbyService);
   private readonly lobbySwitch = inject(LobbySwitch);
+  private readonly lobbyRequests = inject(LobbyRequests);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
   readonly panel = inject(NotificationsPanel);
@@ -189,6 +191,13 @@ export class Notifications {
         title: 'Die Lobby gibt es nicht mehr.',
       });
     }
+  }
+
+  async respondToLobbyRequest(notification: NotificationItem, accept: boolean): Promise<void> {
+    if (this.respondingIds().has(notification.id)) return;
+    await this.whileResponding(notification.id, () =>
+      this.lobbyRequests.respond(notification, accept),
+    );
   }
 
   // Schenken schickt genau den erbetenen Betrag, Ablehnen entfernt nur die Anfrage

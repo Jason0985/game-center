@@ -184,6 +184,40 @@
         @if (isHost()) {
           <!-- Host: Code mit Einladen, darunter das Spiel als eine Zeile -->
           <div class="lobby-stack">
+            @for (request of joinRequests(); track request.id) {
+              <section class="lobby-card lobby-request ui-pop-in" role="status">
+                <span
+                  class="ui-avatar-initials"
+                  [style.--avatar]="request.sender_name | avatarColor"
+                  [appPlayerCard]="
+                    request.sender_id
+                      ? { user_id: request.sender_id, name: request.sender_name }
+                      : null
+                  "
+                  >{{ request.sender_name | initials }}</span
+                >
+                <span class="ui-row-text">
+                  <span class="lobby-request-name">{{ request.sender_name }}</span>
+                  <span class="lobby-game-sub">möchte in deine Lobby</span>
+                </span>
+                <button
+                  type="button"
+                  class="ui-pill-btn ui-pill-btn--neutral ui-hit"
+                  [disabled]="answering()"
+                  (click)="answerRequest(request, false)"
+                >
+                  Ablehnen
+                </button>
+                <button
+                  type="button"
+                  class="ui-pill-btn ui-pill-btn--filled ui-hit"
+                  [disabled]="answering() || members().length >= maxMembers"
+                  (click)="answerRequest(request, true)"
+                >
+                  Reinlassen
+                </button>
+              </section>
+            }
             @if (code(); as lobbyCode) {
               <section class="lobby-card lobby-code-box" aria-labelledby="lobby-code-title">
                 <span class="lobby-code-copy">
