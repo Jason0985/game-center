@@ -63,9 +63,21 @@ const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 
 export const colorOf = (n: number): 'green' | 'red' | 'black' =>
   n === 0 ? 'green' : RED.has(n) ? 'red' : 'black';
 
+export const RACETRACK_RULES = [
+  'Die Rennbahn zeigt die Zahlen in der Reihenfolge, in der sie im Kessel liegen. Ein Tipp legt mehrere Chips auf einmal aufs Tableau, jeder so viel wert wie dein gewählter Chip.',
+  'Gedrückt halten zeigt, was gesetzt wird. Du kannst den Finger noch verschieben, erst beim Loslassen liegt der Einsatz. „Rückgängig“ nimmt ihn ganz zurück.',
+  'Zahl im Ring: die Zahl und je zwei Nachbarn links und rechts im Kessel – 5 Chips.',
+  '0-Spiel: 7 Zahlen rund um die Null (12, 35, 3, 26, 0, 32, 15) – 4 Chips.',
+  'Serie 0/2/3: die 17 Zahlen von 22 bis 25 rund um die Null – 9 Chips.',
+  'Orph. (Orphelins): die 8 Zahlen zwischen den beiden Serien (17, 34, 6 und 1, 20, 14, 31, 9) – 5 Chips.',
+  'Serie 5/8: die 12 Zahlen gegenüber der Null, von 27 bis 33 – 6 Chips.',
+  'Gewinne zahlen wie immer: Einzelzahl 35:1, zwei Zahlen 17:1, drei 11:1, vier 8:1.',
+] as const;
+
 export const ROULETTE_RULES = [
   'Europäisches Roulette mit einer Null (0–36). Alle setzen gleichzeitig und tippen „Bereit“. Gedreht wird erst, wenn alle am Tisch bereit sind – keine Zeitlimits.',
   'Die Chips passen sich deinem Guthaben an, ganz rechts stellst du eigene Werte ein. Chip wählen und aufs Tableau tippen: Mitte einer Zahl = Plein (35:1), Linie zwischen zwei Zahlen = Cheval (17:1), Außenkante einer Reihe = Transversale (11:1), Kreuzung von vier Zahlen = Carré (8:1), Außenkante zwischen zwei Reihen = Sechserreihe (5:1).',
+  'Rechts daneben liegt die Rennbahn mit der Reihenfolge des Kessels: Damit setzt du eine Zahl mit ihren Nachbarn oder eine ganze Serie auf einmal. Das Info-Symbol darunter erklärt sie.',
   'Dutzend und Kolonne zahlen 2:1. Rot/Schwarz, Gerade/Ungerade und 1–18/19–36 zahlen 1:1 – fällt die Null, verlieren sie.',
   '„Rückgängig“ nimmt den letzten Chip weg, „Nochmal“ setzt die Einsätze der letzten Runde. Nach „Bereit“ kannst du mit „Ändern“ zurück, solange noch nicht gedreht wird.',
   'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt um 0 Uhr 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
@@ -82,7 +94,7 @@ export function betNumbers(key: string): number[] | null {
   if (key === 'odd') return range(1, 35, 2);
   if (key === 'low') return range(1, 18);
   if (key === 'high') return range(19, 36);
-  const match = /^(n|s|t|c|l|doz|col):(\d{1,2})(?:-(\d{1,2}))?$/.exec(key);
+  const match = /^(n|s|t|c|l|d|doz|col):(\d{1,2})(?:-(\d{1,2}))?$/.exec(key);
   if (!match) return null;
   const a = Number(match[2]);
   const b = match[3] === undefined ? null : Number(match[3]);
@@ -98,6 +110,9 @@ export function betNumbers(key: string): number[] | null {
         : null;
     case 't':
       return b === null && a >= 1 && a <= 34 && a % 3 === 1 ? [a, a + 1, a + 2] : null;
+    // Drei Zahlen an der Null: 0/1/2 oder 0/2/3
+    case 'd':
+      return b === null && a >= 1 && a <= 2 ? [0, a, a + 1] : null;
     case 'c':
       return b === null && a >= 1 && a <= 32 && a % 3 !== 0 ? [a, a + 1, a + 3, a + 4] : null;
     case 'l':
@@ -150,6 +165,7 @@ export function insideBetAt(x: number, y: number, edge = 0.24): string | null {
       if (tlCol === -1) return `l:${numberAt(tlRow, 0)}`;
       if (tlCol <= 1 && tlCol >= 0) return `c:${numberAt(tlRow, tlCol)}`;
     }
+    if (tlRow === -1 && (tlCol === 0 || tlCol === 1)) return `d:${tlCol + 1}`;
     if (tlRow === -1 && tlCol >= 0 && tlCol <= 2) return `s:0-${numberAt(0, tlCol)}`;
   }
   if (left && col === 0) return `t:${numberAt(row, 0)}`;
@@ -164,10 +180,11 @@ export function insideBetAt(x: number, y: number, edge = 0.24): string | null {
 // Mittelpunkt eines Innen-Einsatzes in Zellen (wie insideBetAt), null für Außen-Einsätze
 export function insideBetPoint(key: string): { x: number; y: number } | null {
   const numbers = betNumbers(key);
-  if (!numbers || !/^(n|s|t|c|l):/.test(key)) return null;
+  if (!numbers || !/^(n|s|t|c|l|d):/.test(key)) return null;
   if (key === 'n:0') return { x: 1.5, y: -0.5 };
   const cell = (n: number) => ({ x: ((n - 1) % 3) + 0.5, y: Math.floor((n - 1) / 3) + 0.5 });
   if (key.startsWith('s:0-')) return { x: cell(numbers[1]).x, y: 0 };
+  if (key.startsWith('d:')) return { x: numbers[1], y: 0 };
   if (key.startsWith('t:')) return { x: 0, y: cell(numbers[0]).y };
   if (key.startsWith('l:')) return { x: 0, y: cell(numbers[0]).y + 0.5 };
   const points = numbers.map(cell);
@@ -201,6 +218,8 @@ export function betLabel(key: string): string {
       return `Cheval ${numbers.join('/')}`;
     case 't':
       return `Transversale ${numbers[0]}–${numbers[2]}`;
+    case 'd':
+      return `Trio ${numbers.join('/')}`;
     case 'c':
       return `Carré ${numbers.join('/')}`;
     case 'l':

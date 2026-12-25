@@ -10,11 +10,15 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { FeedbackService } from '../../../services/feedback.service';
 import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 import { AVATAR_COLORS } from '../table/table.model';
 import { CHIP_MIN } from '../table/chip-refill';
 import { chipColor, injectChipPicks, shortAmount } from '../table/chips';
+import { RulesDialog, RulesDialogData } from '../table/rules-dialog';
+import { Racetrack } from './racetrack';
+import { trackBet, TrackSpot } from './racetrack.model';
 import { RouletteWheel } from './roulette-wheel';
 import {
   betLabel,
@@ -26,6 +30,7 @@ import {
   RouletteBets,
   RouletteGame,
   stakeOf,
+  RACETRACK_RULES,
 } from './roulette.model';
 
 const MESSAGE_MS = 2200;
@@ -70,18 +75,28 @@ const COLUMNS = [
   { key: 'col:3', col: 2 },
 ] as const;
 
+const TRACK_KEY = 'game-center-roulette-track';
+function loadShowTrack(): boolean {
+  try {
+    return localStorage.getItem(TRACK_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 // Roulette-Tisch: kleiner Kessel mit den letzten Zahlen, Plätze, Tableau und unten Chips und
 // „Bereit“. Gesetzt wird nur auf dem Gerät; „Bereit“ schickt alle Einsätze auf einmal. Fällt
 // eine neue Zahl, dreht der große Kessel in der Mitte; erst wenn die Kugel liegt, zeigt der
 // Tisch Gewinne und Guthaben.
 @Component({
   selector: 'app-roulette-board',
-  imports: [RouletteWheel],
+  imports: [Racetrack, RouletteWheel],
   templateUrl: './roulette-board.html',
   styleUrl: './roulette-board.scss',
 })
 export class RouletteBoard {
   private readonly feedback = inject(FeedbackService);
+  private readonly dialog = inject(MatDialog);
 
   readonly game = input.required<RouletteGame>();
   readonly userId = input.required<string>();
@@ -118,8 +133,13 @@ export class RouletteBoard {
   readonly winning = signal<number | null>(null);
 
   readonly draft = signal<RouletteBets>({});
-  private undoStack: { key: string; amount: number }[] = [];
+  // Je Schritt, was dazukam (eine Serie ist ein Schritt)
+  private undoStack: RouletteBets[] = [];
   readonly message = signal<string | null>(null);
+  // Rennbahn ein-/ausgeklappt, am Gerät gemerkt
+  readonly showTrack = signal(loadShowTrack());
+  // Rennbahn: was beim Loslassen gesetzt würde
+  readonly preview = signal<{ text: string; numbers: Set<number> } | null>(null);
   private messageTimer?: ReturnType<typeof setTimeout>;
   private latest: RouletteGame | null = null;
 
@@ -320,8 +340,54 @@ export class RouletteBoard {
       this.say('Zum Ändern zuerst „Ändern“ tippen.');
       return;
     }
-    const amount = this.chip();
-    if (amount > this.available()) {
+    this.add({ [key]: this.chip() }, betLabel(key));
+  }
+
+  previewTrack(spot: TrackSpot | null): void {
+    if (!spot) {
+      this.preview.set(null);
+      return;
+    }
+    const { name, pieces } = trackBet(spot);
+    this.feedback.haptic('tick');
+    this.preview.set({
+      text: `${name} · ${stakeOf(pieces)} Chips · ${formatMoney(stakeOf(pieces) * this.chip())}`,
+      numbers: new Set(Object.keys(pieces).flatMap((key) => betNumbers(key) ?? [])),
+    });
+  }
+
+  placeTrack(spot: TrackSpot): void {
+    if (!this.playing() || this.busy() || this.spinning() !== null) return;
+    if (this.isReady()) {
+      this.say('Zum Ändern zuerst „Ändern“ tippen.');
+      return;
+    }
+    const { name, pieces } = trackBet(spot);
+    const bets = Object.fromEntries(
+      Object.entries(pieces).map(([key, count]) => [key, count * this.chip()]),
+    );
+    this.add(bets, name);
+  }
+
+  toggleTrack(): void {
+    this.showTrack.update((show) => !show);
+    this.preview.set(null);
+    try {
+      localStorage.setItem(TRACK_KEY, this.showTrack() ? '1' : '0');
+    } catch {
+      // Ohne Speicher gilt die Wahl nur bis zum Neuladen
+    }
+  }
+
+  openTrackInfo(): void {
+    this.dialog.open<RulesDialog, RulesDialogData>(RulesDialog, {
+      data: { title: 'Die Rennbahn', rules: [...RACETRACK_RULES] },
+      autoFocus: 'dialog',
+    });
+  }
+
+  private add(bets: RouletteBets, label: string): void {
+    if (stakeOf(bets) > this.available()) {
       this.say(
         this.available() >= CHIP_MIN
           ? 'Nicht genug Chips – nimm einen kleineren Chip.'
@@ -330,20 +396,26 @@ export class RouletteBoard {
       return;
     }
     this.winning.set(null);
-    this.draft.update((bets) => ({ ...bets, [key]: (bets[key] ?? 0) + amount }));
-    this.undoStack.push({ key, amount });
+    const next = { ...this.draft() };
+    for (const [key, amount] of Object.entries(bets)) next[key] = (next[key] ?? 0) + amount;
+    this.draft.set(next);
+    this.undoStack.push(bets);
     this.feedback.haptic('tick');
-    this.say(`${betLabel(key)} · ${formatMoney(this.draft()[key])}`);
+    this.say(
+      `${label} · ${formatMoney(Object.keys(bets).reduce((sum, key) => sum + next[key], 0))}`,
+    );
   }
 
   undo(): void {
     const last = this.undoStack.pop();
     if (!last) return;
     this.draft.update((bets) => {
-      const rest = (bets[last.key] ?? 0) - last.amount;
       const next = { ...bets };
-      if (rest > 0) next[last.key] = rest;
-      else delete next[last.key];
+      for (const [key, amount] of Object.entries(last)) {
+        const rest = (next[key] ?? 0) - amount;
+        if (rest > 0) next[key] = rest;
+        else delete next[key];
+      }
       return next;
     });
   }
@@ -357,7 +429,7 @@ export class RouletteBoard {
     const last = this.me()!.last_bets;
     this.winning.set(null);
     this.draft.set({ ...last });
-    this.undoStack = Object.entries(last).map(([key, amount]) => ({ key, amount }));
+    this.undoStack = Object.entries(last).map(([key, amount]) => ({ [key]: amount }));
   }
 
   confirm(): void {
@@ -370,7 +442,7 @@ export class RouletteBoard {
     if (!this.isReady() || this.busy() || this.spinning() !== null) return;
     // Die Einsätze bleiben als Entwurf liegen
     this.draft.set({ ...(this.me()?.bets ?? {}) });
-    this.undoStack = Object.entries(this.draft()).map(([key, amount]) => ({ key, amount }));
+    this.undoStack = Object.entries(this.draft()).map(([key, amount]) => ({ [key]: amount }));
     this.unready.emit();
   }
 

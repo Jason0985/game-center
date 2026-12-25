@@ -9,6 +9,8 @@ html {
   color-scheme: dark;
   height: 100dvh;
   width: 100%;
+  // Kein blaues Rechteck beim Antippen am Handy (vererbt sich auf alles)
+  -webkit-tap-highlight-color: transparent;
 
   @include mat.theme(
     (

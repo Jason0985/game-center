@@ -54,6 +54,40 @@
   min-width: 0;
 }
 
+.history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+// Rennbahn ein- und ausklappen: Der Pfeil zeigt, wohin sie geht
+.track-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 6px 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.track-toggle span {
+  font-size: 18px;
+  rotate: 180deg;
+  transition: rotate 280ms var(--ease-spring);
+}
+
+.track-toggle[aria-pressed='true'] span {
+  rotate: 0deg;
+}
+
 .history {
   display: flex;
   gap: 4px;
@@ -208,7 +242,9 @@
 
 .tableau {
   display: grid;
-  grid-template-columns: 44px 36px repeat(3, 1fr);
+  // Links schmaler am Handy
+  --sides: clamp(32px, 10cqw, 44px) clamp(26px, 8cqw, 36px);
+  grid-template-columns: var(--sides) repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(14, minmax(0, 1fr));
   height: 100%;
   user-select: none;
@@ -254,6 +290,46 @@
 .column {
   grid-row: 14;
   font-size: 11px;
+}
+
+.tableau.with-track {
+  grid-template-columns: var(--sides) repeat(3, minmax(0, 1fr)) clamp(
+      64px,
+      min(25cqw, 32cqh),
+      124px
+    );
+}
+
+// Rennbahn mit etwas Luft zum Tableau, darunter ihre Erklärung
+.track {
+  grid-column: 6;
+  grid-row: 1 / span 13;
+  margin: 1px 1px 4px 10px;
+}
+
+.track-info {
+  display: grid;
+  grid-column: 6;
+  grid-row: 14;
+  place-items: center;
+  width: 44px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  translate: 5px 0;
+  transition: scale 300ms var(--ease-spring);
+}
+
+.track-info:active {
+  scale: 0.9;
+  transition-duration: 90ms;
+}
+
+.track-info span {
+  font-size: clamp(18px, 6.4cqh, 26px);
 }
 
 .vlabel {
@@ -324,6 +400,11 @@
 
 .num[data-color='black'] span {
   background: var(--black);
+}
+
+.zero.preview,
+.num.preview {
+  background: rgba(246, 220, 139, 0.4);
 }
 
 .zero.win,

@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.15 – 25. Dezember 2026
+
+- Roulette: Neben dem Tableau liegt jetzt die Rennbahn. Eine Zahl mit ihren zwei Nachbarn links und
+  rechts im Kessel, 0-Spiel, Serie 0/2/3, Orphelins und Serie 5/8 setzt du mit einem Tipp.
+  Gedrückt halten zeigt vorher, was gesetzt wird; das Info-Symbol darunter erklärt alles. Der
+  Knopf „Rennbahn“ oben klappt sie ein und aus.
+- Roulette: Neuer Einsatz auf drei Zahlen an der Null (0/1/2 und 0/2/3), zahlt 11:1.
+- Beim Antippen von Chips und anderen Knöpfen blitzt am Handy kein blaues Rechteck mehr auf.
+
 ## 6.14.5 – 25. Dezember 2026
 
 - Lobby wechseln: Wer schon in einer Lobby ist und eine Einladung annimmt, einen Link öffnet oder
