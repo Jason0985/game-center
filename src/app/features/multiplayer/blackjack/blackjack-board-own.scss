@@ -42,6 +42,8 @@
   align-items: flex-start;
   justify-content: center;
   gap: 4px;
+  // Reicht über die ganze Breite: Mitspieler daneben bleiben antippbar
+  pointer-events: none;
 }
 
 .own-hand {
@@ -248,7 +250,8 @@
   }
 }
 
-:host(:not([data-solo])) {
+:host(:not([data-solo])),
+:host([data-layout='flach']) {
   @include bet-beside;
   @include split-small;
 }

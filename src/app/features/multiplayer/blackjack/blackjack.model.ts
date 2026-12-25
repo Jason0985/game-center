@@ -238,7 +238,15 @@ const SIDE_LAYOUTS = [
 ];
 const ARC_ANGLES = [[], [150], [140, 40], [125, 165, 30], [120, 160, 20, 60]];
 
-export function blackjackSeats(layout: TableLayout, count: number): { x: number; y: number }[] {
+// flach: Handy quer, Tisch links und Bedienfeld rechts (blackjack-board-flat.scss)
+export type BjLayout = TableLayout | 'flach';
+export const FLAT_QUERY = '(orientation: landscape) and (max-height: 520px)';
+const FLAT_Y: Record<number, number> = { 29.7: 32, 42.4: 55, 56: 78 };
+
+export function blackjackSeats(layout: BjLayout, count: number): { x: number; y: number }[] {
+  if (layout === 'flach') {
+    return (SIDE_LAYOUTS[count] ?? []).map(({ x, y }) => ({ x: x < 50 ? 11 : 89, y: FLAT_Y[y] }));
+  }
   if (layout === 'phone' || layout === 'hoch') return SIDE_LAYOUTS[count] ?? [];
   return (ARC_ANGLES[count] ?? []).map((deg) => {
     const rad = (deg * Math.PI) / 180;

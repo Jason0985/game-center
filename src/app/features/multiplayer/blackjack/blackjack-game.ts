@@ -39,6 +39,14 @@ const FINAL_DELAY_MS = 4000;
   selector: 'app-blackjack-game',
   imports: [GameStage, BlackjackBoard, BlackjackFinal],
   templateUrl: './blackjack-game.html',
+  // Handy quer (FLAT_QUERY): Bottom-Nav abdecken, zurück geht es über den Pfeil im Kopf
+  styles: `
+    @media (orientation: landscape) and (max-height: 520px) {
+      :host {
+        --stage-z: 11;
+      }
+    }
+  `,
 })
 export class BlackjackGameView {
   private readonly blackjack = inject(BlackjackService);

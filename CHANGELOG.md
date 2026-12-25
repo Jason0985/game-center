@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.17 – 25. Dezember 2026
+
+- Blackjack hat ein eigenes Querformat fürs Handy: Der Tisch liegt links über die volle Höhe, das
+  Bedienfeld rechts am Daumen. Die Navigation unten ist dabei ausgeblendet, zurück geht es über den
+  Pfeil oben links.
+- Behoben: Auch die unteren Mitspieler lassen sich bei Blackjack am Handy wieder antippen.
+
 ## 6.16.1 – 25. Dezember 2026
 
 - Blackjack: „Löschen“ und „All-in“ liegen jetzt im Bedienfeld bei den Chips und sind nicht mehr

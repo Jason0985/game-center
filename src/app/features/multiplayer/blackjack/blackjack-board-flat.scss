@@ -1,0 +1,282 @@
+// Handy quer (Layout „flach“, FLAT_QUERY in blackjack.model.ts): Tisch links über die volle
+// Höhe, Bedienfeld rechts am Daumen. Die Bottom-Nav ist verdeckt (blackjack-game.ts), der
+// Dealer sitzt oben, die eigene Hand unten, dazwischen Setz-Ring bzw. Ergebnis.
+:host([data-layout='flach']) {
+  --area-top: 0px;
+  --table-fill-w: 100%;
+  --table-fill-h: 100%;
+  --table-radius: 56px;
+  --felt-y: 60%;
+  --rim: 8px;
+  --mark-size: 140px;
+  --mark-y: 52%;
+  --dealer-top: 12px;
+  --dealer-w: 44px;
+  --dealer-h: 62px;
+  --pile-w: 28px;
+  --pile-h: 39px;
+  --pile-label: 11px;
+  --own-w: 48px;
+  --own-h: 68px;
+  --own-step: 28px;
+  --bet-text-h: 22px;
+  --spot: 44px;
+  --spot-chip: 38px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(224px, 34vw, 300px);
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+
+  .dealer {
+    gap: 4px;
+  }
+
+  // Schuh neben den Dealerkarten; Regeln stehen im Menü
+  .middle {
+    display: contents;
+  }
+
+  .rules,
+  .pile-unit,
+  .ring-more {
+    display: none;
+  }
+
+  .shoe-box {
+    position: absolute;
+    top: 48px;
+    left: calc(50% + var(--dealer-w) * 1.1 + 34px);
+    z-index: 2;
+    gap: 3px;
+    transform: translateX(-50%);
+  }
+
+  .ring {
+    position: absolute;
+    top: calc(50% + 8px);
+    left: 50%;
+    z-index: 2;
+    gap: 8px;
+    transform: translate(-50%, -50%);
+  }
+
+  // Karten der letzten Runde liegen noch: Ring als Schild an der Stelle des Ergebnisses
+  .middle:has(~ .own .own-cards) .ring {
+    top: auto;
+    bottom: calc(var(--own-h) + 66px);
+    z-index: 5;
+    padding: 4px 14px 4px 6px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: var(--table-seat-shadow);
+    transform: translateX(-50%);
+  }
+
+  .ring-dial {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ring-clock {
+    font-size: 11px;
+  }
+
+  .ring-text {
+    gap: 1px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .ring-text strong {
+    font-size: 12px;
+  }
+
+  // Ergebnis endet über der eigenen Hand, damit deren Wert frei bleibt
+  .banner {
+    top: auto;
+    bottom: calc(var(--own-h) + 66px);
+    gap: 0;
+    min-width: 0;
+    padding: 6px 16px;
+    border-radius: 14px;
+  }
+
+  .banner-title {
+    font-size: 16px;
+  }
+
+  .banner-sub {
+    font-size: 12px;
+  }
+
+  .own {
+    top: auto;
+    bottom: 10px;
+  }
+
+  .own-hand--bet {
+    gap: 4px;
+  }
+
+  // Bedienfeld als Karte, Knöpfe unten
+  .mine {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 12px;
+  }
+
+  .mine::before {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .mine.is-turn::before {
+    border: 2.5px solid var(--table-turn);
+  }
+
+  .tab {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-start;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .panel {
+    flex: 1;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .panel-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    height: auto;
+    min-height: 28px;
+  }
+
+  .panel-head .hint {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .panel-head .chip-edit {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .actions-row {
+    margin-top: auto;
+  }
+
+  .actions-row[data-panel='actions'] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions-row[data-panel='again'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Vier Chips in einer Zeile, darunter „Setzen“ über die volle Breite
+  .actions-row[data-panel='chips'] {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 4px;
+  }
+
+  .chip-button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+  }
+
+  .chip-button app-blackjack-chips {
+    --chip: 46px;
+  }
+
+  .set {
+    flex: 1 0 100%;
+    height: 44px;
+  }
+}
+
+// Mehr Höhe: Karten größer
+@media (min-height: 370px) {
+  :host([data-layout='flach']) {
+    --dealer-w: 52px;
+    --dealer-h: 74px;
+    --own-w: 58px;
+    --own-h: 82px;
+    --own-step: 34px;
+  }
+}
+
+// Sehr wenig Höhe (kleines Handy, Adressleiste): eigener Name fehlt, alles rückt zusammen
+@media (max-height: 335px) {
+  :host([data-layout='flach']) {
+    padding-block: 4px;
+
+    .tab {
+      display: none;
+    }
+
+    .mine {
+      padding-block: 8px;
+    }
+
+    .panel,
+    .actions-row {
+      gap: 6px;
+    }
+
+    .act {
+      height: 54px;
+    }
+  }
+}
+
+// Schmaler Tisch: geteilte Hände und Karten der Mitspieler enger
+@media (max-width: 760px) {
+  :host([data-layout='flach']) {
+    .opp {
+      --seat-card-overlap: 9px;
+      --hand-gap: 3px;
+    }
+
+    .own--split {
+      --own-w: 42px;
+      --own-h: 60px;
+    }
+
+    .own--split .own-cards {
+      --own-step: 17px;
+    }
+  }
+}
+
+@media (max-height: 315px) {
+  :host([data-layout='flach']) {
+    --dealer-top: 9px;
+    --own-w: 42px;
+    --own-h: 60px;
+    --own-step: 25px;
+
+    .own {
+      bottom: 6px;
+    }
+  }
+}

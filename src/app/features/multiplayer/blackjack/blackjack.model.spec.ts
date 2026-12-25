@@ -97,6 +97,14 @@ describe('blackjackSeats', () => {
   it('uses side columns on the phone and the lower arc on the laptop', () => {
     expect(blackjackSeats('phone', 1)).toEqual([{ x: 13.2, y: 42.4 }]);
     expect(blackjackSeats('phone', 4).map((spot) => spot.x)).toEqual([13.2, 13.2, 86.8, 86.8]);
+    // Handy quer: dieselben Spalten, jeder Platz mit eigener Höhe
+    expect(blackjackSeats('flach', 4)).toEqual([
+      { x: 11, y: 78 },
+      { x: 11, y: 32 },
+      { x: 89, y: 32 },
+      { x: 89, y: 78 },
+    ]);
+    expect(blackjackSeats('flach', 1)).toEqual([{ x: 11, y: 55 }]);
     const laptop = blackjackSeats('laptop', 4);
     expect(laptop.length).toBe(4);
     // Alle unter der Mitte (der Dealer sitzt oben)
