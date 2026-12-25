@@ -88,7 +88,7 @@ describe('chipStack', () => {
   it('takes the largest chips first, at most 6, smallest at the bottom', () => {
     expect(chipStack(75).map((chip) => chip.value)).toEqual([25, 25, 25]);
     expect(chipStack(135).map((chip) => chip.value)).toEqual([10, 25, 100]);
-    expect(chipStack(1000).length).toBe(2);
+    expect(chipStack(1000).map((chip) => chip.value)).toEqual([1000]);
     expect(chipStack(485).length).toBe(6);
   });
 });

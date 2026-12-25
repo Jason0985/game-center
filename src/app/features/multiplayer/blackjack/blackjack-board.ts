@@ -19,6 +19,7 @@ import { flyFrom, injectFlights, reducedMotion } from '../table/table-motion';
 import { ARC_TABLES, AVATAR_COLORS, injectTableLayout, seatsAfter } from '../table/table.model';
 import { TableTop } from '../table/table-top';
 import { BlackjackCard } from './blackjack-card';
+import { chipColor, injectChipPicks } from '../table/chips';
 import { BlackjackChips } from './blackjack-chips';
 import { BlackjackSeat } from './blackjack-seat';
 import { BjSheetRow, openTableSheet } from './blackjack-table-sheet';
@@ -33,9 +34,7 @@ import {
   blackjackSeats,
   canDouble,
   canSplit,
-  chipColor,
   chipStack,
-  CHIPS,
   formatDelta,
   formatMoney,
   handDelta,
@@ -123,7 +122,15 @@ export class BlackjackBoard {
   readonly table = computed(() => ARC_TABLES[this.layout()]);
   readonly wide = computed(() => this.layout() === 'quer' || this.layout() === 'laptop');
   readonly solo = computed(() => this.game().seat_count === 1);
-  readonly chips = CHIPS;
+  // Guthaben mit dem Einsatz: Beim Setzen wechseln die Chips nicht. Der größte passt zweimal
+  // hinein, für mehr gibt es „All-in“.
+  private readonly wealth = computed(() => (this.me()?.balance ?? 0) + (this.me()?.bet ?? 0));
+  readonly picks = injectChipPicks({
+    game: 'blackjack',
+    count: 4,
+    limit: computed(() => this.wealth() / 2),
+    balance: this.wealth,
+  });
   // Kein Zug-Zeiger: der Dealer sitzt oben, wer dran ist, zeigt der weiße Rand
   readonly noPointer = { x: 0, y: 0, r: 0 };
   readonly formatMoney = formatMoney;
@@ -288,10 +295,10 @@ export class BlackjackBoard {
     };
   });
   readonly chipButtons = computed(() =>
-    CHIPS.map((chip) => ({
+    this.picks.chips().map((chip) => ({
       ...chip,
       disabled: this.busy() || this.settling() || !!this.me()?.bet || chip.value > this.betRoom(),
-      label: `Chip ${chip.value} setzen`,
+      label: `Chip ${formatMoney(chip.value)} setzen`,
     })),
   );
   readonly setLabel = computed(() => {

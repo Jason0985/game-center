@@ -92,6 +92,7 @@ const ROUNDED_SYMBOLS = [
   'touch_app',
   'trending_up',
   'trophy',
+  'tune',
   'undo',
   'verified',
   'verified_user',

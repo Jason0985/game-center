@@ -354,8 +354,40 @@
 }
 
 .set {
-  flex-grow: 1;
-  padding: 0 10px;
+  white-space: normal;
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  line-height: 1.2;
+}
+
+.panel-head .hint {
+  margin-left: auto;
+}
+
+.chip-edit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform 300ms var(--ease-spring);
+}
+
+.chip-edit:active {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+
+.chip-edit span {
+  font-size: 18px;
 }
 
 .chip-button {

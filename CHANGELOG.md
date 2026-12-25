@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.4 – 25. Dezember 2026
+
+- Blackjack und Roulette: Die Chips passen sich deinem Guthaben an. Mit 100.000 setzt du z. B. mit
+  Chips von 1.000 bis 100.000 (Blackjack bis 50.000), mit wenig Guthaben wie bisher ab 10.
+- Bankrott: Die 500 neuen Chips gibt es jetzt immer um 0 Uhr (deutsche Zeit) statt nach 30 Minuten.
+- Chipwerte lassen sich selbst einstellen (Regler ganz rechts), je Spiel am Gerät gemerkt.
+  „Automatisch“ stellt sie zurück.
+- Roulette: Sehr hohe Gewinne (ab rund 60 Millionen Einsatz) führen nicht mehr zu einem Fehler.
+
 ## 6.14.3 – 25. Dezember 2026
 
 - Blackjack und Roulette: Wer pleite ist (unter 10 Chips), bekommt die 500 neuen Chips erst nach

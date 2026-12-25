@@ -484,12 +484,35 @@
 
 .chip-row {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: clamp(6px, 2.4vw, 10px);
+}
+
+// Ganz rechts: Chipwerte selbst einstellen
+.chip-edit {
+  display: grid;
+  flex: 0 1 var(--chip);
+  place-items: center;
+  height: var(--chip);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: transform 300ms var(--ease-spring);
+}
+
+.chip-edit:active {
+  transform: scale(0.92);
+  transition-duration: 90ms;
 }
 
 .chip-pick {
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--chip);
   height: var(--chip);
