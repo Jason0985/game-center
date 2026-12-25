@@ -50,6 +50,7 @@ const ROUNDED_SYMBOLS = [
   'hourglass_bottom',
   'hourglass_top',
   'how_to_vote',
+  'info',
   'key',
   'layers',
   'lightbulb',

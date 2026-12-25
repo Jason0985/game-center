@@ -5,12 +5,23 @@
       <app-roulette-wheel #smallWheel />
     </div>
     <div class="top-info">
-      <div class="history" aria-label="Letzte Zahlen">
-        @for (n of g.history; track $index) {
-          <span class="hist" [attr.data-color]="colorOf(n)" [class.latest]="$first">{{ n }}</span>
-        } @empty {
-          <span class="hist-empty">Noch nicht gedreht</span>
-        }
+      <div class="history-row">
+        <div class="history" aria-label="Letzte Zahlen">
+          @for (n of g.history; track $index) {
+            <span class="hist" [attr.data-color]="colorOf(n)" [class.latest]="$first">{{ n }}</span>
+          } @empty {
+            <span class="hist-empty">Noch nicht gedreht</span>
+          }
+        </div>
+        <button
+          type="button"
+          class="track-toggle ui-hit"
+          [attr.aria-pressed]="showTrack()"
+          (click)="toggleTrack()"
+        >
+          Rennbahn
+          <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+        </button>
       </div>
       <ul
         class="seats"
@@ -49,7 +60,7 @@
   </div>
 
   <div class="felt" [class.locked]="isReady() || !playing()">
-    <div class="tableau">
+    <div class="tableau" [class.with-track]="showTrack()">
       <!-- Außen: einfache Chancen und Dutzende links, Kolonnen unten -->
       @for (cell of evenChances; track cell.key) {
         <button
@@ -116,10 +127,17 @@
 
       <!-- Zahlenfeld: ein Tipp-Bereich, Linien und Kreuzungen zählen als Kombi-Einsatz -->
       <div class="numbers" #area (click)="tapInside($event, area)">
-        <div class="zero" [class.win]="isWinning(0)">0</div>
+        <div class="zero" [class.win]="isWinning(0)" [class.preview]="preview()?.numbers?.has(0)">
+          0
+        </div>
         @for (row of rows; track $index) {
           @for (n of row; track n) {
-            <div class="num" [attr.data-color]="colorOf(n)" [class.win]="isWinning(n)">
+            <div
+              class="num"
+              [attr.data-color]="colorOf(n)"
+              [class.win]="isWinning(n)"
+              [class.preview]="preview()?.numbers?.has(n)"
+            >
               <span>{{ n }}</span>
             </div>
           }
@@ -174,6 +192,24 @@
               }
             </span>
           }
+        </button>
+      }
+
+      @if (showTrack()) {
+        <app-racetrack
+          class="track ui-fade-in"
+          [winning]="winning()"
+          [disabled]="!playing() || busy() || spinning() !== null"
+          (preview)="previewTrack($event)"
+          (place)="placeTrack($event)"
+        />
+        <button
+          type="button"
+          class="track-info ui-hit"
+          aria-label="Rennbahn erklären"
+          (click)="openTrackInfo()"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
         </button>
       }
     </div>
@@ -278,7 +314,7 @@
       </div>
       <!-- Hinweise ersetzen kurz das Guthaben, damit die Höhe (und das Tableau) stehen bleibt -->
       <p class="balance-line" role="status">
-        @if (message(); as text) {
+        @if (preview()?.text ?? message(); as text) {
           <span class="message">{{ text }}</span>
         } @else {
           Frei: <strong>{{ formatMoney(available()) }}</strong>
