@@ -66,6 +66,8 @@ export interface BjPlayer {
   // Chips beim Start (Konto) und nach Bankrott dazubekommen; null bei alten Spielen
   start_balance: number | null;
   refilled: number;
+  // Pleite: ab dann gibt es 500 neue Chips
+  refill_at: string | null;
   // Einsatz fürs nächste Austeilen (schon abgezogen); 0 = noch keiner
   bet: number;
   last_bet: number;
@@ -119,7 +121,7 @@ export const BLACKJACK_RULES = [
   'Der Dealer zieht bis 16 und steht auf allen 17. Unentschieden: Einsatz zurück.',
   'Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: zwei gleichwertige Karten werden zwei Hände (einmal pro Runde; geteilte Asse bekommen je nur eine Karte).',
   'Einsatz ab 10, All-in erlaubt. Mit Mitspielern wird 20 s nach dem ersten Einsatz ausgeteilt; wer dann nicht gesetzt hat, setzt aus. Nach 30 s ohne Zug hält deine Hand.',
-  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite und bekommt 500 Chips. Als Gast werden Chips nicht gespeichert.',
+  'Du spielst mit deinen Konto-Chips: Gewinne und Verluste bleiben in deinem Konto. Wer unter 10 hat, ist pleite, setzt aus und bekommt nach 30 Minuten 500 neue Chips. Als Gast werden Chips nicht gespeichert.',
   'Der Host beendet das Spiel. Es gewinnt, wer seit dem Start am meisten dazugewonnen hat.',
 ];
 
@@ -301,9 +303,12 @@ export function describeEvent(
     case 'end':
       return 'Das Spiel wurde beendet';
     case 'broke':
-      return 'Niemand kann mehr setzen – Spielende';
+      // Ohne Platz: ältere Spiele endeten damit
+      return event.seat === undefined
+        ? 'Niemand kann mehr setzen – Spielende'
+        : `${verb('bist', 'ist')} pleite – neue Chips in 30 Minuten`;
     case 'refill':
-      return `${verb('bist', 'ist')} pleite und ${me ? 'bekommst' : 'bekommt'} ${formatMoney(n)} Chips`;
+      return `${verb('bekommst', 'bekommt')} ${formatMoney(n)} neue Chips`;
   }
 }
 
@@ -340,8 +345,9 @@ export function eventIcon(event: BjEvent): { icon: string; color: string } {
     case 'left':
       return { icon: 'logout', color: MUTED };
     case 'end':
-    case 'broke':
       return { icon: 'stop_circle', color: MUTED };
+    case 'broke':
+      return { icon: 'hourglass_top', color: 'var(--table-danger)' };
     case 'refill':
       return { icon: 'paid', color: 'var(--table-gold)' };
   }

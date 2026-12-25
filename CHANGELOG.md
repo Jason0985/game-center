@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.14.3 – 25. Dezember 2026
+
+- Blackjack und Roulette: Wer pleite ist (unter 10 Chips), bekommt die 500 neuen Chips erst nach
+  30 Minuten statt sofort. Bis dahin setzt man aus, die anderen spielen ohne Warten weiter.
+- Neues Fenster beim Bankrott: erklärt kurz, wann es neue Chips gibt, mit Countdown und dem Weg
+  zurück in die Lobby. Von dort geht es jederzeit wieder ins laufende Spiel.
+
 ## 6.14.2 – 25. Dezember 2026
 
 - Spiel wählen: Die Regeln klappen jetzt direkt beim jeweiligen Spiel auf (Pfeil rechts), auch

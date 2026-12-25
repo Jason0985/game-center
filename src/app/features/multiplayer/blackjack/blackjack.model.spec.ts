@@ -37,6 +37,7 @@ function player(seat: number, overrides: Partial<BjPlayer> = {}): BjPlayer {
     balance: 1000,
     start_balance: 1000,
     refilled: 0,
+    refill_at: null,
     bet: 0,
     last_bet: 0,
     name: ['Jason', 'Mara', 'Ben'][seat],

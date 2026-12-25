@@ -63,6 +63,8 @@ const CHIP_MS = 420;
 const CHIP_TAP_MS = 320;
 // Mit Mitspielern steht das eigene Ergebnis so lange in der Mitte, dann der Setz-Ring
 const BANNER_MS = 3500;
+// Pleite: erst das Ergebnis sehen, dann kommt das Fenster
+const BROKE_PAUSE_MS = 1200;
 const KEYS: Record<string, BjAction> = { h: 'hit', s: 'stand', d: 'double', p: 'split' };
 
 interface HandView {
@@ -111,6 +113,11 @@ export class BlackjackBoard {
 
   readonly bet = output<number>();
   readonly play = output<BjAction>();
+  // Pleite und die Runde ist fertig angezeigt
+  readonly broke = output<void>();
+  readonly toLobby = output<void>();
+  // Pleite: Zeit bis zu den neuen Chips
+  readonly refillIn = input<string | null>(null);
 
   readonly layout = injectTableLayout();
   readonly table = computed(() => ARC_TABLES[this.layout()]);
@@ -250,8 +257,22 @@ export class BlackjackBoard {
   });
 
   // Was das Bedienfeld zeigt
-  readonly panel = computed((): 'actions' | 'again' | 'chips' => {
+  // Pleite, sobald die Runde fertig angezeigt ist
+  readonly meBroke = computed(() => {
+    const me = this.me();
+    return (
+      this.game().status === 'playing' &&
+      this.betting() &&
+      !this.settling() &&
+      me?.state === 'active' &&
+      !!me.refill_at &&
+      !me.bet &&
+      me.balance < BET_MIN
+    );
+  });
+  readonly panel = computed((): 'actions' | 'again' | 'chips' | 'broke' => {
     if (!this.betting()) return 'actions';
+    if (this.meBroke()) return 'broke';
     return this.betView() ? 'chips' : 'again';
   });
   readonly actions = computed(() => {
@@ -354,7 +375,10 @@ export class BlackjackBoard {
     if (!me || game.status !== 'playing') return '';
     if (this.betting()) {
       if (me.bet) return this.solo() ? '' : (this.ring()?.ready ?? '');
-      if (me.balance < BET_MIN) return 'Pleite – du setzt aus';
+      if (me.balance < BET_MIN) {
+        const time = this.refillIn();
+        return time ? `Pleite – 500 Chips in ${time}` : 'Pleite – du setzt aus';
+      }
       return this.betView() ? 'Einsatz wählen' : `Einsatz ${formatMoney(me.last_bet)}`;
     }
     if (!me.hands.length) return 'Du setzt diese Runde aus';
@@ -396,6 +420,12 @@ export class BlackjackBoard {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   constructor() {
+    // Kurz warten: „settling“ startet erst, nachdem der neue Stand da ist
+    effect((onCleanup) => {
+      if (!this.meBroke()) return;
+      const timer = setTimeout(() => this.broke.emit(), BROKE_PAUSE_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
     effect(() => {
       const game = this.game();
       const key = `${game.waiting_since}|${game.round_no}|${JSON.stringify(game.last_events)}`;

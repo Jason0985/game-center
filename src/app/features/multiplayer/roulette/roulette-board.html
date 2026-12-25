@@ -20,7 +20,7 @@
         @for (p of g.players; track p.user_id) {
           <li
             [class.mine]="p.user_id === userId()"
-            [class.gone]="p.state === 'left'"
+            [class.gone]="p.state === 'left' || isBroke(p)"
             [class.is-ready]="p.ready && p.state === 'active'"
           >
             <span class="dot" [style.background]="avatarColor(p.seat)" aria-hidden="true">{{
@@ -37,6 +37,8 @@
                 <span class="material-symbols-rounded" aria-hidden="true">check</span>
                 {{ formatMoney(stakeOf(p.bets)) }}
               </span>
+            } @else if (isBroke(p)) {
+              <span class="seat-state">pleite</span>
             } @else {
               <span class="seat-state">setzt …</span>
             }
@@ -182,6 +184,21 @@
       <p class="info">
         {{ g.status === 'finished' ? 'Spiel beendet.' : 'Du schaust zu.' }}
       </p>
+    } @else if (meBroke()) {
+      <div class="waiting">
+        <p class="info">
+          Du bist pleite
+          <span class="muted">500 neue Chips in {{ refillIn() }}</span>
+        </p>
+        <button
+          type="button"
+          class="ui-pill-btn secondary"
+          [disabled]="busy()"
+          (click)="toLobby.emit()"
+        >
+          Zur Lobby
+        </button>
+      </div>
     } @else if (isReady()) {
       <div class="waiting">
         <p class="info">

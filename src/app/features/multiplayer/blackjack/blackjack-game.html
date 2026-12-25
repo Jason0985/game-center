@@ -38,7 +38,10 @@
         [betSecondsLeft]="betSecondsLeft()"
         [turnSecondsLeft]="turnSecondsLeft()"
         (bet)="bet(g, $event)"
+        [refillIn]="broke.refillIn()"
         (play)="play(g, $event)"
+        (broke)="broke.show()"
+        (toLobby)="toLobby()"
       />
     }
   }

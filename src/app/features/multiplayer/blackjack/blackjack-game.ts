@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ActionResult } from '../../../services/supabase-errors';
+import { injectBroke } from '../table/chip-refill';
 import { GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { BlackjackBoard } from './blackjack-board';
@@ -48,6 +49,8 @@ export class BlackjackGameView {
   // Spiel verlassen bzw. (Host) Lobby schließen; Bestätigung macht die Lobby.
   // true: das Spiel ist schon vorbei
   readonly leave = output<boolean>();
+  // Pleite zurück in die Lobby, während das Spiel weiterläuft; Wert: wann es neue Chips gibt
+  readonly away = output<string | null>();
 
   private readonly table = injectTableGame<BjGame>({
     service: this.blackjack,
@@ -73,6 +76,15 @@ export class BlackjackGameView {
     computed(() => this.game()?.status ?? null),
     FINAL_DELAY_MS,
   );
+  // Pleite: Fenster, Wartezeit und Auffüllen. Allein endet das Spiel gleich, sonst geht nur man
+  // selbst in die Lobby und die anderen spielen weiter.
+  readonly broke = injectBroke({
+    game: this.game,
+    userId: this.userId,
+    now: this.table.now,
+    reload: () => void this.table.load(),
+    toLobby: () => void this.toLobby(),
+  });
   readonly rules = { title: 'Blackjack – Regeln', rules: BLACKJACK_RULES };
 
   readonly subtitle = computed(() => {
@@ -174,6 +186,16 @@ export class BlackjackGameView {
 
   async play(game: BjGame, action: BjAction): Promise<void> {
     await this.table.run(() => this.blackjack.play(game, action));
+  }
+
+  async toLobby(): Promise<void> {
+    const game = this.game();
+    if (!game) return;
+    if (!this.isHost() || this.playerCount() > 1) {
+      this.away.emit(this.broke.refillAt());
+      return;
+    }
+    if (await this.table.run(() => this.blackjack.endGame(game.id))) await this.table.backToLobby();
   }
 
   openHistory(): void {

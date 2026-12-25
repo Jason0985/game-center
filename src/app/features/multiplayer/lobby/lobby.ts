@@ -60,6 +60,7 @@ import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
 import { DurakGameView } from '../durak/durak-game';
 import { RouletteGameView } from '../roulette/roulette-game';
+import { CHIP_MIN, injectChipRefill, refillClock } from '../table/chip-refill';
 import { supabase } from '../../../supabase.client';
 
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
@@ -121,6 +122,9 @@ export class Lobby {
     return !!lobby && lobby.host_user_id === this.userId();
   });
   readonly started = computed(() => this.lobby()?.status === 'started');
+  // Pleite aus dem laufenden Spiel zurück in die Lobby: nur diese Ansicht, der Platz bleibt
+  readonly away = signal(false);
+  readonly atTable = computed(() => this.started() && !this.away());
   readonly hostName = computed(
     () =>
       this.members().find((member) => member.user_id === this.lobby()?.host_user_id)?.name ?? '',
@@ -154,6 +158,13 @@ export class Lobby {
   readonly chipGame = computed(() => isChipGame(this.lobby()?.game_key));
   readonly isGuest = this.session.isGuest;
   readonly myChips = signal<number | null>(null);
+  // Pleite: wann es 500 neue Chips gibt
+  readonly refillAt = signal<string | null>(null);
+  private readonly now = signal(Date.now());
+  readonly refillIn = computed(() => {
+    const at = this.refillAt();
+    return at ? refillClock(at, this.now()) : null;
+  });
   readonly formatMoney = formatMoney;
   // Zahnrad-Chip neben dem Spiel nur, wenn es etwas einzustellen gibt
   readonly hasSettings = computed(() => hasGameSettings(this.lobby()?.game_key));
@@ -217,9 +228,27 @@ export class Lobby {
     effect(() => {
       const load = this.chipGame() && !this.isGuest() && !this.started();
       if (!load) return;
-      void supabase.rpc('my_chips').then(({ data, error }) => {
-        if (!error && typeof data === 'number') this.myChips.set(data);
-      });
+      void this.loadChips();
+    });
+    // Spiel vorbei oder neu gestartet: wieder ganz normal an den Tisch
+    effect(() => {
+      if (!this.started()) {
+        this.away.set(false);
+        if (this.isGuest()) this.refillAt.set(null);
+      }
+    });
+    effect((onCleanup) => {
+      if (!this.refillAt()) return;
+      this.now.set(Date.now());
+      const clock = setInterval(() => this.now.set(Date.now()), 1000);
+      onCleanup(() => clearInterval(clock));
+    });
+    // Läuft das Spiel noch, füllt erst der Tisch auf – sonst warten dort alle auf einen, der
+    // gar nicht da ist
+    injectChipRefill({
+      refillAt: computed(() => (this.started() ? null : this.refillAt())),
+      now: this.now,
+      refilled: () => void this.loadChips(),
     });
     effect((onCleanup) => {
       if (!this.userId()) {
@@ -261,7 +290,7 @@ export class Lobby {
 
     // Chat-Knopf im App-Kopf nur in der Warte-Lobby; im Spiel hat der Spielkopf seinen eigenen
     effect(() => {
-      const waiting = !!this.lobby() && !this.started();
+      const waiting = !!this.lobby() && !this.atTable();
       untracked(() =>
         this.headerChat.chat.set(
           waiting ? { unread: this.chat.unread, open: () => this.openChat() } : null,
@@ -271,6 +300,23 @@ export class Lobby {
     inject(DestroyRef).onDestroy(() => this.headerChat.chat.set(null));
 
     inject(DestroyRef).onDestroy(() => (this.leaving = true));
+  }
+
+  goAway(refillAt: string | null): void {
+    this.refillAt.set(refillAt);
+    this.away.set(true);
+  }
+
+  private async loadChips(): Promise<void> {
+    const { data, error } = await supabase.rpc('my_chips');
+    if (error || typeof data !== 'number') return;
+    this.myChips.set(data);
+    if (data >= CHIP_MIN) {
+      this.refillAt.set(null);
+      return;
+    }
+    const { data: row } = await supabase.from('user_chips').select('refill_at').maybeSingle();
+    this.refillAt.set((row?.['refill_at'] as string | null | undefined) ?? null);
   }
 
   // Vorschlag aus dem Chat übernehmen: Spiel mit seinen Standard-Einstellungen
@@ -306,7 +352,7 @@ export class Lobby {
     });
     if (fromChat) {
       ref.afterDismissed().subscribe(() => {
-        if (!this.started()) this.openChat();
+        if (!this.atTable()) this.openChat();
       });
     }
   }

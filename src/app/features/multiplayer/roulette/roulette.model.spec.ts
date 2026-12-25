@@ -5,6 +5,7 @@ import {
   insideBetAt,
   insideBetPoint,
   payoutFor,
+  isBroke,
   profitOf,
   WHEEL_ORDER,
 } from './roulette.model';
@@ -54,5 +55,9 @@ describe('roulette model', () => {
 
   it('rechnet Gewinn ohne Auffüllen', () => {
     expect(profitOf({ balance: 505, start_balance: 1000, refilled: 500 })).toBe(-995);
+    // Unter 10 ist man pleite; wer mit dem letzten Einsatz noch bereit ist, nicht
+    expect(isBroke({ balance: 5, ready: false })).toBe(true);
+    expect(isBroke({ balance: 5, ready: true })).toBe(false);
+    expect(isBroke({ balance: 10, ready: false })).toBe(false);
   });
 });

@@ -29,6 +29,7 @@ function player(seat: number, overrides: Partial<BjPlayer> = {}): BjPlayer {
     balance: 1000,
     start_balance: 1000,
     refilled: 0,
+    refill_at: null,
     bet: 0,
     last_bet: 0,
     name: ['Host', 'Gast', 'Dritte'][seat],
@@ -271,5 +272,32 @@ describe('BlackjackGameView', () => {
     expect(el().textContent).toContain('Host gewinnt!');
     expect(el().textContent).toContain('+240');
     expect(el().textContent).toContain('Der Host entscheidet, wie es weitergeht.');
+  });
+
+  it('tells a broke player about the refill and leads back to the lobby', async () => {
+    const open = TestBed.inject(MatDialog).open as unknown as ReturnType<typeof vi.fn>;
+    const refillAt = new Date(Date.now() + 30 * 60_000).toISOString();
+    await render(
+      'guest',
+      makeGame({ players: [player(0), player(1, { balance: 0, refill_at: refillAt })] }),
+    );
+    const away = vi.fn();
+    component.away.subscribe(away);
+    expect(el().textContent).toMatch(/Pleite – 500 Chips in (30:00|29:5\d)/);
+    expect(button('Setzen')).toBeUndefined();
+
+    // Erst nach dem Ergebnis; der Dialog (hier gleich bestätigt) führt in die Lobby
+    await vi.waitFor(() => expect(away).toHaveBeenCalledWith(refillAt), 3000);
+    expect(open).toHaveBeenCalledTimes(1);
+    // Andere spielen weiter
+    expect(blackjack['endGame']).not.toHaveBeenCalled();
+  });
+
+  it('ends a solo game when the broke player goes back to the lobby', async () => {
+    const refillAt = new Date(Date.now() + 29 * 60_000).toISOString();
+    await render('host', makeGame({ players: [player(0, { balance: 5, refill_at: refillAt })] }));
+    button('Zur Lobby')!.click();
+    await vi.waitFor(() => expect(blackjack['returnToLobby']).toHaveBeenCalledWith('lobby-1'));
+    expect(blackjack['endGame']).toHaveBeenCalledWith('game-1');
   });
 });

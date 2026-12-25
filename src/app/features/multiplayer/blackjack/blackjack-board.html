@@ -110,7 +110,9 @@
       @if (betView()) {
         @let s = spot();
         <div class="own-hand own-hand--bet">
-          <span class="bet-text">{{ s.placed ? 'Dein Einsatz' : 'Setze deinen Einsatz' }}</span>
+          <span class="bet-text">{{
+            meBroke() ? 'Du setzt aus' : s.placed ? 'Dein Einsatz' : 'Setze deinen Einsatz'
+          }}</span>
           <div
             class="bet-spot"
             [class.bet-spot--open]="!s.placed"
@@ -119,7 +121,7 @@
           >
             <app-blackjack-chips class="bet-chips" [amount]="s.amount" />
           </div>
-          @if (!s.placed) {
+          @if (!s.placed && !meBroke()) {
             <div class="draft-actions">
               <button type="button" class="clear" [disabled]="!draft()" (click)="clearDraft()">
                 <span class="material-symbols-rounded" aria-hidden="true">undo</span>
@@ -283,6 +285,11 @@
       >
         <span class="material-symbols-rounded" aria-hidden="true">replay</span>Nochmal ·
         {{ formatMoney(again().amount) }}
+      </button>
+    }
+    @case ('broke') {
+      <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="toLobby.emit()">
+        Zur Lobby
       </button>
     }
     @case ('chips') {
