@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { AVATAR_COLORS } from '../table/table.model';
 import { BlackjackCard } from './blackjack-card';
 import { BjPlayer, formatMoney, SeatStatus, stakeOf } from './blackjack.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Am Handy höchstens so viele Mini-Karten, danach "+n"
 const MAX_MINI = 4;
@@ -12,7 +13,7 @@ const MAX_MINI = 4;
 // Einsatz und Guthaben der anderen stehen am Handy nur in der Tischübersicht.
 @Component({
   selector: '[appBlackjackSeat]',
-  imports: [BlackjackCard],
+  imports: [BlackjackCard, PlayerCardTrigger],
   templateUrl: './blackjack-seat.html',
   styleUrl: './blackjack-seat.scss',
   host: {

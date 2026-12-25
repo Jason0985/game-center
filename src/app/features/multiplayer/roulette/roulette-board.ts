@@ -32,6 +32,7 @@ import {
   stakeOf,
   RACETRACK_RULES,
 } from './roulette.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 const MESSAGE_MS = 2200;
 // Ergebnis bleibt nach dem Fallen der Kugel so lange groß stehen
@@ -90,7 +91,7 @@ function loadShowTrack(): boolean {
 // Tisch Gewinne und Guthaben.
 @Component({
   selector: 'app-roulette-board',
-  imports: [Racetrack, RouletteWheel],
+  imports: [Racetrack, RouletteWheel, PlayerCardTrigger],
   templateUrl: './roulette-board.html',
   styleUrl: './roulette-board.scss',
 })

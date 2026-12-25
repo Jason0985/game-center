@@ -11,6 +11,7 @@ import {
   isBlackjack,
   resetsTimeline,
   roundDelta,
+  formatMoney,
   seatStatus,
   stakeOf,
   valueLabel,
@@ -118,13 +119,24 @@ describe('seatStatus', () => {
   const playing = { phase: 'playing' as const, turn_seat: 1 };
   const betting = { phase: 'betting' as const, turn_seat: null };
 
+  it('shortens large amounts', () => {
+    expect([9_999, 12_345, 100_000, 999_999, 1_250_000, 2_000_000_000].map(formatMoney)).toEqual([
+      '9.999',
+      '12,34k',
+      '100k',
+      '999,99k',
+      '1,25\u00a0Mio',
+      '2\u00a0Mrd',
+    ]);
+  });
+
   it('shows the round state in one token', () => {
     expect(seatStatus(player(1, { bet: 50 }), betting, false)).toMatchObject({
       short: '✓ 50',
       tone: 'ready',
     });
     expect(seatStatus(player(1), betting, false).short).toBe('…');
-    expect(seatStatus(player(1, { balance: 5 }), betting, false).short).toBe('Pleite');
+    expect(seatStatus(player(1, { balance: 0 }), betting, false).short).toBe('Pleite');
     expect(seatStatus(player(1, { hands: [hand(['10S', '8D'])] }), playing, false)).toMatchObject({
       short: '18',
       tone: 'turn',

@@ -6,6 +6,7 @@ import {
 } from '@angular/material/bottom-sheet';
 import { BlackjackCard } from './blackjack-card';
 import { BjCard, BjTone } from './blackjack.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 export interface BjSheetRow {
   key: string;
@@ -39,7 +40,7 @@ export interface BjSheetData {
 // Status, Karten, Wert, Einsatz und Ergebnis, Guthaben. Öffnet sich per Tipp auf einen Platz.
 @Component({
   selector: 'app-blackjack-table-sheet',
-  imports: [BlackjackCard],
+  imports: [BlackjackCard, PlayerCardTrigger],
   template: `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
@@ -58,7 +59,7 @@ export interface BjSheetData {
             class="avatar"
             [class.turn]="row.turn"
             [style.background]="row.color"
-            aria-hidden="true"
+            [appPlayerCard]="row.initial ? { user_id: row.key, name: row.name } : null"
           >
             @if (row.initial) {
               {{ row.initial }}

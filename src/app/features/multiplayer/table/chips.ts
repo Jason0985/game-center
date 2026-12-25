@@ -16,9 +16,9 @@ export interface Chip {
 // Alle Chipwerte, kleinster zuerst; je fünf Nachbarn haben verschiedene Farben
 const COLORS = ['pink', 'green', 'blue', 'purple', 'orange'].map((name) => `var(--tile-${name})`);
 export const CHIP_SCALE: readonly Chip[] = [
-  10, 25, 100, 500, 1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000,
+  1, 5, 10, 25, 100, 500, 1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000,
   10_000_000,
-].map((value, i) => ({ value, color: COLORS[i % COLORS.length] }));
+].map((value, i) => ({ value, color: COLORS[(i + 3) % COLORS.length] }));
 
 const CHIP_MAX = 100_000_000;
 
@@ -116,7 +116,7 @@ export function injectChipPicks(options: {
   template: `
     <h2 mat-dialog-title>Chips anpassen</h2>
     <mat-dialog-content>
-      <p>Lege fest, wie viel jeder Chip wert ist (ab 10). Leere Felder fallen weg.</p>
+      <p>Lege fest, wie viel jeder Chip wert ist (ab 1). Leere Felder fallen weg.</p>
       <div class="steps">
         @for (value of values(); track $index) {
           <label>
@@ -126,7 +126,7 @@ export function injectChipPicks(options: {
             <input
               type="number"
               inputmode="numeric"
-              min="10"
+              min="1"
               step="1"
               [attr.aria-label]="'Wert von Chip ' + ($index + 1)"
               [value]="value ?? ''"

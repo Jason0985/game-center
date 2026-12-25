@@ -6,7 +6,8 @@ import { SessionService } from '../../../services/session.service';
 import { supabase } from '../../../supabase.client';
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 import { lobbyFailure } from '../multiplayer-lobby.service';
-import { chipText } from './chip-share';
+import { formatMoney } from '../blackjack/blackjack.model';
+import { PlayerCardTrigger } from './player-card';
 import type { GameMenuItem } from './game-stage';
 
 export interface RankedPlayer {
@@ -35,7 +36,7 @@ export function rankingSummary(
 ): { sub: string; place: number | null } {
   const me = ranking.players.find((player) => player.user_id === userId);
   if (me) {
-    return { sub: `${chipText(me.chips)} Chips · ${ranking.total} Spieler`, place: me.place };
+    return { sub: `${formatMoney(me.chips)} Chips · ${ranking.total} Spieler`, place: me.place };
   }
   return {
     sub: ranking.played
@@ -48,7 +49,7 @@ export function rankingSummary(
 // Alle Konten, die schon um Chips gespielt haben, nach Guthaben
 @Component({
   selector: 'app-chip-ranking-dialog',
-  imports: [AvatarColorPipe, InitialsPipe, MatButtonModule, MatDialogModule],
+  imports: [AvatarColorPipe, InitialsPipe, MatButtonModule, MatDialogModule, PlayerCardTrigger],
   template: `
     <h2 mat-dialog-title>Chip-Rangliste</h2>
     <mat-dialog-content>
@@ -68,9 +69,12 @@ export function rankingSummary(
               @let me = player.user_id === userId();
               <li class="player" [class.me]="me" [attr.aria-current]="me || null">
                 <span class="place" [attr.data-place]="player.place">{{ player.place }}</span>
-                <span class="avatar" [style.--avatar]="player.username | avatarColor">{{
-                  player.name | initials
-                }}</span>
+                <span
+                  class="avatar"
+                  [appPlayerCard]="player"
+                  [style.--avatar]="player.username | avatarColor"
+                  >{{ player.name | initials }}</span
+                >
                 <span class="who">
                   <strong>{{ player.name }}</strong>
                   <span>{{ me ? 'Du' : '@' + player.username }}</span>
@@ -254,7 +258,7 @@ export class ChipRankingDialog {
   readonly ranking = signal<ChipRanking | null>(null);
   readonly error = signal<string | null>(null);
   readonly friends = signal(false);
-  readonly text = chipText;
+  readonly text = formatMoney;
 
   readonly players = computed(() => {
     const players = this.ranking()?.players ?? [];

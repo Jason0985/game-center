@@ -94,9 +94,12 @@
               <ul class="players">
                 @for (player of active(); track player.user_id) {
                   <li class="player">
-                    <span class="avatar" [style.background]="player.name | avatarColor">{{
-                      player.name | initials
-                    }}</span>
+                    <span
+                      class="avatar"
+                      [appPlayerCard]="player"
+                      [style.background]="player.name | avatarColor"
+                      >{{ player.name | initials }}</span
+                    >
                     <span class="who"
                       ><span class="name">{{ player.name }}</span></span
                     >
@@ -302,9 +305,12 @@
                   [class.turn]="row.turn"
                   [class.gone]="row.player.state === 'left'"
                 >
-                  <span class="avatar" [style.background]="row.player.name | avatarColor">{{
-                    row.player.name | initials
-                  }}</span>
+                  <span
+                    class="avatar"
+                    [appPlayerCard]="row.player"
+                    [style.background]="row.player.name | avatarColor"
+                    >{{ row.player.name | initials }}</span
+                  >
                   <span class="who">
                     <span class="name">{{
                       row.player.seat === me()?.seat ? 'Du' : row.player.name

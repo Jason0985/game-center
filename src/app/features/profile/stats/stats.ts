@@ -13,10 +13,6 @@ import { SkeletonRows } from '../../../ui/skeleton-rows';
 
 const percentFormat = new Intl.NumberFormat('de-DE', { style: 'percent' });
 const decimalFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const shortFormat = new Intl.NumberFormat('de-DE', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
 const dayFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 const timeFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -38,6 +34,7 @@ export class Stats {
   readonly gameName = resultGameName;
   readonly gameInfo = gameOf;
   readonly money = formatMoney;
+  readonly signed = formatDelta;
   readonly skeletonStats = [
     ['Spiele', 'Siege', 'Siegquote'],
     ['Spieleabende', 'Top-3-Quote', 'Ø Platz'],
@@ -56,17 +53,6 @@ export class Stats {
         },
       );
     });
-  }
-
-  // Ab einer Million kurz ("1,3 Mio."), damit drei Werte nebeneinander passen
-  short(value: number): string {
-    return Math.abs(value) >= 1_000_000 ? shortFormat.format(value) : formatMoney(value);
-  }
-
-  signed(value: number): string {
-    return Math.abs(value) >= 1_000_000
-      ? `${value > 0 ? '+' : '−'}${shortFormat.format(Math.abs(value))}`
-      : formatDelta(value);
   }
 
   percent(value: number | null): string {

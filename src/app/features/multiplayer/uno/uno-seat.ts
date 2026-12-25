@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { AVATAR_COLORS, BACK_TILTS, cardCount } from '../table/table.model';
 import { UnoPlayer } from './uno.model';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Rücken unter dem Schild: höchstens so viele, danach zählt nur die Zahl
 const MAX_FAN = 10;
@@ -11,6 +12,7 @@ const MAX_FAN = 10;
 // (7 tauscht) mit Zielring. Größen kommen vom Tisch (CSS-Variablen).
 @Component({
   selector: '[appUnoSeat]',
+  imports: [PlayerCardTrigger],
   templateUrl: './uno-seat.html',
   styleUrl: './uno-seat.scss',
   host: {

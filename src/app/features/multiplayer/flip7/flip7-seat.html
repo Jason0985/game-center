@@ -10,9 +10,9 @@
   } @else {
     <span
       class="avatar"
+      [appPlayerCard]="p"
       [class.avatar--pulse]="celebrate()"
       [style.background]="color()"
-      aria-hidden="true"
       >{{ initial() }}</span
     >
   }

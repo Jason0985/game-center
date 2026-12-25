@@ -15,6 +15,7 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 import { gameOf, LobbyMessage } from '../lobby.model';
 import { censor } from './chat-filter';
 import { LobbyChatStore } from './lobby-chat.store';
+import { PlayerCardTrigger } from '../table/player-card';
 
 // Nachrichten derselben Person rücken zusammen, solange keine 5 Minuten dazwischen liegen
 const GROUP_GAP_MS = 5 * 60_000;
@@ -36,7 +37,7 @@ const READ_AVATARS = 3;
 // Steckt im Chat-Sheet (Warte-Lobby: App-Kopf, Spiel: Spielkopf).
 @Component({
   selector: 'app-lobby-chat',
-  imports: [MatIconModule, AvatarColorPipe, InitialsPipe],
+  imports: [MatIconModule, AvatarColorPipe, InitialsPipe, PlayerCardTrigger],
   templateUrl: './lobby-chat.html',
   styleUrl: './lobby-chat.scss',
   host: { '[class.chat--sheet]': "variant() === 'sheet'" },

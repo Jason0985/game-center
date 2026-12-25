@@ -333,9 +333,12 @@
                 [class.gone]="player.state === 'left' || !player.alive"
                 [class.turn]="g.phase === 'hunter' && player.seat === g.hunter_seat"
               >
-                <span class="avatar" [style.background]="player.name | avatarColor">{{
-                  player.name | initials
-                }}</span>
+                <span
+                  class="avatar"
+                  [appPlayerCard]="player"
+                  [style.background]="player.name | avatarColor"
+                  >{{ player.name | initials }}</span
+                >
                 <span class="who">
                   <span class="name">{{ player.name }}</span>
                   <span class="detail">{{ playerDetail(g, player) }}</span>

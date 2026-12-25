@@ -18,11 +18,11 @@
             <div class="ui-group stats-chips-sum">
               <div class="ui-stat-row">
                 <div class="ui-stat">
-                  <strong class="stats-plus">{{ short(c.won) }}</strong>
+                  <strong class="stats-plus">{{ money(c.won) }}</strong>
                   <span>Gewonnen</span>
                 </div>
                 <div class="ui-stat">
-                  <strong class="stats-minus">{{ short(c.lost) }}</strong>
+                  <strong class="stats-minus">{{ money(c.lost) }}</strong>
                   <span>Verloren</span>
                 </div>
                 <div class="ui-stat">
@@ -40,7 +40,7 @@
                 </span>
                 <span class="ui-row-text"><span class="ui-row-title">Beste Runde</span></span>
                 <span class="ui-row-value">{{
-                  c.best_round ? '+' + short(c.best_round) : '–'
+                  c.best_round ? '+' + money(c.best_round) : '–'
                 }}</span>
               </div>
               <div class="ui-row">
@@ -51,7 +51,7 @@
                   ><span class="ui-row-title">Schlechteste Runde</span></span
                 >
                 <span class="ui-row-value">{{
-                  c.worst_round ? '−' + short(c.worst_round) : '–'
+                  c.worst_round ? '−' + money(c.worst_round) : '–'
                 }}</span>
               </div>
               <div class="ui-row">
@@ -59,7 +59,7 @@
                   <mat-icon aria-hidden="true">toll</mat-icon>
                 </span>
                 <span class="ui-row-text"><span class="ui-row-title">Höchster Einsatz</span></span>
-                <span class="ui-row-value">{{ short(c.max_stake) }}</span>
+                <span class="ui-row-value">{{ money(c.max_stake) }}</span>
               </div>
             }
             <div class="ui-row">
@@ -68,9 +68,9 @@
               </span>
               <span class="ui-row-text"
                 ><span class="ui-row-title">Höchster Kontostand</span
-                ><span class="ui-row-sub">Jetzt {{ short(c.account.balance) }}</span></span
+                ><span class="ui-row-sub">Jetzt {{ money(c.account.balance) }}</span></span
               >
-              <span class="ui-row-value">{{ short(c.account.peak) }}</span>
+              <span class="ui-row-value">{{ money(c.account.peak) }}</span>
             </div>
             @for (game of c.perGame; track game.game_key) {
               <div class="ui-row">
@@ -104,8 +104,8 @@
                 <span class="ui-row-text"
                   ><span class="ui-row-title">Geschenke</span
                   ><span class="ui-row-sub"
-                    >{{ short(c.account.gifts_received) }} bekommen ·
-                    {{ short(c.account.gifts_sent) }} verschenkt</span
+                    >{{ money(c.account.gifts_received) }} bekommen ·
+                    {{ money(c.account.gifts_sent) }} verschenkt</span
                   ></span
                 >
                 <span class="ui-row-value">{{

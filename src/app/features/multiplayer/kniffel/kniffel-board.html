@@ -15,7 +15,7 @@
                 [class.left]="col.player.state === 'left'"
                 [class.win]="revealed() && col.player.total === winners()[0]?.player?.total"
               >
-                <span class="avatar" [style.background]="col.color" aria-hidden="true">{{
+                <span class="avatar" [appPlayerCard]="col.player" [style.background]="col.color">{{
                   col.initial
                 }}</span>
                 <span class="who">{{ col.mine ? 'Du' : col.player.name }}</span>

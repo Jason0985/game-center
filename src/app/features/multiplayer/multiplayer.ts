@@ -20,9 +20,18 @@ const GUEST_NAME_MAX_LENGTH = 50;
 const normalizeCode = (value: string): string => value.toUpperCase().replace(/\s/g, '').slice(0, 6);
 
 import { SkeletonRows } from '../../ui/skeleton-rows';
+import { PlayerCardTrigger } from './table/player-card';
 @Component({
   selector: 'app-multiplayer',
-  imports: [MatIcon, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows, ChipRankingTile],
+  imports: [
+    MatIcon,
+    RouterLink,
+    InitialsPipe,
+    AvatarColorPipe,
+    SkeletonRows,
+    ChipRankingTile,
+    PlayerCardTrigger,
+  ],
   templateUrl: './multiplayer.html',
   styleUrl: './multiplayer.scss',
 })

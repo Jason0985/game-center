@@ -127,3 +127,8 @@
   gap: 12px;
   padding: 10px 12px 10px 16px;
 }
+
+// Profilbild über der gestreckten Tippfläche von „Beitreten“ (.ui-stretch)
+.lobby-card .player-card-trigger {
+  z-index: 1;
+}

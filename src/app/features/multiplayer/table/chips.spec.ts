@@ -5,7 +5,7 @@ const values = (limit: number, count: number) => chipsFor(limit, count).map((chi
 
 describe('chips', () => {
   it('fits the chips to the balance', () => {
-    expect(values(5, 5)).toEqual([10, 25, 100, 500, 1000]);
+    expect(values(5, 5)).toEqual([1, 5, 10, 25, 100]);
     expect(values(1000, 5)).toEqual([10, 25, 100, 500, 1000]);
     expect(values(100_000, 5)).toEqual([1000, 5000, 10_000, 50_000, 100_000]);
     expect(values(50_000, 4)).toEqual([1000, 5000, 10_000, 50_000]);
@@ -17,7 +17,7 @@ describe('chips', () => {
   });
 
   it('cleans up own steps', () => {
-    expect(cleanSteps([500, null, '20', 20, 5, 99.9, 'x', 1e12])).toEqual([20, 99, 500]);
+    expect(cleanSteps([500, null, '20', 20, 0, 99.9, 'x', 1e12])).toEqual([20, 99, 500]);
   });
 
   it('shortens amounts', () => {
