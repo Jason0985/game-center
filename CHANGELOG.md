@@ -24,7 +24,20 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.26.1 – 26. Dezember 2026
+
+- Handy quer: Am Ende einer Runde stehen Ergebnis und Knöpfe links, die Rangliste rechts. „Nächste
+  Runde“ ist sofort zu sehen, ohne Scrollen.
+- Imposter: „Neue Runde“ steht jetzt direkt unter dem Ergebnis.
+
 ## 6.26 – 26. Dezember 2026
+
+> - Handy quer: Uno, Skip-Bo, Durak, Flip 7, Nimm 6 und Skyjo haben ein eigenes Querformat, auch
+>   am Ende einer Runde. Alles Wichtige ist ohne Scrollen zu sehen.
+> - Roulette am PC und iPad: größeres Tableau, der Kessel erscheint nur noch beim Drehen.
+> - Uno, Skyjo, Skip-Bo, Nimm 6 und Kniffel: Karten, Schilder und Zahlen sind nicht mehr
+>   abgeschnitten oder verdeckt.
+> - Rennergebnisse: Fahrer lassen sich aufklappen, Zeitstrafen prüfen und ändern.
 
 - Handy quer: Uno, Skip-Bo, Durak, Flip 7, Nimm 6 und Skyjo haben jetzt ein eigenes Querformat.
   Der Tisch nutzt den ganzen Bildschirm, und alle Karten sind ohne Scrollen zu sehen.

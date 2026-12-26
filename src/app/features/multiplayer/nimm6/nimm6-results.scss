@@ -1,3 +1,5 @@
+@use '../table/split-end';
+
 // Rundenübersicht und Endstand von Nimm 6 (Artboards „Rundenende“ und „Endstand“):
 // gemeinsames Stylesheet von Nimm6Round und Nimm6Final.
 :host {
@@ -419,4 +421,38 @@ h2 {
   font-size: 12px;
   font-weight: 500;
   text-align: center;
+}
+
+@include split-end.query {
+  .results {
+    @include split-end.grid(3);
+  }
+
+  .intro {
+    @include split-end.left(1);
+  }
+
+  .chips,
+  .stats {
+    @include split-end.left(2);
+  }
+
+  .actions {
+    @include split-end.left(3);
+  }
+
+  .round-list,
+  .table,
+  .podium {
+    @include split-end.right(3);
+  }
+
+  .rest {
+    grid-row: 5;
+    grid-column: 2;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
 }

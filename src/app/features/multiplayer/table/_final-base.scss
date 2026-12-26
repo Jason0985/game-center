@@ -1,3 +1,5 @@
+@use './split-end';
+
 // Endstand-Grundlage (Skip-Bo, Uno): Banner, Rangliste, Host-Aktion (Aufbau wie
 // Flip7Final). Die Werte-Spalten der Rangliste liefert das Spiel.
 :host {
@@ -175,4 +177,59 @@ h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@include split-end.query {
+  // Ohne Rangliste (allein am Tisch) bleibt die schmale Karte
+  .final:has(> .ranking) {
+    @include split-end.grid(3);
+
+    padding: 14px 20px;
+  }
+
+  .final > .banner {
+    @include split-end.left(1);
+
+    gap: 2px;
+  }
+
+  .final > .back,
+  .final > .actions {
+    @include split-end.left(2);
+  }
+
+  .final > .hint {
+    @include split-end.left(3);
+  }
+
+  .final > .ranking {
+    @include split-end.right(3);
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    margin: 3px;
+    font-size: 19px;
+  }
+
+  .kicker {
+    margin-top: 4px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  .ranking li {
+    padding-block: 8px;
+  }
+
+  .back {
+    height: 44px;
+  }
+
+  .sub {
+    font-size: 13px;
+  }
 }
