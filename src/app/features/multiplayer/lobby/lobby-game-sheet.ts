@@ -5,11 +5,13 @@ import { AppErrorService } from '../../../services/app-error.service';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
   flip7TargetOf,
+  GAME_KINDS,
   gameOf,
   GAMES,
   imposterSettingsOf,
   LobbyDetail,
   LobbyGameSettings,
+  playerMismatch,
   rulesOf,
   skyjoSettingsOf,
   unoRulesOf,
@@ -29,14 +31,16 @@ export interface LobbyGameSheetData {
   busy: Signal<boolean>;
   // Gespeichert: die Lobby lädt neu
   changed: () => void;
+  // Zuletzt gespielte Spiele, neueste zuerst
+  recent?: Signal<readonly string[]>;
   // game: Spiel wählen (Standard); settings: nur die Einstellungen des gewählten Spiels
   mode?: 'game' | 'settings';
   // Imposter mit einem Handy: Lobby verlassen und in die lokale Version wechseln
   playLocal?: (settings: ImpSettings) => void;
 }
 
-// Für den Host, als Bottom-Sheet: „Spiel wählen“ (Liste, Regeln je Spiel aufklappbar) bzw. über das Zahnrad
-// in der Lobby „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
+// Für den Host, als Bottom-Sheet: „Spiel wählen“ (Symbole nach Art, ein Tipp erklärt das Spiel unten,
+// erst „… spielen“ wählt es) bzw. „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
 @Component({
   selector: 'app-lobby-game-sheet',
   imports: [MatIconModule],
@@ -50,12 +54,6 @@ export class LobbyGameSheet {
   readonly sheet = inject(MatBottomSheetRef);
   readonly settingsMode = this.data.mode === 'settings';
 
-  readonly games = GAMES.map((game) => ({
-    ...game,
-    meta: game.url
-      ? game.tagline
-      : `${game.minPlayers}–${game.maxPlayers} Spieler · ${game.tagline}`,
-  }));
   readonly targetOptions = FLIP7_TARGET_OPTIONS;
   readonly houseRules = UNO_HOUSE_RULES;
   readonly stockMin = SKIPBO_STOCK_MIN;
@@ -105,37 +103,71 @@ export class LobbyGameSheet {
     ),
   );
 
-  // Aufgeklappte Regeln in der Spielliste; unabhängig von der Auswahl
-  readonly openRules = signal<ReadonlySet<string>>(new Set());
+  // Spielauswahl: Suche über alles, sonst nach Reiter
+  readonly query = signal('');
+  readonly tab = signal<string>('alle');
+  private readonly recent = computed(() =>
+    (this.data.recent?.() ?? []).map(gameOf).filter((game) => game !== null),
+  );
+  readonly tabs = computed(() => [
+    { key: 'alle', label: 'Alle' },
+    ...(this.recent().length ? [{ key: 'zuletzt', label: 'Zuletzt' }] : []),
+    ...GAME_KINDS,
+  ]);
+  readonly sections = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    if (query) {
+      const games = GAMES.filter((game) => game.name.toLowerCase().includes(query));
+      return games.length ? [{ key: 'suche', label: 'Gefunden', games }] : [];
+    }
+    const tab = this.tab();
+    return [
+      { key: 'zuletzt', label: 'Zuletzt gespielt', games: this.recent() },
+      ...GAME_KINDS.map((kind) => ({
+        ...kind,
+        games: GAMES.filter((game) => game.kind === kind.key),
+      })),
+    ].filter((section) => section.games.length && (tab === 'alle' || tab === section.key));
+  });
 
-  rulesFor(gameKey: string): readonly string[] {
-    return gameKey === this.gameKey() ? this.rules() : rulesOf(gameKey, null);
+  // Angetipptes Spiel, unten erklärt; noch nicht gewählt
+  readonly pickedKey = signal<string | null>(null);
+  readonly rulesOpen = signal(false);
+  readonly picked = computed(() => {
+    const game = gameOf(this.pickedKey());
+    if (!game) return null;
+    return {
+      ...game,
+      current: game.key === this.gameKey(),
+      mismatch: this.mismatch(game),
+      rules: game.key === this.gameKey() ? this.rules() : rulesOf(game.key, null),
+    };
+  });
+
+  mismatch(game: (typeof GAMES)[number]): string | null {
+    return playerMismatch(game, this.data.lobby()?.members?.length ?? 0);
   }
 
-  toggleRules(gameKey: string): void {
-    this.openRules.update((open) => {
-      const next = new Set(open);
-      if (!next.delete(gameKey)) next.add(gameKey);
-      return next;
-    });
+  pick(gameKey: string): void {
+    if (gameKey !== this.pickedKey()) this.rulesOpen.set(false);
+    this.pickedKey.set(gameKey);
   }
 
-  // Fertig aufgeklappt: Ragen die Regeln unten heraus, rückt das Spiel nach oben
-  showRules(event: TransitionEvent): void {
-    const panel = event.currentTarget as HTMLElement;
-    // Chrome meldet block-size als height
-    const resized = event.propertyName === 'height' || event.propertyName === 'block-size';
-    if (event.target !== panel || !resized || panel.inert) return;
-    if (panel.getBoundingClientRect().bottom <= window.innerHeight) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    panel.parentElement?.scrollIntoView({
-      block: 'start',
-      behavior: reduced ? 'auto' : 'smooth',
-    });
+  search(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+    this.pickedKey.set(null);
   }
 
-  async selectGame(gameKey: string): Promise<void> {
-    if (gameKey !== this.gameKey()) await this.save(gameKey, {});
+  selectTab(tab: string, event: Event): void {
+    this.tab.set(tab);
+    this.query.set('');
+    this.pickedKey.set(null);
+    (event.currentTarget as HTMLElement).scrollIntoView?.({ inline: 'center', block: 'nearest' });
+  }
+
+  // Erst hier wird das Spiel wirklich gewählt; bei einem Fehler bleibt das Sheet offen
+  async play(gameKey: string): Promise<void> {
+    if (gameKey === this.gameKey() || (await this.save(gameKey, {}))) this.sheet.dismiss();
   }
 
   async selectTarget(target: number | null): Promise<void> {
@@ -199,8 +231,8 @@ export class LobbyGameSheet {
       werwolf?: WwSettings;
       durakTransfer?: boolean;
     },
-  ): Promise<void> {
-    if (this.locked()) return;
+  ): Promise<boolean> {
+    if (this.locked()) return false;
 
     const previous = {
       gameKey: this.gameKey(),
@@ -242,6 +274,7 @@ export class LobbyGameSheet {
       this.appErrors.report(result.message, { title: 'Lobby' });
     }
     this.data.changed();
+    return result.ok;
   }
 
   // Beim Wechsel zu Skip-Bo, Blackjack bzw. Skyjo gilt der Standard-Stapel, das

@@ -20,6 +20,16 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.23 – 26. Dezember 2026
+
+- Neue Spielauswahl: Suche, Reiter nach Art und „Zuletzt gespielt“, die Spiele als Symbole.
+  Ein Tipp erklärt das Spiel unten kurz, erst „… spielen“ wählt es aus.
+- Spiele, für die ihr zu wenige oder zu viele seid, sind blass.
+- Multiplayer-Ansicht aufgeräumt: Code in einer Zeile, die eigene Lobby steht oben statt noch
+  einmal in der Liste.
+- Bei offenen Lobbys fragt ein Tipp auf „Anfragen“ direkt beim Host an. Das Code-Feld je Lobby
+  entfällt, das Feld oben gilt für alle.
+
 ## 6.22 – 26. Dezember 2026
 
 - Lobby aufgeräumt: Oben steht groß das Spiel, darunter „Spiel wechseln“ und „Einstellungen“

@@ -155,9 +155,17 @@ export class MultiplayerLobbyService {
       : { ok: true, value: data as string };
   }
 
-  async joinLobby(lobbyId: string, code: string): Promise<ActionResult> {
-    const { error } = await supabase.rpc('join_lobby', { p_lobby_id: lobbyId, p_code: code });
-    return error ? lobbyFailure('Lobby-Beitritt fehlgeschlagen.', error) : { ok: true };
+  // Zuletzt gespielte Spiele, jedes einmal. Nur eine Abkürzung in der Spielauswahl: Klappt das
+  // Laden nicht, fehlt sie einfach
+  async recentGames(userId: string): Promise<string[]> {
+    const { data, error } = await supabase
+      .from('game_results')
+      .select('game_key')
+      .eq('user_id', userId)
+      .order('finished_at', { ascending: false })
+      .limit(60);
+    if (error) console.error('Zuletzt gespielte Spiele konnten nicht geladen werden.', error);
+    return [...new Set((data ?? []).map((row) => row.game_key as string))].slice(0, 4);
   }
 
   // Nur mit dem Code, ohne die Lobby vorher auszuwählen (auch für Gäste); value = Lobby-ID

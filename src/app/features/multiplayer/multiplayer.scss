@@ -1,19 +1,108 @@
-.lobby-total {
-  font-weight: 500;
-}
-
 .lobby-error {
   margin: -12px 16px 0;
   color: var(--color-danger-light);
   font-size: 14px;
 }
 
+// Eröffnen (oder die eigene Lobby) und Beitreten mit Code gehören zusammen
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.start .ui-section-footer {
+  margin-top: 0;
+}
+
+.my-lobby {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: scale 300ms var(--ease-spring);
+}
+
+.my-lobby:active {
+  scale: 0.98;
+  transition-duration: 90ms;
+}
+
+.my-lobby:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.my-lobby-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--tile, var(--tile-pink));
+  color: #fff;
+}
+
+.code-join {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.code-join input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.code-join input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.code-join input:focus {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 0;
+}
+
+.code-join .code-join-name {
+  flex-basis: 100%;
+}
+
+.code-join-code:not(:placeholder-shown) {
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.code-join .ui-pill-btn {
+  min-height: 48px;
+  padding: 0 20px;
+}
+
 .lobby-list {
-  --ui-row-inset: 68px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .lobby-card {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px 12px 10px 16px;
 }
 
 .lobby-card + .lobby-card::before {
@@ -28,108 +117,15 @@
   transform-origin: top;
 }
 
-.lobby-card-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  box-sizing: border-box;
-  padding: 10px 12px 10px 16px;
-}
-
 .lobby-avatar {
   width: 40px;
   height: 40px;
   font-size: 15px;
 }
 
-.lobby-member-count {
-  flex: none;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.lobby-card-actions {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-.lobby-join-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 0 12px 14px 68px;
-}
-
-.lobby-code-field {
-  display: flex;
-  flex: 1 1 140px;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lobby-code-field span {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.lobby-code-field input {
-  height: 40px;
-  box-sizing: border-box;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--color-fill);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.lobby-code-field,
-.lobby-code-field input {
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.lobby-code-field input:focus {
-  outline: 2px solid var(--color-primary-light);
-  outline-offset: 0;
-}
-
-.lobby-ask {
-  width: 100%;
-}
-
-.lobby-join-form .ui-pill-btn {
-  min-height: 40px;
-}
-
-.code-join-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 12px 12px 14px 16px;
-}
-
-.code-join-form .ui-pill-btn {
-  min-height: 40px;
-}
-
-// Name in normaler Schrift, nicht wie der Code gesperrt und in Großbuchstaben
-.lobby-name-field input {
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: normal;
-  text-transform: none;
+.lobby-asked {
+  background: none;
+  color: var(--color-success-light);
 }
 
 .guest-session {
@@ -137,9 +133,4 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px 10px 16px;
-}
-
-// Profilbild über der gestreckten Tippfläche von „Beitreten“ (.ui-stretch)
-.lobby-card .player-card-trigger {
-  z-index: 1;
 }

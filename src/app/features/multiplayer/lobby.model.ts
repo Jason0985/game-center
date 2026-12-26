@@ -129,10 +129,19 @@ export function eveningWinners(
 export const canStartLobby = (members: LobbyMember[]): boolean =>
   members.length > 0 && members.every((member) => member.ready);
 
+// Reiter der Spielauswahl, in dieser Reihenfolge
+export const GAME_KINDS = [
+  { key: 'karten', label: 'Karten' },
+  { key: 'casino', label: 'Casino' },
+  { key: 'brett', label: 'Brett & Würfel' },
+  { key: 'party', label: 'Party' },
+] as const;
+
 // Wählbare Spiele; Grenzen wie in der DB (start_lobby)
 export const GAMES = [
   {
     key: 'flip-7',
+    kind: 'karten',
     tile: 'var(--tile-pink)',
     tagline: 'Karten ziehen, nicht doppeln',
     name: 'Flip 7',
@@ -144,6 +153,7 @@ export const GAMES = [
   },
   {
     key: 'skip-bo',
+    kind: 'karten',
     tile: 'var(--tile-blue)',
     tagline: 'Stapel leer spielen',
     name: 'Skip-Bo',
@@ -155,6 +165,7 @@ export const GAMES = [
   },
   {
     key: 'uno',
+    kind: 'karten',
     tile: 'var(--tile-orange)',
     tagline: 'Farbe oder Zahl bedienen',
     name: 'Uno',
@@ -167,6 +178,7 @@ export const GAMES = [
   // Russisches Kartenspiel: angreifen, verteidigen, nicht der Letzte sein
   {
     key: 'durak',
+    kind: 'karten',
     tile: 'var(--tile-red)',
     tagline: 'Nicht als Letzter Karten halten',
     name: 'Durak',
@@ -179,6 +191,7 @@ export const GAMES = [
   // Gegen den Dealer, daher auch allein
   {
     key: 'blackjack',
+    kind: 'casino',
     tile: 'var(--tile-purple)',
     tagline: 'Gegen den Dealer bis 21',
     name: 'Blackjack',
@@ -191,6 +204,7 @@ export const GAMES = [
   // Europäisches Roulette, mit denselben Konto-Chips wie Blackjack
   {
     key: 'roulette',
+    kind: 'casino',
     tile: 'var(--tile-green)',
     tagline: 'Setzen, drehen, hoffen',
     name: 'Roulette',
@@ -202,6 +216,7 @@ export const GAMES = [
   },
   {
     key: 'nimm-6',
+    kind: 'karten',
     tile: 'var(--tile-blue)',
     tagline: 'Wer die 6. Karte legt, nimmt',
     name: 'Nimm 6',
@@ -213,6 +228,7 @@ export const GAMES = [
   },
   {
     key: 'skyjo',
+    kind: 'karten',
     tile: 'var(--tile-teal)',
     tagline: 'Raster aufdecken, wenig Punkte',
     name: 'Skyjo',
@@ -224,6 +240,7 @@ export const GAMES = [
   },
   {
     key: 'kniffel',
+    kind: 'brett',
     tile: 'var(--tile-red)',
     tagline: 'Würfeln, halten, eintragen',
     name: 'Kniffel',
@@ -236,6 +253,7 @@ export const GAMES = [
   // Klassisches Brett mit vier Farben
   {
     key: 'mensch',
+    kind: 'brett',
     tile: 'var(--tile-green)',
     tagline: 'Würfeln, ziehen, rauswerfen',
     name: 'Mensch ärgere dich nicht',
@@ -249,6 +267,7 @@ export const GAMES = [
   // Rede-Spiele: geheime Rollen, die App ist der Erzähler
   {
     key: 'imposter',
+    kind: 'party',
     tile: 'var(--tile-orange)',
     tagline: 'Wer kennt das Wort nicht?',
     name: 'Imposter',
@@ -261,6 +280,7 @@ export const GAMES = [
   },
   {
     key: 'werwolf',
+    kind: 'party',
     tile: 'var(--tile-gray)',
     tagline: 'Nachts fressen, tagsüber lügen',
     name: 'Werwölfe',
@@ -273,6 +293,7 @@ export const GAMES = [
   // Läuft extern; die Lobby zeigt nur den Link
   {
     key: 'monopoly',
+    kind: 'brett',
     tile: 'var(--tile-green)',
     tagline: 'Extern auf richup.io',
     name: 'Monopoly',
@@ -286,6 +307,15 @@ export const GAMES = [
 
 export const gameOf = (gameKey: string | null | undefined) =>
   GAMES.find((game) => game.key === gameKey) ?? null;
+
+// Passt die Runde nicht zum Spiel, steht hier warum. Allein zählt „zu wenige“ nicht: Dann kommen
+// die anderen meist erst noch
+export function playerMismatch(game: (typeof GAMES)[number], players: number): string | null {
+  if (players > game.maxPlayers) return `höchstens ${game.maxPlayers} Spieler, ihr seid ${players}`;
+  if (players > 1 && players < game.minPlayers)
+    return `ab ${game.minPlayers} Spielern, ihr seid ${players}`;
+  return null;
+}
 
 // Spiele mit eigenem Einstellungs-Sheet (Zahnrad in der Lobby); die übrigen haben keine
 const GAMES_WITH_SETTINGS = ['flip-7', 'skip-bo', 'uno', 'durak', 'skyjo', 'imposter', 'werwolf'];
@@ -358,19 +388,6 @@ export function settingsLabel(
 
   const target = settings?.targetScore;
   return typeof target === 'number' ? `bis ${target} Punkte` : 'Offen';
-}
-
-// z. B. "Flip 7 · bis 200 Punkte", "Flip 7 · Offen", "Skip-Bo · 15 Karten" oder "Uno · Stapeln, 7-0"
-export function gameLabel(
-  gameKey: string | null | undefined,
-  settings: LobbyGameSettings | null | undefined,
-): string {
-  const name = gameName(gameKey);
-  if (!name) {
-    return 'Noch kein Spiel gewählt';
-  }
-  const detail = settingsLabel(gameKey, settings);
-  return detail ? `${name} · ${detail}` : name;
 }
 
 // Punkteziel einer Flip-7-Lobby: ohne Eintrag der Standard, null = offen

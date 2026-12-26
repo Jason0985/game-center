@@ -11,7 +11,7 @@ import { ConfirmationDialog, ConfirmationDialogData } from '../../confirmation-d
 import { LobbyRequests } from './lobby-requests';
 import { LobbySwitch } from './lobby-switch';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
-import { gameLabel, LOBBY_MAX_MEMBERS, LobbySummary } from './lobby.model';
+import { gameOf, LOBBY_MAX_MEMBERS, LobbySummary } from './lobby.model';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 
 // Wie profiles_display_name_len in der DB
@@ -38,16 +38,18 @@ export class Multiplayer {
   private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   readonly maxMembers = LOBBY_MAX_MEMBERS;
-  readonly gameLabel = gameLabel;
+  readonly gameOf = gameOf;
   readonly lobbies = signal<LobbySummary[]>([]);
   // Lobby, in der man selbst gerade ist (Eröffnen gibt es dann nicht, Beitreten fragt nach)
   readonly myLobbyId = signal<string | null>(null);
   readonly loading = signal(true);
   readonly busy = signal(false);
   readonly errorMessage = signal('');
-  // Karte, in der gerade das Code-Feld offen ist
-  readonly joiningLobbyId = signal<string | null>(null);
-  readonly joinCode = signal('');
+  // Eigene Lobby aus der Liste; während eines Spiels steht sie dort nicht
+  readonly myLobby = computed(() => this.lobbies().find((lobby) => lobby.id === this.myLobbyId()));
+  readonly otherLobbies = computed(() =>
+    this.lobbies().filter((lobby) => lobby.id !== this.myLobbyId()),
+  );
   // Beitritt nur mit dem Code; ohne Konto der einzige Weg (dann als Gast mit Anzeigename).
   // Vorbelegt über den Link aus der Lobby (?code=…)
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
@@ -100,18 +102,6 @@ export class Multiplayer {
     } else {
       this.fail(result.message);
     }
-  }
-
-  openJoin(lobby: LobbySummary): void {
-    this.errorMessage.set('');
-    this.joinCode.set('');
-    this.joiningLobbyId.set(this.joiningLobbyId() === lobby.id ? null : lobby.id);
-  }
-
-  onCodeInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    input.value = normalizeCode(input.value);
-    this.joinCode.set(input.value);
   }
 
   onDirectCodeInput(event: Event): void {
@@ -196,32 +186,12 @@ export class Multiplayer {
     }
   }
 
-  async joinLobby(event: Event, lobby: LobbySummary): Promise<void> {
-    event.preventDefault();
-    const code = this.joinCode().trim();
-    if (this.busy() || !code) {
-      return;
-    }
-
-    this.startAction();
-    const result = await this.lobbySwitch.join(() => this.lobbyService.joinLobby(lobby.id, code));
-    this.busy.set(false);
-    if (!result) return;
-
-    if (result.ok) {
-      void this.router.navigate(['/multiplayer', lobby.id]);
-    } else {
-      this.fail(result.message);
-    }
-  }
-
   async requestJoin(lobby: LobbySummary): Promise<void> {
     if (this.busy()) return;
     this.startAction();
     const result = await this.lobbyRequests.request(lobby.id);
     this.busy.set(false);
-    if (result.ok) this.joiningLobbyId.set(null);
-    else this.fail(result.message);
+    if (!result.ok) this.fail(result.message);
   }
 
   isFull(lobby: LobbySummary): boolean {

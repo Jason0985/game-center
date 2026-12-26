@@ -1,4 +1,10 @@
-import { canStartLobby, eveningWinners, gameLabel, LobbyMember, startBlocker } from './lobby.model';
+import {
+  canStartLobby,
+  eveningWinners,
+  settingsLabel,
+  LobbyMember,
+  startBlocker,
+} from './lobby.model';
 
 function members(total: number, ready: number): LobbyMember[] {
   return Array.from({ length: total }, (_, index) => ({
@@ -25,34 +31,32 @@ describe('lobby start rule', () => {
   });
 });
 
-describe('gameLabel', () => {
-  it('names the game and its target score', () => {
-    expect(gameLabel('flip-7', { targetScore: 200 })).toBe('Flip 7 · bis 200 Punkte');
-    expect(gameLabel('flip-7', { targetScore: null })).toBe('Flip 7 · Offen');
+describe('settingsLabel', () => {
+  it('shows the target score', () => {
+    expect(settingsLabel('flip-7', { targetScore: 200 })).toBe('bis 200 Punkte');
+    expect(settingsLabel('flip-7', { targetScore: null })).toBe('Offen');
   });
 
-  it('names games without settings plainly', () => {
-    expect(gameLabel('skip-bo', {})).toBe('Skip-Bo');
-    expect(gameLabel('skip-bo', { stockSize: 15 })).toBe('Skip-Bo · 15 Karten');
+  it('shows nothing for default settings', () => {
+    expect(settingsLabel('skip-bo', {})).toBeNull();
+    expect(settingsLabel('skip-bo', { stockSize: 15 })).toBe('15 Karten');
   });
 
   it('lists the active Uno house rules', () => {
     const off = { stacking: false, sevenZero: false, drawUntilPlayable: false };
-    expect(gameLabel('uno', off)).toBe('Uno');
-    expect(gameLabel('uno', { ...off, sevenZero: true })).toBe('Uno · 7-0');
-    expect(gameLabel('uno', { ...off, stacking: true, sevenZero: true })).toBe(
-      'Uno · Stapeln, 7-0',
-    );
+    expect(settingsLabel('uno', off)).toBeNull();
+    expect(settingsLabel('uno', { ...off, sevenZero: true })).toBe('7-0');
+    expect(settingsLabel('uno', { ...off, stacking: true, sevenZero: true })).toBe('Stapeln, 7-0');
   });
 
   it('shows no start money for Blackjack (account chips)', () => {
-    expect(gameLabel('blackjack', {})).toBe('Blackjack');
-    expect(gameLabel('blackjack', { startMoney: 5000 })).toBe('Blackjack');
+    expect(settingsLabel('blackjack', {})).toBeNull();
+    expect(settingsLabel('blackjack', { startMoney: 5000 })).toBeNull();
   });
 
   it('handles lobbies without a game', () => {
-    expect(gameLabel(null, null)).toBe('Noch kein Spiel gewählt');
-    expect(gameLabel('unknown', { targetScore: 200 })).toBe('Noch kein Spiel gewählt');
+    expect(settingsLabel(null, null)).toBeNull();
+    expect(settingsLabel('unknown', { targetScore: 200 })).toBeNull();
   });
 });
 
@@ -97,19 +101,19 @@ describe('eveningWinners', () => {
 
 describe('Imposter und Werwölfe in der Lobby', () => {
   it('beschreibt die Einstellungen kurz', () => {
-    expect(gameLabel('imposter', {})).toBe('Imposter · Alles gemischt, mit Tipp, 2 Runden');
+    expect(settingsLabel('imposter', {})).toBe('Alles gemischt, mit Tipp, 2 Runden');
     expect(
-      gameLabel('imposter', {
+      settingsLabel('imposter', {
         hints: false,
         showCategory: true,
         imposters: 2,
         rounds: 1,
         category: 'tiere',
       }),
-    ).toBe('Imposter · Tiere, ohne Tipp, 1 Runde, 2 Imposter');
-    expect(gameLabel('werwolf', {})).toBe('Werwölfe · Werwölfe auto, Seherin, Hexe, Jäger');
-    expect(gameLabel('werwolf', { wolves: 2, seer: true, witch: false, hunter: false })).toBe(
-      'Werwölfe · 2 Werw., Seherin',
+    ).toBe('Tiere, ohne Tipp, 1 Runde, 2 Imposter');
+    expect(settingsLabel('werwolf', {})).toBe('Werwölfe auto, Seherin, Hexe, Jäger');
+    expect(settingsLabel('werwolf', { wolves: 2, seer: true, witch: false, hunter: false })).toBe(
+      '2 Werw., Seherin',
     );
   });
 

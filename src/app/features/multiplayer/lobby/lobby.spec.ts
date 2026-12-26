@@ -74,6 +74,7 @@ describe('Lobby', () => {
     leave: ReturnType<typeof vi.fn>;
     start: ReturnType<typeof vi.fn>;
     setGame: ReturnType<typeof vi.fn>;
+    recentGames: ReturnType<typeof vi.fn>;
     loadMessages: ReturnType<typeof vi.fn>;
     sendMessage: ReturnType<typeof vi.fn>;
     subscribeToMessages: ReturnType<typeof vi.fn>;
@@ -124,6 +125,7 @@ describe('Lobby', () => {
       leave: vi.fn().mockResolvedValue({ ok: true }),
       start: vi.fn().mockResolvedValue({ ok: true }),
       setGame: vi.fn().mockResolvedValue({ ok: true }),
+      recentGames: vi.fn().mockResolvedValue([]),
       loadMessages: vi.fn().mockResolvedValue([]),
       sendMessage: vi.fn().mockResolvedValue({ ok: true }),
       subscribeToMessages: vi.fn((_id: string, onChange: () => void) => {
