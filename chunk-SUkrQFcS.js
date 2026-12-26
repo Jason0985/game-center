@@ -1,0 +1,1 @@
+function o(i){let[r,t,n]=i.split(`.`);return n&&n!==`0`?`${r}.${t}.${n}`:`${r}.${t}`}export{o as t};
