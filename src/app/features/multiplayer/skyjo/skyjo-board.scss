@@ -21,7 +21,7 @@
 
 :host([data-layout='hoch']) {
   // Das obere Schild sitzt auf der Kante der Platte und braucht Platz darüber
-  --area-top: 40px;
+  --area-top: 58px;
   --below: 400px;
   --table-w: 788;
   --table-h: 716;
@@ -47,14 +47,15 @@
 }
 
 :host([data-layout='laptop']) {
-  --area-top: 90px;
+  --area-top: 100px;
   --below: 230px;
   --table-w: 1240;
   --table-h: 500;
   --mark-y: 46%;
   --pile-w: 90px;
   --pile-label: 13px;
-  --mini-w: 32px;
+  // Das oberste Schild ragt über die Platte und darf nicht unter den Kopf
+  --mini-w: 27px;
   --mini-gap: 4px;
 }
 

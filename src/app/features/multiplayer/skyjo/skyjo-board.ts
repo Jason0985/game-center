@@ -66,7 +66,7 @@ interface Clearing {
   selector: 'app-skyjo-board',
   imports: [NgTemplateOutlet, TableTop, SkyjoCardView, SkyjoSeat],
   templateUrl: './skyjo-board.html',
-  styleUrls: ['./skyjo-board.scss', './skyjo-board-own.scss'],
+  styleUrls: ['./skyjo-board.scss', './skyjo-board-own.scss', './skyjo-board-flat.scss'],
   host: {
     '[attr.data-layout]': 'layout()',
     '[attr.data-size]': 'size()',

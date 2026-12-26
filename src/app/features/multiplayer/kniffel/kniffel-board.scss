@@ -86,7 +86,7 @@
 
 .sheet {
   // 16 Zeilen unter dem Kopf (44 px), dazu Abstände und Linien; zwischen 20 und 34 px
-  --row: clamp(20px, calc((100cqh - var(--pad-top) - 86px) / 16), 34px);
+  --row: clamp(20px, calc((100cqh - var(--pad-top) - 86px) / 16), 44px);
   width: 100%;
   border-collapse: collapse;
   border-radius: 10px;
@@ -240,12 +240,12 @@ thead th.win {
   height: calc(var(--row) - 4px);
   padding: 0;
   border: 1.5px dashed var(--accent);
-  line-height: 1;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.7);
   color: var(--accent);
   font: inherit;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -802,7 +802,12 @@ tr.adding td {
 // Handy quer: wenig Höhe, Kopf und Zeilen knapper
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
   :host {
-    --die: 44px;
+    // Fünf Würfel in einer Reihe der Leiste (250 px, vier Lücken)
+    --die: 38px;
+  }
+
+  .dice {
+    gap: 6px;
   }
 
   .sheet {

@@ -2,7 +2,7 @@
 // (supabase/migrations/20260918220000_core_schema.sql, Abschnitt Uno); hier wird nur gespiegelt, was für
 // Anzeige und Hervorheben nötig ist.
 
-import { cardCount, TableLayout } from '../table/table.model';
+import { cardCount, FlatLayout } from '../table/table.model';
 
 export type UnoColor = 'R' | 'Y' | 'G' | 'B';
 type UnoValue = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'S' | 'R' | '+2';
@@ -200,13 +200,14 @@ export function unoButtonLit(game: UnoGame, me: UnoPlayer | null, myTurn: boolea
 // Handbogen je Layout aus der Spezifikation: Kartengröße, max. Breite, Grad je Karte,
 // Absinken am Rand, Anheben spielbarer Karten
 export const HAND_SPEC: Record<
-  TableLayout,
+  FlatLayout,
   { w: number; h: number; max: number; deg: number; sag: number; lift: number }
 > = {
-  phone: { w: 54, h: 78, max: 296, deg: 6, sag: 16, lift: 8 },
+  phone: { w: 54, h: 78, max: 316, deg: 6, sag: 16, lift: 8 },
   hoch: { w: 72, h: 104, max: 620, deg: 6, sag: 20, lift: 10 },
   quer: { w: 66, h: 96, max: 900, deg: 5, sag: 18, lift: 10 },
   laptop: { w: 80, h: 116, max: 900, deg: 5, sag: 22, lift: 12 },
+  flach: { w: 50, h: 72, max: 380, deg: 3, sag: 8, lift: 8 },
 };
 // Bogen höchstens ±22°, Karten höchstens bis 36 % sichtbar überlappt, sonst wischen
 const MAX_ARC_DEG = 44;
@@ -222,7 +223,7 @@ export interface HandLayout {
   width: number;
 }
 
-export function handLayout(count: number, layout: TableLayout): HandLayout {
+export function handLayout(count: number, layout: FlatLayout): HandLayout {
   const { w, max, deg } = HAND_SPEC[layout];
   if (count <= 1) return { step: w, deg: 0, scroll: false, width: w };
   const fit = (max - w) / (count - 1);
@@ -380,11 +381,12 @@ export function handTransfers(
 // Tischmitte (Ring des Zug-Zeigers) in Design-Pixeln von ARC_TABLES und wohin der Zeiger
 // zeigt, wenn ich dran bin (auf meine Hand); before: Abstand vor einem Mitspieler-Schild
 export const UNO_POINTER: Record<
-  TableLayout,
+  FlatLayout,
   { x: number; y: number; r: number; meX: number; meY: number; before: number }
 > = {
   phone: { x: 189, y: 440, r: 64, meX: 164, meY: 567, before: 30 },
   hoch: { x: 394, y: 587, r: 94, meX: 394, meY: 826, before: 80 },
   quer: { x: 570, y: 283, r: 94, meX: 570, meY: 528, before: 60 },
   laptop: { x: 610, y: 310, r: 94, meX: 610, meY: 562, before: 70 },
+  flach: { x: 50, y: 48, r: 0, meX: 50, meY: 90, before: 0 },
 };

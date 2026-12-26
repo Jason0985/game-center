@@ -1,0 +1,103 @@
+// Handy quer (Layout „flach“): Platte über die ganze Fläche, Mitspieler oben in einer Reihe
+// (flatSpots in table.model.ts), eigene Hand unten auf dem Tisch, Namensschild links daneben.
+:host([data-layout='flach']) {
+  --area-top: 0px;
+  --table-fill-w: 100%;
+  --table-fill-h: 100%;
+  --table-radius: 48px;
+  --felt-y: 50%;
+  --rim: 6px;
+  --mark-size: 120px;
+  --mark-y: 50%;
+  --pile-w: 50px;
+  --pile-h: 72px;
+  --pile-gap: 22px;
+  --dir-w: 186px;
+  --dir-h: 132px;
+  --dot: 24px;
+  --picker: 180px;
+  --uno: 56px;
+  --uno-font: 15px;
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+
+  .opp {
+    --w: 128px;
+    --ring: 36px;
+    --avatar: 31px;
+    --name-size: 12px;
+    --gap: 6px;
+    --info-gap: 2px;
+    --hand-size: 11px;
+    --back-w: 9px;
+    --back-h: 12px;
+    --label-size: 10px;
+  }
+
+  // Die Anzahl steht schon im Schild, der Fächer darunter läge auf der Mitte
+  .opp ::ng-deep .fan {
+    display: none;
+  }
+
+  .own-row {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 4;
+    min-height: 0;
+    transform: translateX(-50%);
+  }
+
+  .own-pill {
+    top: auto;
+    bottom: 14px;
+    left: 14px;
+    transform: none;
+    --ring: 34px;
+    --avatar: 29px;
+    --avatar-font: 14px;
+    --name-size: 13px;
+    --you-size: 11px;
+  }
+
+  .hand-scroll {
+    padding-bottom: 10px;
+  }
+
+  // Farbe rechts neben die Stapel: unter ihnen beginnt die Hand
+  .current {
+    top: 50%;
+    left: calc(100% + 12px);
+    transform: translateY(-50%);
+  }
+
+  .uno {
+    top: auto;
+    right: auto;
+    bottom: 20px;
+    left: calc(100% + 18px);
+    transform: none;
+  }
+
+  .house-rules ul {
+    align-items: flex-start;
+  }
+
+  .house-rules {
+    top: auto;
+    right: auto;
+    bottom: 68px;
+    left: 14px;
+    align-items: flex-start;
+  }
+}
+
+// Schmale Handys: ohne „(du)“, sonst reicht das eigene Schild bis unter die Hand
+@media (max-width: 760px) {
+  :host([data-layout='flach']) {
+    .own-pill ::ng-deep .you {
+      display: none;
+    }
+  }
+}

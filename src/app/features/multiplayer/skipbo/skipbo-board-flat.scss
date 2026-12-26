@@ -1,0 +1,61 @@
+// Handy quer: links Mitspieler und Mitte, rechts Stapel, Ablagen und die eigene Hand.
+@media (orientation: landscape) and (max-height: 520px) {
+  :host([data-layout='phone']) {
+    --build-w: clamp(38px, calc((50vw - 86px) / 5), 54px);
+    --own-w: clamp(38px, calc((50vw - 66px) / 5), 54px);
+    --hand-w: clamp(38px, calc((50vw - 84px) / 5), 58px);
+  }
+
+  .phone {
+    display: grid;
+    grid-template:
+      'opps own' minmax(0, 1fr)
+      'mid hand' auto
+      / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 16px;
+    padding: 6px 12px 0;
+    overflow: hidden;
+  }
+
+  .opps-carousel {
+    grid-area: opps;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .mid {
+    grid-area: mid;
+    align-self: end;
+    margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px;
+  }
+
+  .mid .own-label {
+    display: none;
+  }
+
+  .opps {
+    zoom: 0.84;
+  }
+
+  .own-phone {
+    grid-area: own;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hand-tray {
+    grid-area: hand;
+    margin: 0 -12px 0 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-left: 1px solid var(--color-border-subtle);
+    border-radius: 20px 0 0;
+  }
+
+  .hand-tray .hand-wrap {
+    padding-top: 8px;
+  }
+}

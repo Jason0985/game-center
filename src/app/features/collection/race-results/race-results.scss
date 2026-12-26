@@ -128,8 +128,7 @@ select:focus-visible {
 .result-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-bottom: 12px;
+  gap: 0;
   border-bottom: 1px solid var(--color-white-08);
 }
 
@@ -137,6 +136,41 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.result-details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  // Unter dem Fahrernamen: Position (58 px) und Abstand; rechts unter dem Papierkorb
+  padding: 0 12px 0 66px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+  cursor: pointer;
+}
+
+.result-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.result-summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-details mat-icon {
+  transition: rotate 220ms var(--ease-ios);
+}
+
+.result-details[open] summary mat-icon {
+  rotate: 180deg;
+}
+
+.result-details .result-row-details {
+  padding: 4px 0 8px;
 }
 
 .position-input {
@@ -173,12 +207,16 @@ select:focus-visible {
   .results-content {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
 
   .results-card:nth-of-type(n + 3) {
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     grid-column: 2;
+  }
+
+  .export-bar {
+    grid-column: 1;
   }
 }

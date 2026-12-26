@@ -14,7 +14,13 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { CardFlyIn, reducedMotion } from '../table/table-motion';
-import { formatClock, injectTableLayout, seatsAfter, TableLayout } from '../table/table.model';
+import {
+  formatClock,
+  injectFlat,
+  injectTableLayout,
+  seatsAfter,
+  TableLayout,
+} from '../table/table.model';
 import { TableTop } from '../table/table-top';
 import { Flip7CardView } from './flip7-card';
 import { Flip7Seat } from './flip7-seat';
@@ -107,7 +113,7 @@ function handCards(player: Flip7Player): HandCard[] {
   selector: 'app-flip7-board',
   imports: [NgTemplateOutlet, Flip7CardView, Flip7Seat, TableTop],
   templateUrl: './flip7-board.html',
-  styleUrls: ['./flip7-board.scss', './flip7-board-places.scss'],
+  styleUrls: ['./flip7-board.scss', './flip7-board-places.scss', './flip7-board-flat.scss'],
   host: {
     '[attr.data-layout]': 'layout()',
     '[attr.data-size]': 'sizeClass()',
@@ -130,6 +136,7 @@ export class Flip7Board {
   readonly choose = output<number>();
 
   readonly layout = injectTableLayout();
+  private readonly flat = injectFlat();
   readonly table = computed(() => FLIP7_TABLES[this.layout()]);
   // Mitspieler-Schilder: ≤ 3 Spieler groß, 4–5 mittel, ab 6 Grundgröße
   readonly sizeClass = computed(() => {
@@ -189,7 +196,7 @@ export class Flip7Board {
     const game = this.game();
     const layout = this.layout();
     const table = this.table();
-    const spots = seatSpots(layout, Math.max(0, game.seat_count - 1));
+    const spots = seatSpots(layout, Math.max(0, game.seat_count - 1), this.flat());
     const choosing = this.choosing();
     const candidates = this.candidates();
     const events = this.eventSeats();
@@ -338,7 +345,14 @@ export class Flip7Board {
   readonly pointerTarget = computed(() => {
     const game = this.game();
     const seat = this.activeSeat();
-    if (game.status !== 'playing' || game.phase !== 'turn' || game.pending_card || seat === null) {
+    // Handy quer: ohne Zeiger, die Platte hat kein festes Seitenverhältnis
+    if (
+      this.flat() ||
+      game.status !== 'playing' ||
+      game.phase !== 'turn' ||
+      game.pending_card ||
+      seat === null
+    ) {
       return null;
     }
     const center = this.pointerCenter();

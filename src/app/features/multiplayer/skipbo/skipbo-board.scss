@@ -49,6 +49,13 @@
 // Ab 5 Spielern rückt die Mitte hoch (Platz für die seitlichen Auslagen)
 :host([data-layout='laptop'][data-size='s']) {
   --mark-y: 37.92%;
+  // und wird schmaler, sonst liegt sie auf den oberen Auslagen
+  --center-gap: 14px;
+  --pile-w: 46px;
+  --pile-h: 64px;
+  --build-w: 50px;
+  --build-h: 70px;
+  --build-gap: 9px;
 }
 
 // Mitte: Nachziehstapel und Aufbaustapel

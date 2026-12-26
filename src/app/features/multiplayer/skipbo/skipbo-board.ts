@@ -80,6 +80,7 @@ const HAND_SIZE = 5;
     './skipbo-board-own.scss',
     './skipbo-board-places.scss',
     './skipbo-board-phone.scss',
+    './skipbo-board-flat.scss',
   ],
   host: {
     '[attr.data-layout]': 'layout()',

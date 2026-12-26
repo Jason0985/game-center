@@ -3,7 +3,7 @@
 // Anzeige und Knöpfe nötig ist.
 
 import { Chip, CHIP_SCALE, chipColor } from '../table/chips';
-import { TableLayout } from '../table/table.model';
+import { FlatLayout } from '../table/table.model';
 
 // Rang + Farbe: 'AS', '10H', 'KD' (S Pik, H Herz, D Karo, C Kreuz)
 export type BjCard = string;
@@ -247,8 +247,7 @@ const SIDE_LAYOUTS = [
 const ARC_ANGLES = [[], [150], [140, 40], [125, 165, 30], [120, 160, 20, 60]];
 
 // flach: Handy quer, Tisch links und Bedienfeld rechts (blackjack-board-flat.scss)
-export type BjLayout = TableLayout | 'flach';
-export const FLAT_QUERY = '(orientation: landscape) and (max-height: 520px)';
+export type BjLayout = FlatLayout;
 const FLAT_Y: Record<number, number> = { 29.7: 32, 42.4: 55, 56: 78 };
 
 export function blackjackSeats(layout: BjLayout, count: number): { x: number; y: number }[] {

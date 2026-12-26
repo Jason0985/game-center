@@ -24,6 +24,23 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.26 – 26. Dezember 2026
+
+- Handy quer: Uno, Skip-Bo, Durak, Flip 7, Nimm 6 und Skyjo haben jetzt ein eigenes Querformat.
+  Der Tisch nutzt den ganzen Bildschirm, und alle Karten sind ohne Scrollen zu sehen.
+- In allen Spielen ist die Navigation unten im Querformat am Handy ausgeblendet. Zurück geht es
+  über den Pfeil oben links.
+- Roulette am PC und iPad: Der kleine Kessel ist weg, er erscheint nur noch groß beim Drehen. Das
+  Tableau ist dafür größer.
+- Uno am Handy: Die erste Karte ist nicht mehr abgeschnitten.
+- Skyjo am iPad und PC: Der Platz ganz oben verschwindet nicht mehr hinter der Kopfzeile.
+- Skip-Bo am PC: Zu fünft und sechst liegen die Karten in der Mitte nicht mehr auf denen der
+  Mitspieler. Bei Nimm 6 zu siebt und acht sind die Schilder oben schmaler.
+- Kniffel: Die Zahlen zum Eintragen sind nicht mehr angeschnitten.
+- Lange Spielnamen rutschen am Handy nicht mehr aus der Kopfzeile.
+- Rennergebnisse: Jeder Fahrer ist eine kurze Zeile, ein Tipp klappt die Felder auf. Zeitstrafen
+  lassen sich jetzt prüfen und ändern.
+
 ## 6.25.3 – 26. Dezember 2026
 
 - „Was ist neu“ ist übersichtlicher: Oben steht jede größere Version nur einmal, zum Beispiel 6.25,
