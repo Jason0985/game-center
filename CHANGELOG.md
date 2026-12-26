@@ -20,6 +20,12 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.25.1 – 26. Dezember 2026
+
+- Am PC ist die Navigation wieder unten, wie am Handy.
+- Lobby am PC: Über dem Spiel steht jetzt auch eine Überschrift, damit beide Seiten auf gleicher
+  Höhe beginnen.
+
 ## 6.25 – 26. Dezember 2026
 
 - Neu am PC und auf dem Tablet im Querformat: Die Navigation sitzt oben, und die Seiten nutzen die
