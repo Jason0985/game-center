@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  aspect-ratio: 1;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+svg.active {
+  cursor: crosshair;
+  // Zielen und Ziehen statt Scrollen
+  touch-action: none;
+}
+
+.sea {
+  fill: #17638f;
+  stroke: #0b3a57;
+  stroke-width: 0.08;
+}
+
+.grid {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.03;
+}
+
+.axis {
+  fill: #fff;
+  font-size: 0.42px;
+  font-weight: 700;
+  opacity: 0.8;
+  text-anchor: middle;
+}
+
+.ship {
+  transition: transform 0.2s var(--ease-ios);
+}
+
+.ship.held {
+  transition-duration: 60ms;
+}
+
+.hull {
+  fill: #c3ccd6;
+  stroke: #56616e;
+  stroke-width: 0.06;
+}
+
+.deck {
+  fill: #7f8b99;
+}
+
+.ship.held .hull {
+  fill: #eef3f8;
+}
+
+.ship.bad .hull {
+  fill: #f08c8c;
+  stroke: #a61e1e;
+}
+
+.ship.sunk .hull {
+  fill: #4c5561;
+  stroke: #20262d;
+}
+
+.ship.sunk .deck {
+  fill: #2c333b;
+}
+
+.water {
+  fill: rgba(255, 255, 255, 0.35);
+}
+
+.splash {
+  fill: #fff;
+}
+
+.fire {
+  fill: #e5383b;
+  stroke: #fff;
+  stroke-width: 0.05;
+}
+
+.cross {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-width: 0.1;
+}
+
+.ring {
+  fill: none;
+  stroke: #ffe066;
+  stroke-width: 0.07;
+}
+
+.last {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: land 0.36s var(--ease-spring);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+.aim rect {
+  fill: rgba(255, 255, 255, 0.16);
+}
+
+.target {
+  fill: rgba(255, 224, 102, 0.3);
+  stroke: #ffe066;
+  stroke-width: 0.1;
+}
+
+.pending {
+  opacity: 0.6;
+}
+
+.cursor {
+  fill: none;
+  stroke: #ffe066;
+  stroke-width: 0.08;
+}

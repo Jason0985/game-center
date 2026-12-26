@@ -81,6 +81,13 @@ export const NOTIFICATION_TYPES: Record<NotificationType, NotificationTypeConfig
     tone: 'alert',
     actions: 'none',
   },
+  reminder: {
+    category: 'system',
+    label: 'Erinnerung',
+    icon: 'alarm',
+    tone: 'info',
+    actions: 'none',
+  },
   app_error: {
     category: 'system',
     label: 'Fehler',

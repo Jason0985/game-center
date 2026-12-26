@@ -13,7 +13,7 @@ Welche Version was gebracht hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 - Lobby eröffnen, Freunde direkt einladen oder Code bzw. Link teilen; ohne Konto als Gast
   beitreten. Lobby-Chat mit Lesebestätigungen und Spielvorschlägen, Reaktionen im Spiel.
-- Spiele: Flip 7, Skip-Bo, Uno, Blackjack, Nimm 6, Skyjo, Kniffel, Mensch ärgere dich
+- Spiele: Flip 7, Skip-Bo, Uno, Blackjack, Nimm 6, Skyjo, Kniffel, Schiffe versenken, Mensch ärgere dich
   nicht, Imposter, Werwölfe; Monopoly als Link zu richup.io.
 - Der Host wählt das Spiel, Einstellungen öffnen sich über „⚙ Einstellungen“ an der
   Spielkarte. Alle Regeln laufen in der Datenbank (security-definer-Funktionen), Clients

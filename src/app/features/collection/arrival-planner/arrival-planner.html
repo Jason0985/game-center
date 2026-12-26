@@ -123,6 +123,12 @@
             </div>
           </article>
         </section>
+        @if (reminder(); as next) {
+          <app-departure-reminder
+            [due]="next.due"
+            [message]="'Damit du um ' + arrivalTime() + ' Uhr da bist.'"
+          />
+        }
       } @else {
         <div class="planner-empty ui-surface">
           <mat-icon aria-hidden="true">schedule</mat-icon>

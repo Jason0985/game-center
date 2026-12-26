@@ -104,6 +104,12 @@
         </div>
       </article>
     </section>
+    @if (due(); as dueAt) {
+      <app-departure-reminder
+        [due]="dueAt"
+        [message]="'Erste Vorlesung um ' + first()!.start + ' Uhr: ' + first()!.title.slice(0, 200)"
+      />
+    }
   } @else {
     <div class="planner-empty ui-surface">
       <mat-icon aria-hidden="true">bedtime</mat-icon>

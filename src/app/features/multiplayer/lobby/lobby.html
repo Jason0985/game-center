@@ -116,6 +116,14 @@
           (returned)="reload()"
           (leave)="leave($event)"
         />
+      } @else if (current.game_key === 'schiffe') {
+        <app-schiffe-game
+          [lobbyId]="lobbyId"
+          [hostUserId]="current.host_user_id"
+          [userId]="userId()!"
+          (returned)="reload()"
+          (leave)="leave($event)"
+        />
       } @else if (current.game_key === 'blackjack') {
         <app-blackjack-game
           [isGuest]="isGuest()"

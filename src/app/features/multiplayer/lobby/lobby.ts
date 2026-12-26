@@ -57,6 +57,7 @@ import { BlackjackGameView } from '../blackjack/blackjack-game';
 import { Nimm6GameView } from '../nimm6/nimm6-game';
 import { SkyjoGameView } from '../skyjo/skyjo-game';
 import { KniffelGameView } from '../kniffel/kniffel-game';
+import { SchiffeGameView } from '../schiffe/schiffe-game';
 import { MenschGameView } from '../mensch/mensch-game';
 import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
@@ -85,6 +86,7 @@ import { PlayerCardTrigger } from '../table/player-card';
     SkyjoGameView,
     KniffelGameView,
     MenschGameView,
+    SchiffeGameView,
     ImposterGameView,
     WerwolfGameView,
     DurakGameView,

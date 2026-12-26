@@ -1,0 +1,161 @@
+<div class="ui-page-root">
+  <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+    </div>
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Erinnerungen</h1>
+      <p class="ui-page-lead">Schick dir selbst eine Push-Nachricht, genau dann, wann du willst.</p>
+    </header>
+
+    @if (session.initialized() && !session.isLoggedIn()) {
+      <section class="ui-group ui-empty">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <h2>Anmelden erforderlich</h2>
+        <p>Mit Konto kommen deine Erinnerungen auf jedes deiner Geräte.</p>
+        <a class="ui-btn" routerLink="/profile/auth">Anmelden</a>
+      </section>
+    } @else {
+      <app-push-hint />
+
+      <form class="ui-section" (submit)="save($event)" autocomplete="off">
+        <h2 class="ui-section-title">
+          {{ editing() ? 'Erinnerung ändern' : 'Neue Erinnerung' }}
+        </h2>
+        <div class="ui-group">
+          <label class="field">
+            <span>Text</span>
+            <input
+              #titleInput
+              type="text"
+              maxlength="100"
+              placeholder="z. B. Müll rausbringen"
+              enterkeyhint="done"
+              [value]="title()"
+              (input)="title.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Notiz</span>
+            <input
+              type="text"
+              maxlength="300"
+              placeholder="Optional"
+              enterkeyhint="done"
+              [value]="message()"
+              (input)="message.set($any($event.target).value)"
+            />
+          </label>
+          <div class="field when">
+            <span aria-hidden="true">Wann</span>
+            <input
+              type="date"
+              aria-label="Datum"
+              [min]="minDate()"
+              [value]="date()"
+              (input)="date.set($any($event.target).value)"
+            />
+            <input
+              type="time"
+              appClockPicker
+              aria-label="Uhrzeit"
+              [value]="time()"
+              (input)="time.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="quick" role="group" aria-label="Schnell wählen">
+          @for (option of quick(); track option.label) {
+            <button
+              type="button"
+              class="ui-pill-btn"
+              [class.ui-pill-btn--filled]="isPicked(option.due)"
+              [attr.aria-pressed]="isPicked(option.due)"
+              (click)="pick(option.due)"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+
+        <button type="submit" class="ui-btn save" [disabled]="!canSave()">
+          {{ editing() ? 'Änderung speichern' : 'Erinnerung stellen' }}
+        </button>
+        @if (editing()) {
+          <button type="button" class="ui-btn ui-btn--secondary save" (click)="reset()">
+            Doch nicht ändern
+          </button>
+        }
+        <p class="ui-section-footer" aria-live="polite">
+          @if (past()) {
+            Der Zeitpunkt ist schon vorbei.
+          } @else if (due()) {
+            Kommt {{ dueText() }}, auch wenn die App geschlossen ist.
+          } @else {
+            Wähle Datum und Uhrzeit.
+          }
+        </p>
+      </form>
+
+      <section class="ui-section" aria-labelledby="planned-title">
+        <h2 id="planned-title" class="ui-section-title">Geplant</h2>
+        @if (reminders.error() && !rows().length) {
+          <div class="ui-group ui-empty">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <h2>Nicht geladen</h2>
+            <p>{{ reminders.error() }}</p>
+            <button type="button" class="ui-btn ui-btn--secondary" (click)="reminders.load()">
+              Erneut versuchen
+            </button>
+          </div>
+        } @else if (reminders.loading()) {
+          <div class="ui-group">
+            <app-skeleton-rows [count]="2" label="Erinnerungen werden geladen" />
+          </div>
+        } @else {
+          <ul class="ui-group list">
+            @for (row of rows(); track row.item.id) {
+              <li class="entry" [class.entry--editing]="editing() === row.item.id">
+                <button
+                  type="button"
+                  class="open"
+                  [attr.aria-label]="row.item.title + ' ändern'"
+                  (click)="edit(row.item)"
+                >
+                  <span
+                    class="ui-row-icon"
+                    [style.--tile]="
+                      row.item.source === 'departure' ? 'var(--tile-orange)' : 'var(--tile-pink)'
+                    "
+                  >
+                    <mat-icon aria-hidden="true">{{
+                      row.item.source === 'departure' ? 'directions_car' : 'notifications_active'
+                    }}</mat-icon>
+                  </span>
+                  <span class="ui-row-text">
+                    <span class="ui-row-title">{{ row.item.title }}</span>
+                    <span class="ui-row-sub">{{ row.when }}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="delete"
+                  [disabled]="busy()"
+                  [attr.aria-label]="row.item.title + ' löschen'"
+                  (click)="remove(row.item)"
+                >
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                </button>
+              </li>
+            } @empty {
+              <li class="none">Noch nichts geplant.</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</div>

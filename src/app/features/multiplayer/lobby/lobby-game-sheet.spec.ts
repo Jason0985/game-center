@@ -68,7 +68,7 @@ describe('LobbyGameSheet', () => {
 
   it('zeigt alle Spiele nach Art, zuletzt gespielte nur im eigenen Reiter', async () => {
     await render('skip-bo');
-    expect(names()).toHaveLength(13);
+    expect(names()).toHaveLength(14);
     const marked = buttons('.game[aria-pressed="true"]');
     expect(marked.map((game) => game.textContent)).toEqual([expect.stringContaining('Skip-Bo')]);
 
@@ -124,6 +124,7 @@ describe('LobbyGameSheet', () => {
   it('macht Spiele blass, die nicht zur Spielerzahl passen', async () => {
     await render('uno', null, 'game', 3);
     expect(buttons('.game--dim').map((game) => game.textContent)).toEqual([
+      expect.stringContaining('Schiffe versenken'),
       expect.stringContaining('Werwölfe'),
     ]);
     await tap('.game', 'Werwölfe');

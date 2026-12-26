@@ -37,13 +37,14 @@ describe('Collection', () => {
       'Skyjo',
       'Kniffel',
       'Mensch ärgere dich nicht',
+      'Schiffe versenken',
       'Imposter',
       'Imposter lokal',
       'Werwölfe',
       'Monopoly',
     ]);
     expect(multiplayer.items[0].path).toBe('/multiplayer');
-    expect(multiplayer.items[13].href).toBe('https://richup.io');
+    expect(multiplayer.items[14].href).toBe('https://richup.io');
     expect(
       component
         .groups()

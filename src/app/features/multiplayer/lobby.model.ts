@@ -7,6 +7,7 @@ import { ROULETTE_MAX_PLAYERS, ROULETTE_RULES } from './roulette/roulette.model'
 import { NIMM6_RULES } from './nimm6/nimm6.model';
 import { SKYJO_DEFAULT_SETTINGS, skyjoRules, SkyjoSettings } from './skyjo/skyjo.model';
 import { KNIFFEL_RULES } from './kniffel/kniffel.model';
+import { SCHIFFE_RULES } from './schiffe/schiffe.model';
 import { MENSCH_RULES } from './mensch/mensch.model';
 import { DURAK_MAX_PLAYERS, durakRules } from './durak/durak.model';
 import {
@@ -264,6 +265,18 @@ export const GAMES = [
     maxPlayers: 4,
     url: null,
   },
+  {
+    key: 'schiffe',
+    kind: 'brett',
+    tile: 'var(--tile-teal)',
+    tagline: 'Zu zweit zielen und treffen',
+    name: 'Schiffe versenken',
+    icon: 'directions_boat',
+    blurb: 'Fünf Schiffe verstecken und abwechselnd schießen. Wer trifft, darf nochmal.',
+    minPlayers: 2,
+    maxPlayers: 2,
+    url: null,
+  },
   // Rede-Spiele: geheime Rollen, die App ist der Erzähler
   {
     key: 'imposter',
@@ -435,6 +448,7 @@ export function rulesOf(
   if (gameKey === 'nimm-6') return NIMM6_RULES;
   if (gameKey === 'kniffel') return KNIFFEL_RULES;
   if (gameKey === 'mensch') return MENSCH_RULES;
+  if (gameKey === 'schiffe') return SCHIFFE_RULES;
   if (gameKey === 'durak') return durakRules(!!settings?.transfer);
   if (gameKey === 'imposter') return IMPOSTER_RULES;
   if (gameKey === 'werwolf') return WERWOLF_RULES;
