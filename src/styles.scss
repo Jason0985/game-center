@@ -1820,3 +1820,8 @@ html[data-nav='back']::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+// Uhr zum Einstellen der Zeit (clock-picker.ts): Ecken wie im Fenster von Android
+.clock-dialog .mat-mdc-dialog-container {
+  --mat-dialog-container-shape: 28px;
+}

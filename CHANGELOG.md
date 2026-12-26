@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.23.3 – 26. Dezember 2026
+
+- Uhrzeit einstellen auf Android: Die Uhr sieht jetzt aus wie die von Android, mittig im Bild,
+  mit Eintippen und „Löschen“.
+
 ## 6.23.2 – 26. Dezember 2026
 
 - Uhrzeit einstellen auf Android: eigene Uhr, die auf jeden Bildschirm passt. In der Uhr von
