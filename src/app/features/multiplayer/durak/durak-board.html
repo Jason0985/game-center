@@ -171,7 +171,13 @@
       </button>
     }
     @if (canPass()) {
-      <button type="button" class="action" [disabled]="busy()" (click)="tapPass()">
+      <button
+        type="button"
+        class="action"
+        [class.action--take]="prompt()"
+        [disabled]="busy()"
+        (click)="tapPass()"
+      >
         {{ passLabel() }}
       </button>
     }
@@ -225,9 +231,14 @@
   </div>
 </ng-template>
 
-<!-- Hilfetext beim ersten Spiel: Handy/iPad unten auf dem Tisch, Laptop über der Hand -->
+<!-- Aufforderung, wenn der Verteidiger auf mich wartet, sonst Hilfetext beim ersten Spiel: Handy/iPad unten auf dem Tisch, Laptop über der Hand -->
 <ng-template #helpTpl>
-  @if (helpLine(); as help) {
+  @if (prompt(); as p) {
+    <p class="help prompt" aria-hidden="true">
+      <strong>{{ p.title }}</strong>
+      <span>{{ p.text }}</span>
+    </p>
+  } @else if (helpLine(); as help) {
     <p class="help">
       <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>{{ help }}
     </p>
