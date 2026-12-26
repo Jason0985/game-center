@@ -8,6 +8,7 @@ import { SessionService } from '../../services/session.service';
 import { AuthService } from '../../services/auth.service';
 import { AppErrorService } from '../../services/app-error.service';
 import { Multiplayer } from './multiplayer';
+import { LobbyRequests } from './lobby-requests';
 import { MultiplayerLobbyService } from './multiplayer-lobby.service';
 import { LobbySummary } from './lobby.model';
 
@@ -22,7 +23,6 @@ describe('Multiplayer', () => {
     findMyLobbyId: ReturnType<typeof vi.fn>;
     subscribeToChanges: ReturnType<typeof vi.fn>;
     createLobby: ReturnType<typeof vi.fn>;
-    joinLobby: ReturnType<typeof vi.fn>;
     joinLobbyByCode: ReturnType<typeof vi.fn>;
     getLobby: ReturnType<typeof vi.fn>;
     leave: ReturnType<typeof vi.fn>;
@@ -58,7 +58,6 @@ describe('Multiplayer', () => {
       findMyLobbyId: vi.fn().mockResolvedValue(null),
       subscribeToChanges: vi.fn().mockReturnValue(() => {}),
       createLobby: vi.fn(),
-      joinLobby: vi.fn(),
       joinLobbyByCode: vi.fn(),
       getLobby: vi.fn().mockResolvedValue({
         ok: true,
@@ -138,63 +137,62 @@ describe('Multiplayer', () => {
     });
   });
 
-  it('joins a lobby with the entered code', async () => {
-    await render();
-    lobbyService.joinLobby.mockResolvedValue({ ok: true });
+  const others = (): HTMLElement[] => [...fixture.nativeElement.querySelectorAll('.lobby-card')];
 
-    component.openJoin(lobby);
-    component.joinCode.set('ABC234');
-    await component.joinLobby(new Event('submit'), lobby);
-
-    expect(lobbyService.joinLobby).toHaveBeenCalledWith('lobby-1', 'ABC234');
-    expect(router.navigate).toHaveBeenCalledWith(['/multiplayer', 'lobby-1']);
-  });
-
-  it('shows the message of a failed join', async () => {
-    await render();
-    lobbyService.joinLobby.mockResolvedValue({
-      ok: false,
-      message: 'Code ist falsch oder die Lobby ist nicht mehr offen.',
-    });
-
-    component.joinCode.set('AAAAAA');
-    await component.joinLobby(new Event('submit'), lobby);
-
-    expect(component.errorMessage()).toBe('Code ist falsch oder die Lobby ist nicht mehr offen.');
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('hides create but still offers joining while already in a lobby', async () => {
+  it('shows the own lobby on top instead of creating and not again in the list', async () => {
+    lobbyService.listOpenLobbies.mockResolvedValue([
+      lobby,
+      { ...lobby, id: 'lobby-2', hostName: 'Mia', memberCount: 3, game_key: 'uno' },
+    ]);
     await render('lobby-1');
     fixture.detectChanges();
 
-    const labels = [...fixture.nativeElement.querySelectorAll('button')].map((button) =>
-      (button as HTMLButtonElement).textContent?.trim(),
-    );
-    expect(labels.some((label) => label?.includes('Lobby eröffnen'))).toBe(false);
-    expect(labels.some((label) => label?.includes('Beitreten'))).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Du bist in einer Lobby');
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).not.toContain('Lobby eröffnen');
+    expect(text).toContain('Beitreten');
+    const own = fixture.nativeElement.querySelector('.my-lobby') as HTMLElement;
+    expect(own.textContent).toContain('Deine Lobby');
+    expect(own.textContent).toContain('Flip 7 · 1/8');
+    expect(others()).toHaveLength(1);
+    expect(others()[0].textContent).toContain('Mia');
   });
 
-  it('shows the game and a primary join button at the bottom of each card', async () => {
+  it('asks the host with one tap and shows that it was sent', async () => {
+    const requestJoin = vi.spyOn(TestBed.inject(LobbyRequests), 'request');
+    requestJoin.mockResolvedValue({ ok: true });
     await render();
     fixture.detectChanges();
+    expect(others()[0].textContent).toContain('Flip 7 · 1/8');
 
-    const card = fixture.nativeElement.querySelector('.lobby-card') as HTMLElement;
-    expect(card.textContent).toContain('Flip 7 · bis 200 Punkte');
-    const join = card.querySelector('.lobby-card-actions .lobby-button') as HTMLButtonElement;
-    expect(join.textContent?.trim()).toContain('Beitreten');
-    expect(join.disabled).toBe(false);
+    const button = others()[0].querySelector('button')!;
+    expect(button.textContent?.trim()).toBe('Anfragen');
+    button.click();
+    await fixture.whenStable();
+    expect(requestJoin).toHaveBeenCalledWith('lobby-1');
+
+    TestBed.inject(LobbyRequests).requested.set(new Set(['lobby-1']));
+    fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('Angefragt');
   });
 
-  it('disables the join button of a full lobby', async () => {
+  it('shows why asking failed', async () => {
+    vi.spyOn(TestBed.inject(LobbyRequests), 'request').mockResolvedValue({
+      ok: false,
+      message: 'Die Lobby ist nicht mehr offen.',
+    });
+    await render();
+    await component.requestJoin(lobby);
+    expect(component.errorMessage()).toBe('Die Lobby ist nicht mehr offen.');
+  });
+
+  it('disables asking for a full lobby', async () => {
     lobbyService.listOpenLobbies.mockResolvedValue([{ ...lobby, memberCount: 8 }]);
     await render();
     fixture.detectChanges();
 
-    const join = fixture.nativeElement.querySelector('.lobby-card-actions .lobby-button');
-    expect(join.textContent.trim()).toBe('Voll');
-    expect(join.disabled).toBe(true);
+    const button = others()[0].querySelector('button')!;
+    expect(button.textContent?.trim()).toBe('Voll');
+    expect(button.disabled).toBe(true);
   });
 
   it('hides "Lobby eröffnen" until the own lobby is known', async () => {

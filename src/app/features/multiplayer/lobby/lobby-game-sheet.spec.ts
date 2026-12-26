@@ -10,14 +10,22 @@ import { LobbyGameSheet, LobbyGameSheetData } from './lobby-game-sheet';
 describe('LobbyGameSheet', () => {
   let fixture: ComponentFixture<LobbyGameSheet>;
   let setGame: ReturnType<typeof vi.fn>;
+  let dismiss: ReturnType<typeof vi.fn>;
   let changed: ReturnType<typeof vi.fn<() => void>>;
 
   async function render(
     gameKey: string | null,
     gameSettings: LobbyGameSettings | null = null,
     mode: 'game' | 'settings' = 'game',
+    players = 1,
   ) {
-    const lobby = { id: 'lobby-1', game_key: gameKey, game_settings: gameSettings } as LobbyDetail;
+    const lobby = {
+      id: 'lobby-1',
+      game_key: gameKey,
+      game_settings: gameSettings,
+      members: Array.from({ length: players }, () => ({})),
+    } as LobbyDetail;
+    dismiss = vi.fn();
     setGame = vi.fn().mockResolvedValue({ ok: true });
     changed = vi.fn<() => void>();
     await TestBed.configureTestingModule({
@@ -30,10 +38,11 @@ describe('LobbyGameSheet', () => {
             lobby: signal(lobby),
             busy: signal(false),
             changed,
+            recent: signal(['roulette', 'uno']),
             mode,
           } satisfies LobbyGameSheetData,
         },
-        { provide: MatBottomSheetRef, useValue: { dismiss: vi.fn() } },
+        { provide: MatBottomSheetRef, useValue: { dismiss } },
         { provide: MultiplayerLobbyService, useValue: { setGame } },
         { provide: AppErrorService, useValue: { report: vi.fn() } },
       ],
@@ -47,40 +56,85 @@ describe('LobbyGameSheet', () => {
     ...fixture.nativeElement.querySelectorAll(selector),
   ];
 
-  it('lists every game with its player range and marks the current one', async () => {
-    await render('skip-bo');
+  const names = (): string[] => buttons('.game').map((game) => game.textContent!.trim());
+  const tap = async (selector: string, label: string): Promise<void> => {
+    buttons(selector)
+      .find((button) => button.textContent!.includes(label))!
+      .click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const text = (): string => fixture.nativeElement.textContent;
 
-    const games = buttons('[role="radio"]');
-    expect(games.map((game) => game.textContent)).toEqual([
-      expect.stringContaining('2–8 Spieler'),
-      expect.stringContaining('2–6 Spieler'),
-      expect.stringContaining('2–8 Spieler'),
-      expect.stringContaining('2–6 Spieler'),
-      expect.stringContaining('1–5 Spieler'),
-      expect.stringContaining('1–8 Spieler'),
-      expect.stringContaining('2–8 Spieler'),
-      expect.stringContaining('2–8 Spieler'),
-      expect.stringContaining('2–8 Spieler'),
-      expect.stringContaining('2–4 Spieler'),
-      expect.stringContaining('3–8 Spieler'),
-      expect.stringContaining('4–8 Spieler'),
-      expect.stringContaining('richup.io'),
+  it('zeigt zuletzt gespielte Spiele, dann alle nach Art, und markiert das aktuelle', async () => {
+    await render('skip-bo');
+    expect(names().slice(0, 2)).toEqual([
+      expect.stringContaining('Roulette'),
+      expect.stringContaining('Uno'),
     ]);
-    expect(games[1].getAttribute('aria-checked')).toBe('true');
+    // Zwei zuletzt gespielte und alle 13
+    expect(names()).toHaveLength(15);
+    const marked = buttons('.game[aria-pressed="true"]');
+    expect(marked.map((game) => game.textContent)).toEqual([expect.stringContaining('Skip-Bo')]);
   });
 
-  it('switches the game with its default settings', async () => {
+  it('erklärt ein Spiel beim Antippen und wählt es erst mit dem Knopf', async () => {
     await render('flip-7', { targetScore: 150 });
+    await tap('.game', 'Uno');
+    expect(text()).toContain('2–8 Spieler');
+    expect(setGame).not.toHaveBeenCalled();
 
-    buttons('[role="radio"]')[2].click();
-    await fixture.whenStable();
-
+    await tap('.picked-play', 'Uno spielen');
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'uno', {
       stacking: false,
       sevenZero: false,
       drawUntilPlayable: false,
     });
     expect(changed).toHaveBeenCalled();
+    expect(dismiss).toHaveBeenCalled();
+  });
+
+  it('bleibt offen, wenn das Speichern nicht klappt', async () => {
+    await render('uno');
+    setGame.mockResolvedValue({ ok: false, message: 'Fehler' });
+    await tap('.game', 'Kniffel');
+    await tap('.picked-play', 'Kniffel spielen');
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.gameKey()).toBe('uno');
+  });
+
+  it('filtert nach Art und sucht über alle Spiele', async () => {
+    await render('uno');
+    await tap('.tabs button', 'Party');
+    expect(names()).toEqual([
+      expect.stringContaining('Imposter'),
+      expect.stringContaining('Werwölfe'),
+    ]);
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    const search = async (value: string): Promise<void> => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    await search('knif');
+    expect(names()).toEqual([expect.stringContaining('Kniffel')]);
+    await search('xyz');
+    expect(text()).toContain('Kein Spiel gefunden.');
+  });
+
+  it('macht Spiele blass, die nicht zur Spielerzahl passen', async () => {
+    await render('uno', null, 'game', 3);
+    expect(buttons('.game--dim').map((game) => game.textContent)).toEqual([
+      expect.stringContaining('Werwölfe'),
+    ]);
+    await tap('.game', 'Werwölfe');
+    expect(text()).toContain('Geht ab 4 Spielern, ihr seid 3.');
+
+    // Allein in der Lobby kommen die anderen erst noch
+    TestBed.resetTestingModule();
+    await render('uno', null, 'game', 1);
+    expect(buttons('.game--dim')).toHaveLength(0);
   });
 
   it('saves the Flip 7 target', async () => {
@@ -99,14 +153,6 @@ describe('LobbyGameSheet', () => {
     segments[4].click();
     await fixture.whenStable();
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'flip-7', { targetScore: null });
-  });
-
-  it('switches to Blackjack with the default start money', async () => {
-    await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false });
-
-    buttons('[role="radio"]')[4].click();
-    await fixture.whenStable();
-    expect(setGame).toHaveBeenCalledWith('lobby-1', 'blackjack', {});
   });
 
   it('toggles Uno house rules', async () => {
@@ -156,42 +202,37 @@ describe('LobbyGameSheet', () => {
 
   it('zeigt die Spielliste und die Einstellungen getrennt', async () => {
     await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false });
-    expect(buttons('[role="radio"]').length).toBeGreaterThan(0);
+    expect(buttons('.game').length).toBeGreaterThan(0);
     expect(buttons('[role="switch"]')).toHaveLength(0);
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Spiel wählen');
 
     TestBed.resetTestingModule();
     await render('uno', { stacking: true, sevenZero: false, drawUntilPlayable: false }, 'settings');
-    expect(buttons('[role="radio"]')).toHaveLength(0);
+    expect(buttons('.game')).toHaveLength(0);
     expect(buttons('[role="switch"]')).toHaveLength(3);
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Einstellungen');
   });
 
-  it('klappt die Regeln am Spiel auf, ohne es auszuwählen', async () => {
+  it('klappt die Regeln zum angetippten Spiel auf, ohne es auszuwählen', async () => {
     await render('uno');
-    const toggles = buttons('.rules-toggle');
-    // Alle außer dem externen Monopoly
-    expect(toggles).toHaveLength(buttons('[role="radio"]').length - 1);
-    expect(fixture.nativeElement.querySelector('details')).toBeNull();
-
-    const toggle = toggles.find((b) => b.getAttribute('aria-label') === 'Regeln für Roulette')!;
-    const panel = fixture.nativeElement.querySelector('#rules-roulette') as HTMLElement;
+    await tap('.game', 'Roulette');
+    const panel = fixture.nativeElement.querySelector('.picked-rules') as HTMLElement;
     expect(panel.textContent).toContain('Europäisches Roulette');
-    toggle.click();
-    await fixture.whenStable();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.classList).not.toContain('open');
+    await tap('.picked-actions button', 'Regeln');
+    expect(panel.classList).toContain('open');
     expect(setGame).not.toHaveBeenCalled();
 
-    toggle.click();
-    await fixture.whenStable();
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    // Externes Monopoly hat keine Regeln
+    await tap('.game', 'Monopoly');
+    expect(fixture.nativeElement.querySelector('.picked-rules')).toBeNull();
   });
 
   it('switches to Skyjo with the default settings', async () => {
     await render('nimm-6', {});
 
-    buttons('[role="radio"]')[7].click();
-    await fixture.whenStable();
+    await tap('.game', 'Skyjo');
+    await tap('.picked-play', 'Skyjo spielen');
     expect(setGame).toHaveBeenCalledWith('lobby-1', 'skyjo', {});
   });
 });

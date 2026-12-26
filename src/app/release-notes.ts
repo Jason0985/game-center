@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.22',
+  version: '6.23',
   highlights: [
+    {
+      icon: 'casino',
+      tile: 'var(--tile-orange)',
+      title: 'Neue Spielauswahl',
+      text: 'Suchen, nach Art filtern und kurz erklärt bekommen, bevor du wählst.',
+      link: '/multiplayer',
+    },
     {
       icon: 'meeting_room',
       tile: 'var(--tile-purple)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Freunde schneller hinzufügen',
       text: 'Tippe in der Lobby, im Spiel oder in der Rangliste auf ein Profilbild.',
       link: '/multiplayer',
-    },
-    {
-      icon: 'query_stats',
-      tile: 'var(--tile-purple)',
-      title: 'Chip-Statistik',
-      text: 'Gewinne, Verluste, beste Runde und höchster Kontostand stehen jetzt in deiner Statistik.',
-      link: '/profile/stats',
     },
   ],
 };

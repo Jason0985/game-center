@@ -200,6 +200,7 @@ export class Lobby {
     const settings = settingsLabel(lobby?.game_key, lobby?.game_settings);
     return [this.game()?.tagline, settings].filter(Boolean).join(' · ');
   });
+  private readonly recentGames = signal<readonly string[]>([]);
   readonly rules = computed(() => rulesOf(this.lobby()?.game_key, this.lobby()?.game_settings));
 
   // Abend-Wertung: Siege seit Eröffnen der Lobby, Spieler danach sortiert (sonst Beitritt)
@@ -299,6 +300,13 @@ export class Lobby {
       );
     });
     inject(DestroyRef).onDestroy(() => this.headerChat.chat.set(null));
+
+    // „Zuletzt gespielt“ für die Spielauswahl des Hosts, nach jedem Spiel neu
+    effect(() => {
+      const userId = this.userId();
+      if (!userId || !this.isHost() || this.atTable()) return;
+      void this.lobbyService.recentGames(userId).then((games) => this.recentGames.set(games));
+    });
 
     inject(DestroyRef).onDestroy(() => (this.leaving = true));
 
@@ -443,6 +451,7 @@ export class Lobby {
         lobby: this.lobby,
         busy: this.busy,
         changed: () => this.reload(),
+        recent: this.recentGames,
         mode,
         playLocal:
           this.isHost() && !this.started()

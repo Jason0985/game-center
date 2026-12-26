@@ -2,7 +2,6 @@
   <div class="ui-page">
     <header class="ui-page-head">
       <h1 class="ui-large-title">Multiplayer</h1>
-      <p class="ui-page-lead">Eröffne einen Raum oder tritt mit dem Code des Hosts bei.</p>
     </header>
 
     @if (!session.initialized()) {
@@ -10,79 +9,77 @@
         <app-skeleton-rows [count]="2" lead="none" label="Verbindung wird hergestellt" />
       </div>
     } @else {
-      @if (myLobbyId(); as lobbyId) {
-        <div class="ui-group ui-group--icons">
-          <a class="ui-row" [routerLink]="['/multiplayer', lobbyId]">
-            <span class="ui-row-icon" style="--tile: var(--tile-pink)">
-              <mat-icon aria-hidden="true">meeting_room</mat-icon>
-            </span>
-            <span class="ui-row-text">
-              <span class="ui-row-title">Du bist in einer Lobby</span>
-              <span class="ui-row-sub">Zurück zur Lobby</span>
-            </span>
-            <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
-          </a>
-        </div>
-      }
       @if (!loading() || myLobbyId()) {
-        @if (session.isLoggedIn() && !myLobbyId()) {
-          <button class="ui-btn" type="button" [disabled]="busy()" (click)="createLobby()">
-            <mat-icon aria-hidden="true">add</mat-icon>
-            Lobby eröffnen
-          </button>
-        }
+        <div class="start">
+          @if (myLobbyId(); as lobbyId) {
+            @let game = gameOf(myLobby()?.game_key);
+            <a class="ui-group my-lobby" [routerLink]="['/multiplayer', lobbyId]">
+              <span class="my-lobby-tile" [style.--tile]="game?.tile">
+                <mat-icon aria-hidden="true">{{ game?.icon ?? 'meeting_room' }}</mat-icon>
+              </span>
+              <span class="ui-row-text">
+                <span class="ui-row-sub">Deine Lobby</span>
+                <span class="ui-row-title">
+                  @if (myLobby(); as own) {
+                    {{ game?.name ?? 'Noch kein Spiel' }} · {{ own.memberCount }}/{{ maxMembers }}
+                  } @else {
+                    Weiterspielen
+                  }
+                </span>
+              </span>
+              <span class="ui-pill-btn ui-pill-btn--filled">Öffnen</span>
+            </a>
+          } @else if (session.isLoggedIn()) {
+            <button class="ui-btn" type="button" [disabled]="busy()" (click)="createLobby()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Lobby eröffnen
+            </button>
+          }
 
-        <section class="ui-section" aria-labelledby="code-join-title">
-          <h2 id="code-join-title" class="ui-section-title">Mit Code beitreten</h2>
-          <form class="ui-group code-join-form" (submit)="joinByCode($event)">
-            <label class="lobby-code-field">
-              <span>Lobby-Code</span>
+          <form class="code-join" (submit)="joinByCode($event)">
+            @if (!session.hasSession()) {
               <input
                 type="text"
-                maxlength="6"
-                autocomplete="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                placeholder="ABC234"
-                [value]="directCode()"
-                (input)="onDirectCodeInput($event)"
+                class="code-join-name"
+                autocomplete="nickname"
+                placeholder="Dein Name"
+                aria-label="Dein Anzeigename"
+                [attr.maxlength]="guestNameMaxLength"
+                [value]="guestName()"
+                (input)="guestName.set($any($event.target).value)"
               />
-            </label>
-            @if (!session.hasSession()) {
-              <label class="lobby-code-field lobby-name-field">
-                <span>Dein Anzeigename</span>
-                <input
-                  type="text"
-                  autocomplete="nickname"
-                  placeholder="z. B. Alex"
-                  [attr.maxlength]="guestNameMaxLength"
-                  [value]="guestName()"
-                  (input)="guestName.set($any($event.target).value)"
-                />
-              </label>
             }
+            <input
+              type="text"
+              class="code-join-code"
+              maxlength="6"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Code eingeben"
+              aria-label="Lobby-Code"
+              [value]="directCode()"
+              (input)="onDirectCodeInput($event)"
+            />
             <button
-              class="ui-pill-btn ui-pill-btn--filled lobby-button"
+              class="ui-pill-btn"
+              [class.ui-pill-btn--neutral]="directCode().length < 6"
+              [class.ui-pill-btn--filled]="directCode().length === 6"
               type="submit"
               [disabled]="
                 busy() || directCode().length < 6 || (!session.hasSession() && !guestName().trim())
               "
             >
-              {{ session.hasSession() ? 'Beitreten' : 'Als Gast beitreten' }}
+              Beitreten
             </button>
           </form>
-          <p class="ui-section-footer">
-            @if (session.hasSession()) {
-              Den 6-stelligen Code bekommst du vom Host der Lobby.
-              @if (myLobbyId()) {
-                Deine jetzige Lobby verlässt du dabei.
-              }
-            } @else {
-              Ohne Konto spielst du als Gast. Zum Eröffnen eigener Lobbys
+          @if (!session.hasSession()) {
+            <p class="ui-section-footer">
+              Du spielst als Gast. Für eigene Lobbys
               <a routerLink="/profile/auth">melde dich an</a>.
-            }
-          </p>
-        </section>
+            </p>
+          }
+        </div>
       } @else {
         <div class="ui-group">
           <app-skeleton-rows [count]="2" lead="none" />
@@ -118,122 +115,54 @@
 
       @if (session.isLoggedIn()) {
         <section class="ui-section" aria-labelledby="open-lobbies-title">
-          <h2 id="open-lobbies-title" class="ui-section-title">
-            <span>Offene Lobbys</span>
-            @if (lobbies().length) {
-              <span class="lobby-total">{{ lobbies().length }}</span>
-            }
-          </h2>
+          <h2 id="open-lobbies-title" class="ui-section-title">Offene Lobbys</h2>
 
           @if (loading() && lobbies().length === 0) {
             <div class="ui-group">
               <app-skeleton-rows [count]="2" lead="avatar" label="Lobbys werden geladen" />
             </div>
-          } @else if (lobbies().length === 0) {
+          } @else if (otherLobbies().length === 0) {
             <div class="ui-group ui-empty">
               <mat-icon aria-hidden="true">sports_esports</mat-icon>
-              <h2>Noch keine offenen Lobbys</h2>
-              <p>Eröffne den ersten Raum für deine Spielrunde.</p>
+              <p>Gerade ist keine Lobby zum Mitspielen offen.</p>
             </div>
           } @else {
-            <div class="ui-group lobby-list ui-stagger" aria-label="Offene Lobbys">
-              @for (lobby of lobbies(); track lobby.id) {
-                <article class="lobby-card">
-                  <div class="lobby-card-main">
-                    <span
-                      class="ui-avatar-initials lobby-avatar"
-                      [style.--avatar]="lobby.hostName | avatarColor"
-                      [appPlayerCard]="{ user_id: lobby.host_user_id, name: lobby.hostName }"
-                      >{{ lobby.hostName | initials }}</span
+            <ul class="ui-group ui-stagger lobby-list">
+              @for (lobby of otherLobbies(); track lobby.id) {
+                @let asked = requested().has(lobby.id);
+                <li class="lobby-card">
+                  <span
+                    class="ui-avatar-initials lobby-avatar"
+                    [style.--avatar]="lobby.hostName | avatarColor"
+                    [appPlayerCard]="{ user_id: lobby.host_user_id, name: lobby.hostName }"
+                    >{{ lobby.hostName | initials }}</span
+                  >
+                  <span class="ui-row-text">
+                    <span class="ui-row-title">{{ lobby.hostName }}</span>
+                    <span class="ui-row-sub"
+                      >{{ gameOf(lobby.game_key)?.name ?? 'Noch kein Spiel' }} ·
+                      {{ lobby.memberCount }}/{{ maxMembers }}</span
                     >
-                    <span class="ui-row-text">
-                      <span class="ui-row-title">Lobby von {{ lobby.hostName }}</span>
-                      <span class="ui-row-sub">{{
-                        requested().has(lobby.id) && myLobbyId() !== lobby.id
-                          ? 'Anfrage gesendet'
-                          : gameLabel(lobby.game_key, lobby.game_settings)
-                      }}</span>
-                    </span>
-                    <span
-                      class="lobby-member-count"
-                      [attr.aria-label]="lobby.memberCount + ' von ' + maxMembers + ' Spielern'"
-                      >{{ lobby.memberCount }}/{{ maxMembers }}</span
-                    >
-
-                    @if (myLobbyId() === lobby.id) {
-                      <div class="lobby-card-actions">
-                        <a
-                          class="ui-pill-btn lobby-button ui-stretch"
-                          [routerLink]="['/multiplayer', lobby.id]"
-                          >Öffnen</a
-                        >
-                      </div>
-                    } @else if (joiningLobbyId() !== lobby.id) {
-                      <div class="lobby-card-actions">
-                        <button
-                          class="ui-pill-btn lobby-button ui-stretch"
-                          type="button"
-                          [disabled]="busy() || isFull(lobby)"
-                          (click)="openJoin(lobby)"
-                        >
-                          @if (isFull(lobby)) {
-                            Voll
-                          } @else {
-                            Beitreten
-                          }
-                        </button>
-                      </div>
-                    }
-                  </div>
-
-                  @if (myLobbyId() !== lobby.id && joiningLobbyId() === lobby.id) {
-                    <form class="lobby-join-form ui-fade-in" (submit)="joinLobby($event, lobby)">
-                      <button
-                        class="ui-pill-btn lobby-ask"
-                        type="button"
-                        [disabled]="busy()"
-                        (click)="requestJoin(lobby)"
-                      >
-                        {{ requested().has(lobby.id) ? 'Noch einmal anfragen' : 'Host anfragen' }}
-                      </button>
-                      <label class="lobby-code-field">
-                        <span>Oder mit Lobby-Code</span>
-                        <input
-                          type="text"
-                          maxlength="6"
-                          autocomplete="off"
-                          autocapitalize="characters"
-                          spellcheck="false"
-                          placeholder="ABC234"
-                          [value]="joinCode()"
-                          (input)="onCodeInput($event)"
-                          aria-label="Lobby-Code eingeben"
-                        />
-                      </label>
-                      <div class="lobby-card-actions">
-                        <button
-                          class="ui-pill-btn ui-pill-btn--neutral"
-                          type="button"
-                          (click)="openJoin(lobby)"
-                        >
-                          Abbrechen
-                        </button>
-                        <button
-                          class="ui-pill-btn ui-pill-btn--filled lobby-button"
-                          type="submit"
-                          [disabled]="busy() || joinCode().length < 6"
-                        >
-                          Beitreten
-                        </button>
-                      </div>
-                    </form>
-                  }
-                </article>
+                  </span>
+                  <button
+                    class="ui-pill-btn ui-hit"
+                    [class.lobby-asked]="asked"
+                    type="button"
+                    [disabled]="busy() || isFull(lobby)"
+                    [attr.aria-label]="
+                      isFull(lobby)
+                        ? null
+                        : asked
+                          ? 'Angefragt, noch einmal bei ' + lobby.hostName + ' anfragen'
+                          : 'Bei ' + lobby.hostName + ' anfragen'
+                    "
+                    (click)="requestJoin(lobby)"
+                  >
+                    {{ isFull(lobby) ? 'Voll' : asked ? 'Angefragt' : 'Anfragen' }}
+                  </button>
+                </li>
               }
-            </div>
-            <p class="ui-section-footer">
-              Frag den Host, ob er dich reinlässt, oder tritt mit seinem 6-stelligen Code bei.
-            </p>
+            </ul>
           }
         </section>
       }
