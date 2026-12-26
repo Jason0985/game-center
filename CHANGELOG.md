@@ -20,6 +20,11 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.23.1 – 26. Dezember 2026
+
+- „Spiel vorschlagen“ zeigt Mitspielern jetzt dieselbe Spielauswahl wie dem Host, mit Suche,
+  Reitern und „Zuletzt gespielt“.
+
 ## 6.23 – 26. Dezember 2026
 
 - Neue Spielauswahl: Suche, Reiter nach Art und „Zuletzt gespielt“, die Spiele als Symbole.

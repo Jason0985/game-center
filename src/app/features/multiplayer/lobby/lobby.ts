@@ -301,10 +301,10 @@ export class Lobby {
     });
     inject(DestroyRef).onDestroy(() => this.headerChat.chat.set(null));
 
-    // „Zuletzt gespielt“ für die Spielauswahl des Hosts, nach jedem Spiel neu
+    // „Zuletzt gespielt“ für die Spielauswahl, nach jedem Spiel neu
     effect(() => {
       const userId = this.userId();
-      if (!userId || !this.isHost() || this.atTable()) return;
+      if (!userId || this.atTable()) return;
       void this.lobbyService.recentGames(userId).then((games) => this.recentGames.set(games));
     });
 
@@ -376,7 +376,7 @@ export class Lobby {
   openSuggestions(fromChat = false): void {
     const ref = this.bottomSheet.open<LobbySuggestSheet, LobbySuggestSheetData>(LobbySuggestSheet, {
       viewContainerRef: this.viewContainer,
-      data: { currentGame: this.lobby()?.game_key ?? null },
+      data: { lobby: this.lobby, recent: this.recentGames },
       panelClass: 'app-sheet-panel',
       backdropClass: 'app-sheet-backdrop',
       ariaLabel: 'Spiel vorschlagen',

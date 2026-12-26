@@ -16,112 +16,14 @@
 </div>
 
 @if (!settingsMode) {
-  <div class="picker">
-    <label class="ui-search">
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <input
-        type="search"
-        placeholder="Spiel suchen"
-        aria-label="Spiel suchen"
-        autocomplete="off"
-        enterkeyhint="search"
-        [value]="query()"
-        (input)="search($event)"
-      />
-    </label>
-
-    <div class="tabs" role="group" aria-label="Art des Spiels">
-      @for (option of tabs(); track option.key) {
-        <button
-          type="button"
-          class="ui-hit"
-          [attr.aria-pressed]="!query() && tab() === option.key"
-          (click)="selectTab(option.key, $event)"
-        >
-          {{ option.label }}
-        </button>
-      }
-    </div>
-
-    @for (section of sections(); track section.key) {
-      <section class="ui-fade-in" [attr.aria-label]="section.label">
-        <h3 class="label">{{ section.label }}</h3>
-        <div class="games">
-          @for (option of section.games; track option.key) {
-            <button
-              type="button"
-              class="game"
-              [class.game--dim]="mismatch(option)"
-              [attr.aria-pressed]="option.key === (pickedKey() ?? gameKey())"
-              (click)="pick(option.key)"
-            >
-              <span class="tile" [style.--tile]="option.tile">
-                <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
-              </span>
-              <span class="game-name">{{ option.name }}</span>
-            </button>
-          }
-        </div>
-      </section>
-    } @empty {
-      <p class="hint">Kein Spiel gefunden.</p>
-    }
-  </div>
-
-  @if (picked(); as current) {
-    <!-- Kurz erklärt; erst der Knopf wählt das Spiel -->
-    <section class="picked" aria-live="polite" [attr.aria-label]="current.name">
-      <div class="picked-head">
-        <span class="tile" [style.--tile]="current.tile">
-          <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon>
-        </span>
-        <span class="picked-text">
-          <strong>{{ current.name }}</strong>
-          <span
-            >{{ current.minPlayers }}–{{ current.maxPlayers }} Spieler · {{ current.tagline }}</span
-          >
-          @if (current.mismatch; as reason) {
-            <span class="picked-warn">Geht {{ reason }}.</span>
-          }
-        </span>
-      </div>
-      @if (current.rules.length) {
-        <div
-          class="picked-rules"
-          id="picked-rules"
-          [class.open]="rulesOpen()"
-          [inert]="!rulesOpen()"
-        >
-          <ul>
-            @for (rule of current.rules; track $index) {
-              <li>{{ rule }}</li>
-            }
-          </ul>
-        </div>
-      }
-      <div class="picked-actions">
-        @if (current.rules.length) {
-          <button
-            type="button"
-            class="ui-pill-btn ui-pill-btn--neutral"
-            aria-controls="picked-rules"
-            [attr.aria-expanded]="rulesOpen()"
-            (click)="rulesOpen.set(!rulesOpen())"
-          >
-            <mat-icon aria-hidden="true">menu_book</mat-icon>Regeln
-          </button>
-        }
-        <button
-          type="button"
-          class="ui-pill-btn ui-pill-btn--filled picked-play"
-          [disabled]="locked()"
-          (click)="play(current.key)"
-        >
-          {{ current.name }} {{ current.current ? 'behalten' : 'spielen' }}
-        </button>
-      </div>
-    </section>
-  }
+  <app-game-picker
+    [current]="gameKey()"
+    [currentRules]="rules()"
+    [players]="players()"
+    [recent]="data.recent()"
+    [disabled]="locked()"
+    (choose)="play($event.key)"
+  />
 }
 
 @if (settingsMode) {

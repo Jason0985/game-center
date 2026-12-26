@@ -1,19 +1,21 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, Signal } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatIconModule } from '@angular/material/icon';
 import { ToastService } from '../../../services/toast.service';
-import { GAMES, rulesOf } from '../lobby.model';
+import { LobbyDetail, rulesOf } from '../lobby.model';
+import { GamePicker } from './game-picker';
 import { LobbyChatStore } from './lobby-chat.store';
 
+// Signale: Die Lobby lädt weiter, während das Sheet offen ist
 export interface LobbySuggestSheetData {
-  currentGame: string | null;
+  lobby: Signal<LobbyDetail | null>;
+  recent: Signal<readonly string[]>;
 }
 
-// Übersicht aller Spiele für die Mitspieler: Kurzinfo, Kurzregeln zum Aufklappen und
-// „Vorschlagen“ – der Vorschlag landet als Karte im Lobby-Chat, der Host kann ihn übernehmen
+// Dieselbe Spielauswahl wie beim Host, für die Mitspieler: Der Vorschlag landet als Karte im
+// Lobby-Chat, der Host kann ihn übernehmen
 @Component({
   selector: 'app-lobby-suggest-sheet',
-  imports: [MatIconModule],
+  imports: [GamePicker],
   templateUrl: './lobby-suggest-sheet.html',
   styleUrl: './lobby-suggest-sheet.scss',
 })
@@ -22,20 +24,10 @@ export class LobbySuggestSheet {
   private readonly toast = inject(ToastService);
   readonly data = inject<LobbySuggestSheetData>(MAT_BOTTOM_SHEET_DATA);
   readonly sheet = inject(MatBottomSheetRef);
-
-  readonly games = GAMES.map((game) => ({
-    ...game,
-    meta: game.url
-      ? game.tagline
-      : `${game.minPlayers}–${game.maxPlayers} Spieler · ${game.tagline}`,
-    rules: rulesOf(game.key, null),
-  }));
-  readonly open = signal<string | null>(null);
   readonly sending = this.chat.sending;
-
-  toggle(key: string): void {
-    this.open.update((current) => (current === key ? null : key));
-  }
+  readonly rules = computed(() =>
+    rulesOf(this.data.lobby()?.game_key, this.data.lobby()?.game_settings),
+  );
 
   async suggest(game: { key: string; name: string }): Promise<void> {
     if (await this.chat.send(`Lust auf ${game.name}?`, game.key)) {
