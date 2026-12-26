@@ -211,6 +211,12 @@
         </article>
       </section>
 
+      <app-departure-reminder
+        [due]="plan.leaveHome"
+        title="Jetzt losgehen"
+        [message]="trainMessage(plan.firstTrain)"
+      />
+
       <div class="planner-toolbar">
         <p>Deine Fahrt</p>
         <span class="ui-badge">{{ transfersLabel(selectedJourney()!.transfers) }}</span>

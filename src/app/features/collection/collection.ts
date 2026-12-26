@@ -159,6 +159,15 @@ export class Collection {
       path: '/collection/arrival-planner',
     },
     {
+      title: 'Erinnerungen',
+      tile: 'var(--tile-pink)',
+      group: 'Werkzeuge',
+      category: 'Push-Nachrichten',
+      description: 'Push zur Wunschzeit aufs Handy',
+      icon: 'notifications_active',
+      path: '/collection/erinnerungen',
+    },
+    {
       title: 'Bauplaner',
       tile: 'var(--tile-green)',
       group: 'Werkzeuge',

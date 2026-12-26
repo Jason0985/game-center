@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { DepartureReminder } from './departure-reminder';
 import { ArrivalPlannerSettings, SKIP_LECTURE } from './arrival-planner.model';
 import { Lecture, RaplaService, addDays, isoDate } from './rapla.service';
 
@@ -22,7 +23,7 @@ function clock(minutes: number): string {
  */
 @Component({
   selector: 'app-arrival-planner-uni',
-  imports: [MatIconModule],
+  imports: [DepartureReminder, MatIconModule],
   templateUrl: './arrival-planner-uni.html',
   styleUrl: './arrival-planner-uni.scss',
 })
@@ -84,6 +85,15 @@ export class ArrivalPlannerUni {
       departure: { time: clock(departure), dayBefore: departure < 0 },
       arrive: clock(arrive),
     };
+  });
+
+  // Zeitpunkt der Abfahrt an dem gewählten Tag
+  readonly due = computed(() => {
+    const first = this.first();
+    if (!first) return null;
+    const { travelMinutes, trafficBufferMinutes } = this.settings();
+    const before = this.early() + travelMinutes + trafficBufferMinutes;
+    return new Date(new Date(`${first.date}T${first.start}`).getTime() - before * 60_000);
   });
 
   constructor() {

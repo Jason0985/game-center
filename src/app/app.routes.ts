@@ -121,6 +121,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'collection/erinnerungen',
+    loadComponent: () =>
+      import('./features/collection/reminders/reminders').then((module) => module.Reminders),
+  },
+  {
     path: 'collection/routen-check',
     loadComponent: () =>
       import('./features/collection/route-check/route-check').then((module) => module.RouteCheck),

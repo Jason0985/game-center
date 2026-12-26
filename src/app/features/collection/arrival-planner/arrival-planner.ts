@@ -1,5 +1,7 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { DestroyRef, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { nextDeparture } from '../reminders/reminder-time';
+import { DepartureReminder } from './departure-reminder';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -32,6 +34,7 @@ function formatClock(minutes: number): string {
 @Component({
   selector: 'app-arrival-planner',
   imports: [
+    DepartureReminder,
     ClockPicker,
     ArrivalPlannerTrain,
     ArrivalPlannerUni,
@@ -97,7 +100,17 @@ export class ArrivalPlanner {
     };
   });
 
+  // Minuten von der Abfahrt bis zur gewünschten Ankunft; ohne Datum gilt der nächste Termin
+  readonly reminder = computed(() => {
+    const { travelMinutes, trafficBufferMinutes } = this.settings();
+    return nextDeparture(this.arrivalTime(), travelMinutes + trafficBufferMinutes, this.now());
+  });
+  private readonly now = signal(new Date());
+
   constructor() {
+    const timer = setInterval(() => this.now.set(new Date()), 15_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+
     this.userState.connect(
       'arrival-planner',
       () => this.settings(),

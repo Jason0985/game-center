@@ -8,6 +8,8 @@ export type NotificationType =
   | 'system_alert'
   // Routen-Check: Stau, Sperrung oder Lage zur Check-Zeit
   | 'route_alert'
+  // Selbst gestellte Erinnerung oder „Jetzt losfahren“ (related_id = Erinnerung)
+  | 'reminder'
   // Chips für die Glücksspiele (related_id = Betrag)
   | 'chip_gift'
   | 'chip_request'

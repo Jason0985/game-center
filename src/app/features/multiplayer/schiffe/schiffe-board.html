@@ -1,0 +1,113 @@
+<div class="board" [class.placing]="placing()">
+  <app-table-decor [rim]="false" />
+
+  <ul class="seats" aria-label="Spieler">
+    @for (seat of seats(); track seat.player.seat) {
+      <li
+        class="seat"
+        [class.turn]="seat.turn"
+        [class.left]="seat.player.state === 'left'"
+        [class.winner]="seat.winner"
+        [attr.data-player]="seat.player.user_id"
+      >
+        <span class="who" [appPlayerCard]="seat.player">{{ seat.name }}</span>
+        @if (placing()) {
+          <span class="state">{{ seat.player.ready ? 'fertig' : 'stellt auf' }}</span>
+        } @else {
+          <span class="fleet" [attr.aria-label]="seat.afloat + ' von 5 Schiffen übrig'">
+            @for (ship of seat.fleet; track $index) {
+              <i [style.--n]="ship.length" [class.sunk]="ship.sunk"></i>
+            }
+          </span>
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="arena">
+    @if (placing()) {
+      <app-sea-board
+        label="Deine Schiffe"
+        [ships]="myShips()"
+        [held]="held()"
+        [bad]="bad()"
+        [active]="canPlace()"
+        (press)="grab($event)"
+        (drag)="pull($event)"
+        (release)="drop()"
+        (abort)="letGo()"
+        (choose)="turnAt($event)"
+      />
+    } @else {
+      <app-sea-board
+        class="enemy"
+        [class.idle]="!myTurn() && !finished()"
+        [label]="'Feld von ' + enemy().name"
+        [ships]="enemyShips()"
+        [sunk]="me().sunk"
+        [shots]="me().shots"
+        [hits]="me().hits"
+        [water]="water()"
+        [last]="lastMine()"
+        [aim]="aimed()"
+        [pending]="busy()"
+        [active]="myTurn()"
+        (press)="aimAt($event)"
+        (drag)="aimAt($event)"
+        (release)="fire($event)"
+        (abort)="aimed.set(null)"
+        (choose)="shootAt($event)"
+      />
+    }
+  </div>
+
+  <div class="panel">
+    <div class="info">
+      <div class="text" role="status">
+        <strong class="headline">
+          @if (finished() && game().winner_seat !== null) {
+            <span class="material-symbols-rounded trophy" aria-hidden="true">trophy</span>
+          }
+          {{ headline() }}
+        </strong>
+        <p>{{ detail() }}</p>
+      </div>
+      @if (!placing()) {
+        <figure class="own">
+          <app-sea-board
+            [label]="playing() ? 'Dein Feld' : 'Feld von ' + me().name"
+            [ships]="myShips()"
+            [sunk]="enemy().sunk"
+            [shots]="enemy().shots"
+            [hits]="enemy().hits"
+            [water]="myWater()"
+            [last]="lastEnemy()"
+          />
+          <figcaption>{{ playing() ? 'Dein Feld' : me().name }}</figcaption>
+        </figure>
+      }
+    </div>
+
+    @if (canPlace()) {
+      <div class="actions">
+        <button type="button" class="secondary" [disabled]="busy()" (click)="shuffle()">
+          <span class="material-symbols-rounded" aria-hidden="true">autorenew</span>
+          Zufällig
+        </button>
+        <button type="button" class="primary" [disabled]="busy()" (click)="place.emit(draft())">
+          <span class="material-symbols-rounded" aria-hidden="true">check</span>
+          Fertig
+        </button>
+      </div>
+    } @else if (finished()) {
+      @if (isHost()) {
+        <button type="button" class="primary" [disabled]="busy()" (click)="backToLobby.emit()">
+          <span class="material-symbols-rounded" aria-hidden="true">meeting_room</span>
+          Zurück zur Warte-Lobby
+        </button>
+      } @else {
+        <p class="wait">Der Host entscheidet, wie es weitergeht.</p>
+      }
+    }
+  </div>
+</div>

@@ -96,6 +96,7 @@ export class Stats {
     if (result.game_key === 'nimm-6') return bullsLabel(result.score);
     // Mensch ärgere dich nicht: Figuren im Ziel
     if (result.game_key === 'mensch') return `${result.score}/4 im Ziel`;
+    if (result.game_key === 'schiffe') return `${result.score}/5 versenkt`;
     // Werwölfe: überlebt oder nicht
     if (result.game_key === 'werwolf') return result.score ? 'überlebt' : 'gestorben';
     return `${result.score} P.`;

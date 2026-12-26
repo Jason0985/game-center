@@ -49,6 +49,7 @@ const HELP_TOPICS: HelpTopic[] = [
     sub: 'Routen-Check, F1-Strategie, Paddle Tabelle und mehr',
     points: [
       'Alle Spiele und Helfer an einem Ort, nach Bereichen sortiert und durchsuchbar.',
+      'Erinnerungen schickt dir eine Push-Nachricht zur Wunschzeit; der Ankunftsplaner meldet sich, wenn du losmusst.',
       'Routen-Check meldet Stau, Baustellen und Sperrungen auf deinen Strecken.',
       'Mit Konto liegen Paddle Tabelle, Tischtennis, Imposter lokal und Ankunftsplaner in der Cloud – auf jedem Gerät gleich.',
     ],

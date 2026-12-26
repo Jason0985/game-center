@@ -24,6 +24,16 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.27 – 26. Dezember 2026
+
+- Neues Spiel für zwei: Schiffe versenken. Schiffe durch Ziehen aufstellen und durch Antippen
+  drehen, dann abwechselnd schießen. Wer trifft, darf nochmal.
+- Neues Werkzeug „Erinnerungen“ in der Sammlung: Schreib dir selbst eine Push-Nachricht und stell
+  ein, wann sie auf dein Handy kommt.
+- Ankunftsplaner: Ein Schalter unter dem Zeitplan schickt dir eine Push-Nachricht, wenn du
+  losmusst – mit Auto, Zug und zur Uni.
+- Datenbank: Tabellen und Funktionen für Erinnerungen und Schiffe versenken, minütlicher Cron-Job.
+
 ## 6.26.1 – 26. Dezember 2026
 
 - Handy quer: Am Ende einer Runde stehen Ergebnis und Knöpfe links, die Rangliste rechts. „Nächste

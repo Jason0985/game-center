@@ -68,6 +68,12 @@ const PUSH_TYPES: { type: PushType; title: string; sub: string; tile: string }[]
     sub: 'Stau, Sperrungen und Lage auf deinen Strecken',
     tile: 'var(--tile-teal)',
   },
+  {
+    type: 'reminder',
+    title: 'Erinnerungen',
+    sub: 'Selbst gestellt oder „Jetzt losfahren“',
+    tile: 'var(--tile-pink)',
+  },
 ];
 
 @Component({

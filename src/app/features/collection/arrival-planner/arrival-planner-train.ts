@@ -16,6 +16,7 @@ import {
   transferMinutes,
 } from './arrival-planner-train.model';
 import { TrainConnectionsService, TrainResult } from './train-connections.service';
+import { DepartureReminder } from './departure-reminder';
 import { UserStateService } from '../../../services/user-state.service';
 import { ClockPicker } from '../../../ui/clock-picker';
 
@@ -124,7 +125,7 @@ interface SearchedRequest {
 
 @Component({
   selector: 'app-arrival-planner-train',
-  imports: [ClockPicker, MatDialogModule, MatIconModule],
+  imports: [ClockPicker, DepartureReminder, MatDialogModule, MatIconModule],
   templateUrl: './arrival-planner-train.html',
   styleUrl: './arrival-planner-train.scss',
 })
@@ -327,6 +328,14 @@ export class ArrivalPlannerTrain {
   targetLabel(): string {
     const target = this.request()?.target;
     return target ? `${weekdayFormat.format(target)}, ${this.formatTime(target)} Uhr` : '';
+  }
+
+  // Text der Push-Nachricht zum Losgehen
+  trainMessage(train: TrainLeg | null): string {
+    if (!train) return `Damit du um ${this.formatTime(this.request()!.target)} Uhr da bist.`;
+    const track = train.from.track ? `, Gleis ${train.from.track}` : '';
+    const text = `${train.line ?? 'Dein Zug'} fährt um ${this.formatTime(train.from.time)} ab ${train.from.name}${track}.`;
+    return text.slice(0, 300);
   }
 
   delay(stop: TrainStopTime): number {

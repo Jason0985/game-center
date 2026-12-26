@@ -1,0 +1,375 @@
+// Hochkant: Spieler, großes Feld, Bedienfeld mit dem eigenen kleinen Feld. Quer: großes Feld
+// links, Spieler und Bedienfeld als Leiste rechts (Aufteilung wie bei Mensch ärgere dich nicht).
+:host {
+  display: grid;
+  min-height: 0;
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template:
+    'seats' auto
+    'arena' minmax(0, 1fr)
+    'panel' auto
+    / minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--table-center), var(--table-edge));
+}
+
+.seats {
+  grid-area: seats;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 10px 4px;
+  list-style: none;
+}
+
+.seat {
+  display: flex;
+  flex: 0 1 220px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 0.2s;
+}
+
+.seat.turn {
+  border-color: var(--color-primary-light);
+}
+
+.seat.winner {
+  border-color: var(--table-gold);
+}
+
+.seat.left {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+// Fünf Schiffe als Striche in ihrer Länge; versenkte sind blass
+.fleet {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.fleet i {
+  width: calc(var(--n) * 3px + 2px);
+  height: 7px;
+  border-radius: 3px;
+  background: var(--color-primary-light);
+  transition: opacity 0.3s;
+}
+
+.fleet i.sunk {
+  background: var(--color-text-muted);
+  opacity: 0.3;
+}
+
+.arena {
+  grid-area: arena;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 4px 10px 10px;
+  container-type: size;
+}
+
+.arena app-sea-board {
+  width: min(100cqw, 100cqh);
+  transition: opacity 0.25s;
+}
+
+.enemy.idle {
+  opacity: 0.72;
+}
+
+.panel {
+  grid-area: panel;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px calc(var(--bottom-nav-space) - 12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border-subtle);
+  border-radius: 22px 22px 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.headline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.text p,
+.wait {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.trophy {
+  color: var(--table-gold);
+  font-size: 28px;
+  font-variation-settings: 'FILL' 1;
+}
+
+.own {
+  flex: none;
+  // Rand für die Beschriftung des Felds in der Farbe des Meers
+  width: clamp(120px, 21dvh, 190px);
+  margin: 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: #0f4a6e;
+}
+
+.own figcaption {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: scale 0.3s var(--ease-spring);
+}
+
+.secondary {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+:is(.primary, .secondary):active:not(:disabled) {
+  scale: 0.96;
+  transition-duration: 90ms;
+}
+
+:is(.primary, .secondary):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+// Niedrige Handys: das Feld zum Schießen geht vor
+@media (max-height: 700px) and (orientation: portrait) {
+  .own {
+    width: 104px;
+  }
+
+  .own figcaption {
+    display: none;
+  }
+
+  .panel {
+    gap: 8px;
+    padding-top: 8px;
+  }
+}
+
+@media (min-width: 600px) and (orientation: portrait) {
+  .arena {
+    padding: 18px;
+  }
+
+  .own {
+    width: 220px;
+  }
+
+  .info,
+  .actions,
+  .primary {
+    max-width: 560px;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  :host {
+    --nav: calc(var(--bottom-nav-space) - 12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .board {
+    grid-template:
+      'arena .' minmax(0, 1fr)
+      'arena seats' auto
+      'arena panel' auto
+      'arena .' minmax(0, 1fr)
+      / minmax(0, calc(100dvh - 56px - var(--nav))) clamp(280px, 30vw, 380px);
+    justify-content: center;
+    column-gap: 16px;
+    padding: 0 16px var(--nav);
+  }
+
+  .arena {
+    padding: 14px;
+  }
+
+  .seats {
+    flex-direction: column;
+    padding: 0 0 12px;
+  }
+
+  .seat {
+    flex: none;
+  }
+
+  .panel {
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .text {
+    flex: none;
+  }
+
+  // Zwei Zeilen Platz, damit das Feld darunter nicht springt
+  .board:not(.placing) .text {
+    min-height: 66px;
+  }
+
+  .headline {
+    justify-content: center;
+  }
+
+  .own {
+    box-sizing: border-box;
+    width: min(100%, 100dvh - var(--nav) - 370px);
+  }
+}
+
+// Handy quer: wenig Höhe, Text neben dem kleinen Feld
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .board {
+    grid-template-columns: minmax(0, calc(100dvh - 56px - var(--nav))) clamp(300px, 40vw, 380px);
+  }
+
+  .arena {
+    padding: 6px;
+  }
+
+  .seats {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  .seat {
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+
+  .panel {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .info {
+    flex-direction: row;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .text,
+  .board:not(.placing) .text {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .trophy {
+    display: none;
+  }
+
+  .headline {
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+
+  .own {
+    width: clamp(110px, 36dvh, 170px);
+  }
+
+  .primary,
+  .secondary {
+    min-height: 44px;
+  }
+}
