@@ -1,0 +1,127 @@
+// Handy quer (Layout „flach“): Platte über die ganze Fläche, Mitspieler oben in einer Reihe
+// (flatSpots in table.model.ts), eigene Hand unten auf dem Tisch, Namensschild links daneben.
+:host([data-layout='flach']) {
+  --area-top: 0px;
+  --table-fill-w: 100%;
+  --table-fill-h: 100%;
+  --table-radius: 48px;
+  --felt-y: 50%;
+  --rim: 6px;
+  --mark-size: 120px;
+  --mark-y: 50%;
+  --pile-w: 42px;
+  --pile-h: 60px;
+  --tc-w: 46px;
+  --tc-h: 66px;
+  --gap: 18px;
+  --trump: 30px;
+  --pile-label: 11px;
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+
+  .opp {
+    --w: 128px;
+    --ring: 36px;
+    --avatar: 31px;
+    --name-size: 12px;
+    --gap: 6px;
+    --info-gap: 2px;
+    --hand-size: 11px;
+    --back-w: 9px;
+    --back-h: 12px;
+    --label-size: 10px;
+  }
+
+  // Die Anzahl steht schon im Schild, der Fächer darunter läge auf der Mitte
+  .opp ::ng-deep .fan {
+    display: none;
+  }
+
+  .own-row {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 4;
+    min-height: 0;
+    transform: translateX(-50%);
+  }
+
+  .own-pill {
+    top: auto;
+    bottom: 26px;
+    left: 14px;
+    transform: none;
+    --ring: 34px;
+    --avatar: 29px;
+    --avatar-font: 14px;
+    --name-size: 13px;
+    --you-size: 11px;
+  }
+
+  .hand-scroll {
+    padding-bottom: 10px;
+  }
+
+  .trump {
+    top: 46%;
+    right: 14px;
+    transform: translateY(-50%);
+  }
+
+  // Bis zu 6 Angriffe nebeneinander statt in zwei Reihen
+  .battle {
+    width: calc(var(--tc-w) * 1.32 * 6 + 42px);
+  }
+
+  .battle-rows {
+    justify-content: center;
+  }
+
+  .help {
+    position: absolute;
+    bottom: calc(100% - 8px);
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .actions {
+    top: auto;
+    right: auto;
+    bottom: 26px;
+    left: calc(100% + 12px);
+    flex-direction: column;
+  }
+}
+
+// Schmale Handys: ohne „(du)“, sonst reicht das eigene Schild bis unter die Hand
+@media (max-width: 760px) {
+  :host([data-layout='flach']) {
+    .own-pill ::ng-deep .you {
+      display: none;
+    }
+
+    .center {
+      --tc-w: 41px;
+      --tc-h: 59px;
+      gap: 10px;
+    }
+
+    .trump {
+      --trump: 22px;
+      padding: 5px;
+    }
+
+    .action {
+      min-width: 88px;
+      max-width: 104px;
+      padding: 0 8px;
+      font-size: 14px;
+      line-height: 1.15;
+    }
+  }
+}

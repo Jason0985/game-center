@@ -36,16 +36,6 @@
   gap: 12px;
 }
 
-.wheel-small {
-  flex: none;
-  width: clamp(96px, 14vh, 140px);
-  transition: opacity 280ms var(--ease-ios);
-}
-
-.wheel-small.hidden {
-  opacity: 0;
-}
-
 .top-info {
   display: flex;
   flex: 1;
@@ -802,13 +792,9 @@
 }
 
 // ---- Bildschirmgrößen ------------------------------------------------------
-// Handy: kein kleiner Kessel – er erscheint nur beim Drehen groß in der Mitte. Der Platz
-// gehört den Mitspielern: bis 3 nebeneinander, ab 4 kompakt im Raster, alle ohne Wischen.
-@media (max-width: 599px) and (orientation: portrait) {
-  .wheel-small {
-    display: none;
-  }
-
+// Der Kessel erscheint nur beim Drehen groß in der Mitte. Handy und quer: Mitspieler bis 3 nebeneinander, ab 4 kompakt im Raster, alle ohne Wischen.
+@media (max-width: 599px) and (orientation: portrait),
+  (min-width: 640px) and (orientation: landscape) {
   .seats li {
     flex: 1;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -866,13 +852,6 @@
   }
 }
 
-// Handy quer: ebenfalls ohne kleinen Kessel
-@media (orientation: landscape) and (max-height: 520px) {
-  .wheel-small {
-    display: none;
-  }
-}
-
 // Kleines Handy: Chips und Abstände kompakter, damit das Tableau Platz hat
 @media (max-height: 700px) and (orientation: portrait) {
   :host {
@@ -892,7 +871,7 @@
   }
 }
 
-// Quer: Tableau links über die volle Höhe, Kessel und Bedienfeld rechts
+// Quer: Tableau links über die volle Höhe, Mitspieler und Bedienfeld rechts
 @media (orientation: landscape) and (min-width: 640px) {
   :host {
     display: grid;
@@ -931,7 +910,7 @@
   :host {
     --row-min: 16px;
     --felt-pad: 7px;
-    --chip: 44px;
+    --chip: 40px;
     --sheet-gap: 6px;
     gap: 6px 12px;
     padding-top: 4px;
@@ -943,6 +922,38 @@
 
   .go {
     font-size: 14px;
+  }
+}
+
+// Schmales Handy quer: ab 4 Spielern reicht die Breite sonst nicht für die Guthaben
+@media (orientation: landscape) and (max-width: 999px) and (max-height: 520px) {
+  .seats.dense li {
+    column-gap: 4px;
+    padding: 4px;
+    font-size: 11px;
+  }
+
+  .seats.dense .dot {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+}
+
+// iPad hoch, Laptop: mehr Platz, also größeres Tableau
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  :host {
+    --row-max: 58px;
+    max-width: 700px;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 640px) and (orientation: landscape) {
+  :host {
+    --row-max: 56px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    max-width: 1160px;
+    column-gap: 24px;
   }
 }
 

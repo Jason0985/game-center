@@ -198,7 +198,7 @@
     [turn]="view.turn"
     [hit]="view.hit"
     [laid]="view.laid"
-    [long]="layout() === 'laptop'"
+    [long]="layout() === 'laptop' && g.seat_count < 7"
     [style.left.%]="layout() === 'phone' ? null : view.x"
     [style.top.%]="layout() === 'phone' ? null : view.y"
   ></div>

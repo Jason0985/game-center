@@ -3,7 +3,7 @@
 // die Sortierung der Hand und die Meldungen bei einem falschen Zug brauchen.
 
 import { cardName as bjCardName, suitOf } from '../blackjack/blackjack.model';
-import { cardCount, TableLayout } from '../table/table.model';
+import { cardCount, FlatLayout } from '../table/table.model';
 
 export type DurakSuit = 'S' | 'H' | 'D' | 'C';
 // Wert + Farbe wie bei Blackjack: '6H', '10S', 'QD', 'AC'
@@ -442,13 +442,14 @@ export function rankPlayers(players: readonly DurakPlayer[]): DurakRankedPlayer[
 
 // Handkarten im Bogen (wie bei Uno, Karten etwas schmaler)
 export const HAND_SPEC: Record<
-  TableLayout,
+  FlatLayout,
   { w: number; h: number; max: number; deg: number; sag: number; lift: number }
 > = {
   phone: { w: 56, h: 80, max: 300, deg: 6, sag: 14, lift: 12 },
   hoch: { w: 74, h: 106, max: 620, deg: 5, sag: 18, lift: 18 },
   quer: { w: 68, h: 98, max: 900, deg: 5, sag: 16, lift: 16 },
   laptop: { w: 80, h: 116, max: 900, deg: 5, sag: 20, lift: 18 },
+  flach: { w: 50, h: 72, max: 380, deg: 3, sag: 8, lift: 8 },
 };
 
 const MAX_ARC_DEG = 44;
@@ -457,7 +458,7 @@ const CARD_GAP = 6;
 
 export function handLayout(
   count: number,
-  layout: TableLayout,
+  layout: FlatLayout,
 ): { step: number; deg: number; scroll: boolean } {
   const { w, max, deg } = HAND_SPEC[layout];
   if (count <= 1) return { step: w, deg: 0, scroll: false };
@@ -471,11 +472,12 @@ export function handLayout(
 
 // Mitte der Platte (Zeiger-Ring) je Layout, in Design-Pixeln wie ARC_TABLES
 export const DURAK_CENTER: Record<
-  TableLayout,
+  FlatLayout,
   { x: number; y: number; r: number; meX: number; meY: number; before: number }
 > = {
   phone: { x: 189, y: 434, r: 0, meX: 189, meY: 567, before: 30 },
   hoch: { x: 394, y: 630, r: 0, meX: 394, meY: 826, before: 80 },
   quer: { x: 570, y: 270, r: 0, meX: 570, meY: 528, before: 60 },
   laptop: { x: 610, y: 300, r: 0, meX: 610, meY: 562, before: 70 },
+  flach: { x: 50, y: 44, r: 0, meX: 50, meY: 90, before: 0 },
 };

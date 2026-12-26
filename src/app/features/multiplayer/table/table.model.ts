@@ -1,4 +1,4 @@
-import { inject, Signal } from '@angular/core';
+import { computed, inject, Signal } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -9,6 +9,10 @@ import { map } from 'rxjs';
 // Spieltisch: vier Layouts (Handy, iPad hoch, iPad quer, Laptop). Maße in Design-Pixeln
 // der Tischplatte; die Anzeige rechnet sie in Prozent der Platte um.
 export type TableLayout = 'phone' | 'hoch' | 'quer' | 'laptop';
+// flach: Handy quer mit eigenem Tisch (Blackjack, Uno, Durak); die übrigen Spiele bleiben bei
+// „phone“ und ordnen es dann per CSS nebeneinander an
+export type FlatLayout = TableLayout | 'flach';
+export const FLAT_QUERY = '(orientation: landscape) and (max-height: 520px)';
 
 export interface TableGeometry {
   w: number;
@@ -46,20 +50,39 @@ const QUERIES = {
   hoch: '(min-width: 600px) and (orientation: portrait)',
 } as const;
 
+// Handy quer. Nur im Injection Context (Feld-Initialisierer einer Komponente)
+export function injectFlat(): Signal<boolean> {
+  return toSignal(
+    inject(BreakpointObserver)
+      .observe(FLAT_QUERY)
+      .pipe(map((state) => state.matches)),
+    { requireSync: true },
+  );
+}
+
+// Wie injectTableLayout, am Handy quer aber „flach“
+export function injectFlatLayout(): Signal<FlatLayout> {
+  const flat = injectFlat();
+  const layout = injectTableLayout();
+  return computed(() => (flat() ? 'flach' : layout()));
+}
+
 // Nur im Injection Context (Feld-Initialisierer einer Komponente)
 export function injectTableLayout(): Signal<TableLayout> {
   return toSignal(
     inject(BreakpointObserver)
-      .observe(Object.values(QUERIES))
+      .observe([FLAT_QUERY, ...Object.values(QUERIES)])
       .pipe(
         map((state): TableLayout =>
-          state.breakpoints[QUERIES.laptop]
-            ? 'laptop'
-            : state.breakpoints[QUERIES.quer]
-              ? 'quer'
-              : state.breakpoints[QUERIES.hoch]
-                ? 'hoch'
-                : 'phone',
+          state.breakpoints[FLAT_QUERY]
+            ? 'phone'
+            : state.breakpoints[QUERIES.laptop]
+              ? 'laptop'
+              : state.breakpoints[QUERIES.quer]
+                ? 'quer'
+                : state.breakpoints[QUERIES.hoch]
+                  ? 'hoch'
+                  : 'phone',
         ),
       ),
     { requireSync: true },
@@ -108,7 +131,7 @@ export function arcSpots(table: TableGeometry, count: number, gap: number | null
 // Tischgeometrie der Bogen-Tische (Skip-Bo, Uno; Design-Pixel der Platte). Laptop: voller
 // Kreis, Plätze weiter innen als bei Flip 7 und immer 28 % Lücke um mich (Platz für die Auslage)
 export const ARC_TABLES: Record<
-  TableLayout,
+  FlatLayout,
   TableGeometry & { gap: number | null; top: number | null }
 > = {
   phone: {
@@ -148,11 +171,25 @@ export const ARC_TABLES: Record<
     gap: 0.28,
     top: null,
   },
+  // Platte füllt den Bildschirm, Maße in Prozent; Plätze aus FLAT_SPOTS
+  flach: { w: 100, h: 100, cx: 50, cy: 50, a: 0, b: 0, from: 0, to: 0, gap: null, top: null },
 };
+
+// Handy quer: Mitspieler in einer Reihe oben, ab 6 sitzt links und rechts je einer an der Seite
+function flatSpots(count: number): SeatSpot[] {
+  const top = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      x: n < 4 ? (100 * (i + 1)) / (n + 1) : 10 + (80 * i) / (n - 1),
+      y: 14,
+    }));
+  if (count < 6) return top(count);
+  return [{ x: 10, y: 42 }, ...top(count - 2), { x: 90, y: 42 }];
+}
 
 // top: so tief liegt ein Schild mindestens, damit es nicht über die Kopfzeile ragt (am Scheitel
 // des Bogens, z. B. der einzige Gegner bei 2 Spielern)
-export function seatSpots(layout: TableLayout, count: number): SeatSpot[] {
+export function seatSpots(layout: FlatLayout, count: number): SeatSpot[] {
+  if (layout === 'flach') return flatSpots(count);
   const table = ARC_TABLES[layout];
   const spots = arcSpots(table, count, table.gap);
   const top = table.top;

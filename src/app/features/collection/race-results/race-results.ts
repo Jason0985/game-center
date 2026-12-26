@@ -190,6 +190,14 @@ export class RaceResults implements OnDestroy {
     );
   }
 
+  // Zeile unter dem Fahrer, solange die Felder zugeklappt sind
+  summaryOf(row: ResultRow): string {
+    const parts = [row.teamName, row.time];
+    if (row.penaltySeconds) parts.push(`+${row.penaltySeconds} s Strafe`);
+    if (row.points !== null) parts.push(`${row.points} ${row.points === 1 ? 'Punkt' : 'Punkte'}`);
+    return parts.filter(Boolean).join(' · ') || 'Angaben ergänzen';
+  }
+
   addRow(): void {
     const position = Math.max(0, ...this.rows().map((row) => row.position ?? 0)) + 1;
     this.rows.update((rows) => [

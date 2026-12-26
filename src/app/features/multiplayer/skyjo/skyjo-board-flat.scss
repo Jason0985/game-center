@@ -1,0 +1,59 @@
+// Handy quer: links Mitspieler und Stapel, rechts das eigene Raster über die volle Höhe.
+@media (orientation: landscape) and (max-height: 520px) {
+  :host([data-layout='phone']) {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 0 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .phone {
+    justify-content: space-evenly;
+    padding: 4px 0;
+  }
+
+  .opps {
+    justify-content: center;
+  }
+
+  // Ab 5 Spielern zwei Reihen statt Wischen
+  :host([data-layout='phone'][data-size='s']) {
+    --pile-w: 42px;
+    --mini-w: 12px;
+  }
+
+  :host([data-layout='phone'][data-size='s']) .opps {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  :host([data-layout='phone'][data-size='s']) .opp {
+    flex: 0 0 calc(25% - 5px);
+    min-width: 0;
+    --plate-pad: 4px;
+  }
+
+  :host([data-layout='phone']) .mine {
+    margin-top: 40px;
+    padding: 10px 12px;
+  }
+
+  // Volle Fläche statt Leiste am unteren Rand
+  :host([data-layout='phone']) .mine::before {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  :host([data-layout='phone']) .mine.is-turn::before {
+    border: 2.5px solid var(--table-turn);
+  }
+
+  :host([data-layout='phone']) .my-grid {
+    --cell-gap: 6px;
+    --cell-w: clamp(32px, min(calc((100cqw - 18px) / 4), calc((100cqh - 62px) / 4.26)), 62px);
+  }
+}

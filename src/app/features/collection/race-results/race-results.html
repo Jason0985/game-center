@@ -175,62 +175,80 @@
               <mat-icon aria-hidden="true">delete_outline</mat-icon>
             </button>
           </div>
-          <div class="result-row-details">
-            <label class="field field--wide">
-              <span>Team</span>
-              <input
-                list="race-results-teams"
-                [value]="row.teamName"
-                (input)="updateRowText(row.id, 'teamName', $event)"
-              />
-            </label>
-            <label class="field">
-              <span>Zeit / Abstand</span>
-              <input
-                placeholder="+5.123"
-                [value]="row.time"
-                (input)="updateRowText(row.id, 'time', $event)"
-              />
-            </label>
-            <label class="field">
-              <span>Beste Runde</span>
-              <input
-                placeholder="1:38.198"
-                [value]="row.bestLap"
-                (input)="updateRowText(row.id, 'bestLap', $event)"
-              />
-            </label>
-            @if (meta().sessionType === 'Race') {
-              <label class="field">
-                <span>Status</span>
-                <select (change)="updateRowText(row.id, 'status', $event)">
-                  @for (status of statuses; track status) {
-                    <option [value]="status" [selected]="row.status === status">
-                      {{ status }}
-                    </option>
-                  }
-                </select>
-              </label>
-              <label class="field">
-                <span>Start</span>
+          <!-- Zugeklappt: 20 Fahrer bleiben überschaubar; von Hand angelegte sind gleich offen -->
+          <details class="result-details" [open]="!row.driverName && !row.teamName">
+            <summary>
+              <span class="result-summary">{{ summaryOf(row) }}</span>
+              <mat-icon aria-hidden="true">expand_more</mat-icon>
+            </summary>
+            <div class="result-row-details">
+              <label class="field field--wide">
+                <span>Team</span>
                 <input
-                  type="number"
-                  min="1"
-                  [value]="row.gridPosition ?? ''"
-                  (input)="updateRowNumber(row.id, 'gridPosition', $event)"
+                  list="race-results-teams"
+                  [value]="row.teamName"
+                  (input)="updateRowText(row.id, 'teamName', $event)"
                 />
               </label>
-            }
-            <label class="field">
-              <span>Punkte</span>
-              <input
-                type="number"
-                min="0"
-                [value]="row.points ?? ''"
-                (input)="updateRowNumber(row.id, 'points', $event)"
-              />
-            </label>
-          </div>
+              <label class="field">
+                <span>Zeit / Abstand</span>
+                <input
+                  placeholder="+5.123"
+                  [value]="row.time"
+                  (input)="updateRowText(row.id, 'time', $event)"
+                />
+              </label>
+              <label class="field">
+                <span>Beste Runde</span>
+                <input
+                  placeholder="1:38.198"
+                  [value]="row.bestLap"
+                  (input)="updateRowText(row.id, 'bestLap', $event)"
+                />
+              </label>
+              @if (meta().sessionType === 'Race') {
+                <label class="field">
+                  <span>Status</span>
+                  <select (change)="updateRowText(row.id, 'status', $event)">
+                    @for (status of statuses; track status) {
+                      <option [value]="status" [selected]="row.status === status">
+                        {{ status }}
+                      </option>
+                    }
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Start</span>
+                  <input
+                    type="number"
+                    min="1"
+                    [value]="row.gridPosition ?? ''"
+                    (input)="updateRowNumber(row.id, 'gridPosition', $event)"
+                  />
+                </label>
+              }
+              @if (meta().sessionType === 'Race') {
+                <label class="field">
+                  <span>Strafe (Sek.)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="row.penaltySeconds ?? ''"
+                    (input)="updateRowNumber(row.id, 'penaltySeconds', $event)"
+                  />
+                </label>
+              }
+              <label class="field">
+                <span>Punkte</span>
+                <input
+                  type="number"
+                  min="0"
+                  [value]="row.points ?? ''"
+                  (input)="updateRowNumber(row.id, 'points', $event)"
+                />
+              </label>
+            </div>
+          </details>
         </article>
       } @empty {
         <p class="empty-state ui-muted">

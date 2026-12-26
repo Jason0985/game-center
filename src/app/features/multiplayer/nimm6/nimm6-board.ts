@@ -78,7 +78,7 @@ const ROWS_TOP: Record<'hoch' | 'quer' | 'laptop', number> = { hoch: 37, quer: 1
   selector: 'app-nimm6-board',
   imports: [NgTemplateOutlet, TableTop, Nimm6CardView, Nimm6Seat],
   templateUrl: './nimm6-board.html',
-  styleUrls: ['./nimm6-board.scss', './nimm6-board-own.scss'],
+  styleUrls: ['./nimm6-board.scss', './nimm6-board-own.scss', './nimm6-board-flat.scss'],
   host: {
     '[attr.data-layout]': 'layout()',
     '[attr.data-size]': 'sizeClass()',

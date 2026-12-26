@@ -1,0 +1,42 @@
+// Handy quer: Tisch links über die volle Höhe, das eigene Feld rechts.
+@media (orientation: landscape) and (max-height: 520px) {
+  :host([data-layout='phone']) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(44vw, 380px);
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 4px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    --area-top: 0px;
+    --table-fill-w: 100%;
+    --table-fill-h: 100%;
+    --table-radius: 48px;
+    --rim: 6px;
+    --s: 1;
+    --fan-k: 1;
+    --center-y: 50%;
+    --center-gap: 10px;
+    --mark-size: 130px;
+    --mark-y: 60%;
+    --slot-w: min(44px, calc((min(44vw, 380px) - 62px) / 7));
+    --slot-h: calc(var(--slot-w) * 1.41);
+  }
+
+  :host([data-layout='phone']) .sheet {
+    align-self: center;
+    margin: 32px 0 0;
+    padding: 14px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  :host([data-layout='phone']) .sheet.is-turn {
+    border: 2.5px solid var(--table-turn);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+  :host([data-layout='phone']) {
+    --s: 0.86;
+    --fan-gap: 3px;
+  }
+}

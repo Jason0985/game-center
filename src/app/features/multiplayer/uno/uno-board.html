@@ -129,7 +129,7 @@
   }
 
   <!-- Laptop: Hand liegt auf dem Tisch, das Namensschild darunter -->
-  @if (layout() === 'laptop' && me(); as m) {
+  @if (onTable() && me(); as m) {
     <div class="own-row">
       <ng-container *ngTemplateOutlet="ownTpl" />
     </div>
@@ -146,7 +146,7 @@
   }
 </div>
 
-@if (layout() !== 'laptop' && me(); as m) {
+@if (!onTable() && me(); as m) {
   <section class="mine" [class.is-turn]="myTurn()" aria-label="Dein Platz">
     <div
       appUnoSeat

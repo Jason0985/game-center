@@ -77,7 +77,7 @@
   } @else if (message(); as text) {
     <p class="message" role="alert">{{ text }}</p>
   }
-  @if (layout() !== 'laptop') {
+  @if (!onTable()) {
     <ng-container *ngTemplateOutlet="helpTpl" />
   }
 
@@ -98,7 +98,7 @@
     ></div>
   }
 
-  @if (layout() === 'laptop' && me(); as m) {
+  @if (onTable() && me(); as m) {
     <div class="own-row">
       <ng-container *ngTemplateOutlet="ownTpl" />
     </div>
@@ -114,7 +114,7 @@
   }
 </div>
 
-@if (layout() !== 'laptop' && me(); as m) {
+@if (!onTable() && me(); as m) {
   <section class="mine" [class.is-turn]="myTurn()" aria-label="Dein Platz">
     <div
       appDurakSeat
@@ -161,7 +161,7 @@
 <!-- Eigene Hand im Fächer, darüber Hilfetext und die Knöpfe Aufnehmen bzw. Fertig -->
 <ng-template #ownTpl>
   @let h = hand();
-  @if (layout() === 'laptop') {
+  @if (onTable()) {
     <ng-container *ngTemplateOutlet="helpTpl" />
   }
   <div class="actions">

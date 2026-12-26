@@ -1,0 +1,79 @@
+// Handy quer: links die Reihen über die volle Höhe, rechts Mitspieler, Hinweis und Hand.
+@media (orientation: landscape) and (max-height: 520px) {
+  :host([data-layout='phone']) {
+    display: grid;
+    grid-template:
+      'felt opps' auto
+      'felt status' auto
+      'felt mine' minmax(0, 1fr)
+      / auto minmax(0, 1fr);
+    gap: 6px 14px;
+    box-sizing: border-box;
+    padding: 4px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    --row-w: min(calc((100dvh - 156px) / 5.68), calc((50vw - 80px) / 6));
+    --hand-w: 48px;
+    --hand-step: min(44px, calc((50vw - 90px) / 9));
+  }
+
+  .phone {
+    display: contents;
+  }
+
+  .felt {
+    grid-area: felt;
+    align-self: center;
+  }
+
+  .opps {
+    grid-area: opps;
+    justify-content: space-evenly;
+    padding-top: 8px;
+  }
+
+  .status-row {
+    grid-area: status;
+    min-width: 0;
+  }
+
+  :host([data-layout='phone']) .mine {
+    grid-area: mine;
+    justify-content: flex-end;
+    min-height: 0;
+    padding: 6px 0 0;
+    overflow-y: auto;
+  }
+
+  :host([data-layout='phone']) .mine::before {
+    content: none;
+  }
+
+  .lay {
+    height: 44px;
+  }
+
+  // Reihe wählen, Reihe genommen: flacher, damit alles sichtbar bleibt
+  .take,
+  .taken,
+  .take-side {
+    gap: 8px;
+  }
+
+  .take,
+  .taken {
+    padding: 10px 12px;
+    border-radius: 16px;
+  }
+
+  .take-card {
+    --card-w: 44px;
+  }
+
+  .take-title {
+    font-size: 16px;
+  }
+
+  .take-summary,
+  .taken-foot {
+    padding: 7px 12px;
+  }
+}

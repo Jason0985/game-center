@@ -97,3 +97,20 @@ describe('sizeClass', () => {
     expect([2, 3, 4, 5, 6].map(sizeClass)).toEqual(['l', 'l', 'm', 's', 's']);
   });
 });
+
+describe('seatSpots im Querformat am Handy', () => {
+  it('keeps every seat on the table and apart from its neighbours', () => {
+    for (let count = 1; count <= 7; count++) {
+      const spots = seatSpots('flach', count);
+      expect(spots).toHaveLength(count);
+      expect(spots.every(({ x, y }) => x >= 10 && x <= 90 && y >= 10 && y <= 50)).toBe(true);
+      const top = spots.filter(({ y }) => y === 14).map(({ x }) => x);
+      for (let i = 1; i < top.length; i++) expect(top[i] - top[i - 1]).toBeGreaterThanOrEqual(19);
+    }
+  });
+
+  it('puts one seat on each side from six opponents on', () => {
+    const spots = seatSpots('flach', 6);
+    expect([spots[0].y, spots[5].y]).toEqual([42, 42]);
+  });
+});

@@ -19,7 +19,7 @@ import { flyFrom, injectFlights, reducedMotion } from '../table/table-motion';
 import {
   ARC_TABLES,
   formatClock,
-  injectTableLayout,
+  injectFlatLayout,
   keyCards,
   KeyedCard,
   seatsAfter,
@@ -99,7 +99,12 @@ interface DragState {
   selector: 'app-durak-board',
   imports: [NgTemplateOutlet, DurakCardView, DurakSeat, TableTop],
   templateUrl: './durak-board.html',
-  styleUrls: ['./durak-board.scss', './durak-board-own.scss', './durak-board-places.scss'],
+  styleUrls: [
+    './durak-board.scss',
+    './durak-board-own.scss',
+    './durak-board-places.scss',
+    './durak-board-flat.scss',
+  ],
   host: {
     '[attr.data-layout]': 'layout()',
     '[attr.data-size]': 'sizeClass()',
@@ -146,7 +151,9 @@ export class DurakBoard {
   readonly busy = computed(() => this.busyIn() || this.held() !== null);
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
 
-  readonly layout = injectTableLayout();
+  readonly layout = injectFlatLayout();
+  // Laptop, Handy quer: die eigene Hand liegt auf dem Tisch statt im Bedienfeld
+  readonly onTable = computed(() => this.layout() === 'laptop' || this.layout() === 'flach');
   readonly table = computed(() => ARC_TABLES[this.layout()]);
   readonly sizeClass = computed(() => sizeClass(this.game().seat_count));
   readonly handSpec = computed(() => HAND_SPEC[this.layout()]);

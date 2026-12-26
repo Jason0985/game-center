@@ -7,8 +7,7 @@
   --status-bar: env(safe-area-inset-top, 0px);
   position: fixed;
   inset: 0;
-  // --stage-z: Ein Spiel kann die Bottom-Nav abdecken, wenn die Höhe knapp ist
-  z-index: var(--stage-z, 9);
+  z-index: 9;
   display: grid;
   padding-right: env(safe-area-inset-right, 0px);
   padding-left: env(safe-area-inset-left, 0px);
@@ -16,6 +15,15 @@
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);
+}
+
+// Handy quer (FLAT_QUERY in table.model.ts): Bottom-Nav abdecken, die Höhe ist knapp. Zurück geht
+// es über den Pfeil im Kopf; die Spiele brauchen unten keinen Platz für sie.
+@media (orientation: landscape) and (max-height: 520px) {
+  .stage {
+    z-index: 11;
+    --bottom-nav-space: 20px;
+  }
 }
 
 // Deko: eigene Zeile für die Lichterkette unter dem Kopf, damit sie nichts verdeckt
@@ -125,6 +133,8 @@
   flex-direction: column;
   flex-grow: 1;
   gap: 2px;
+  // Ein langer Titel darf den Kopf (und damit die Seite) nicht breiter machen
+  width: 0;
   min-width: 0;
 }
 
@@ -133,6 +143,14 @@
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.1;
+}
+
+// Eine Zeile, sonst ragt ein langer Titel mit Unterzeile oben aus dem Kopf
+.title-main,
+.title-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .title-sub {
@@ -303,6 +321,26 @@
   from {
     opacity: 0;
     transform: scale(0.6) translateY(-6px);
+  }
+}
+
+// Schmale Handys: Der Platz der Spielerzahl gehört dem Titel, die Plätze zeigt der Tisch
+@media (max-width: 480px) {
+  .count {
+    display: none;
+  }
+
+  .head {
+    gap: 0;
+  }
+
+  .title-main {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .title-sub {
+    font-size: 11px;
   }
 }
 

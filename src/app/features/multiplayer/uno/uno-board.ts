@@ -18,7 +18,7 @@ import {
   ARC_TABLES,
   cardCount,
   formatClock,
-  injectTableLayout,
+  injectFlatLayout,
   keyCards,
   KeyedCard,
   seatsAfter,
@@ -71,7 +71,12 @@ const DISCARD_TILTS = [-14, 9, 4];
   selector: 'app-uno-board',
   imports: [NgTemplateOutlet, TableTop, UnoCardView, UnoSeat],
   templateUrl: './uno-board.html',
-  styleUrls: ['./uno-board.scss', './uno-board-own.scss', './uno-board-places.scss'],
+  styleUrls: [
+    './uno-board.scss',
+    './uno-board-own.scss',
+    './uno-board-places.scss',
+    './uno-board-flat.scss',
+  ],
   host: {
     '[attr.data-layout]': 'layout()',
     '[attr.data-size]': 'sizeClass()',
@@ -96,7 +101,9 @@ export class UnoBoard {
   readonly pass = output<void>();
   readonly callUno = output<void>();
 
-  readonly layout = injectTableLayout();
+  readonly layout = injectFlatLayout();
+  // Laptop, Handy quer: die eigene Hand liegt auf dem Tisch statt im Bedienfeld
+  readonly onTable = computed(() => this.layout() === 'laptop' || this.layout() === 'flach');
   readonly table = computed(() => ARC_TABLES[this.layout()]);
   readonly sizeClass = computed(() => sizeClass(this.game().seat_count));
   readonly handSpec = computed(() => HAND_SPEC[this.layout()]);
@@ -259,7 +266,8 @@ export class UnoBoard {
   });
   readonly pointerTarget = computed(() => {
     const seat = this.turnSeat();
-    if (seat === null) return null;
+    // Handy quer: ohne Zeiger, die Platte hat kein festes Seitenverhältnis
+    if (seat === null || this.layout() === 'flach') return null;
     const center = this.center();
     if (seat === this.me()?.seat) return { x: center.meX, y: center.meY, before: 0 };
     const view = this.seats().find((item) => item.player.seat === seat);

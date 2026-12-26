@@ -413,6 +413,26 @@ export const FLIP7_TABLES: Record<
   },
 };
 
+// Handy quer (Prozent der Platte): links und rechts vom Stapel, je Seite bis zu 2 × 2 Plätze,
+// reihum im Uhrzeigersinn von links unten nach rechts unten
+function flatSpots(count: number): { x: number; y: number }[] {
+  const HIGH = 16;
+  const LOW = 67;
+  const side = (n: number) =>
+    n === 1
+      ? [{ x: 20, y: 42 }]
+      : n === 2
+        ? [LOW, HIGH].map((y) => ({ x: 16, y }))
+        : [
+            { x: 27, y: LOW },
+            { x: 10, y: LOW },
+            { x: 10, y: HIGH },
+            { x: 27, y: HIGH },
+          ].slice(4 - n);
+  const right = side(Math.floor(count / 2)).reverse();
+  return [...side(Math.ceil(count / 2)), ...right.map(({ x, y }) => ({ x: 100 - x, y }))];
+}
+
 // Plätze der Mitspieler auf dem Bogen, dazu je Platz die Seite des Schilds, an der der
 // Kartenfächer hängt: Richtung zur Tischmitte, auf den Schildrand gestreckt (größere
 // Komponente 1; [0, 1] = mittig unten, [1, 1] = Ecke unten rechts). Ab iPad hängt er
@@ -422,8 +442,19 @@ export const FLIP7_TABLES: Record<
 export function seatSpots(
   layout: TableLayout,
   count: number,
+  flat = false,
 ): { x: number; y: number; dirX: number; dirY: number; fanX: number; fanY: number }[] {
   const table = FLIP7_TABLES[layout];
+  if (flat) {
+    return flatSpots(count).map(({ x, y }) => ({
+      x: (x * table.w) / 100,
+      y: (y * table.h) / 100,
+      dirX: 0,
+      dirY: 1,
+      fanX: 0,
+      fanY: 0,
+    }));
+  }
   const [seatW, seatH] = table.seat;
   const gap = layout === 'laptop' ? 0.2 : null;
   return arcSpots(table, count, gap).map((spot) => {

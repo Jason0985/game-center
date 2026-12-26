@@ -123,7 +123,6 @@ export class RouletteBoard {
   readonly avatarColor = (seat: number) => AVATAR_COLORS[seat % AVATAR_COLORS.length];
 
   private readonly bigWheel = viewChild<RouletteWheel>('bigWheel');
-  private readonly smallWheel = viewChild<RouletteWheel>('smallWheel');
 
   // Angezeigter Stand: während des Drehens noch der alte (Einsätze liegen, Guthaben wie vorher)
   readonly view = signal<RouletteGame | null>(null);
@@ -290,7 +289,6 @@ export class RouletteBoard {
     }
     if (shown && game.round_no !== shown.round_no) this.resetDraft();
     this.view.set(game);
-    if (!shown) queueMicrotask(() => this.smallWheel()?.place(game.last_number));
   }
 
   private async runSpin(n: number): Promise<void> {
@@ -307,7 +305,6 @@ export class RouletteBoard {
     this.view.set(latest);
     this.winning.set(n);
     this.result.set({ n, delta });
-    this.smallWheel()?.place(n);
     if (delta !== null && delta > 0) {
       this.feedback.play('win');
       this.feedback.haptic('success');
