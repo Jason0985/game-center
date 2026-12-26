@@ -19,3 +19,12 @@
 .settings-status--update span {
   background: var(--color-primary-light);
 }
+
+.settings-danger .ui-row-title {
+  color: var(--color-danger-light);
+}
+
+// Am Handy ganz unten, am PC am Ende der linken Spalte
+.settings-legal {
+  order: 1;
+}

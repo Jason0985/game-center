@@ -65,9 +65,6 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  /** Das Zahnrad für die Einstellungen erscheint nur auf der Profilseite. */
-  readonly onProfile = computed(() => this.url().split(/[?#]/)[0] === '/profile');
-
   /** Aktiver Tab für die gleitende Pille (Unterseiten zählen zu ihrem Tab); -1 = keiner. */
   readonly tabIndex = computed(() => tabOf(this.url()));
 

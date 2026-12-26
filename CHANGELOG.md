@@ -24,6 +24,14 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.28 – 26. Dezember 2026
+
+- Profil neu: Oben steht deine Spielerkarte mit Spieleabenden, Siegen und Siegquote, darunter
+  vier Kacheln für Freunde, Rangliste, Statistik und Einstellungen.
+- Freunde haben eine eigene Seite. Offene Anfragen siehst du schon auf der Kachel. „Freund
+  entfernen“ steht jetzt im Direktvergleich.
+- Abmelden, Konto löschen und Rechtliches findest du in den Einstellungen.
+
 ## 6.27 – 26. Dezember 2026
 
 - Neues Spiel für zwei: Schiffe versenken. Schiffe durch Ziehen aufstellen und durch Antippen

@@ -16,6 +16,8 @@ export interface FriendCompareSheetData {
   name: string;
   username: string;
   myName: string;
+  // Zeigt „Freund entfernen“; das Sheet schließt dann mit 'remove'
+  removable?: boolean;
 }
 
 const dayFormat = new Intl.DateTimeFormat('de-DE', {
@@ -102,6 +104,12 @@ const dayFormat = new Intl.DateTimeFormat('de-DE', {
         <p class="hint">Zählt Siege in Online-Spielen, die ihr zusammen gespielt habt.</p>
       }
     }
+
+    @if (data.removable) {
+      <button type="button" class="remove" (click)="sheet.dismiss('remove')">
+        Freund entfernen
+      </button>
+    }
   `,
   styles: `
     :host {
@@ -160,6 +168,18 @@ const dayFormat = new Intl.DateTimeFormat('de-DE', {
     .gift {
       align-self: center;
       flex: none;
+    }
+    .remove {
+      align-self: center;
+      flex: none;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      background: none;
+      color: var(--color-danger-light);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
     }
     .message,
     .summary,
@@ -266,8 +286,11 @@ export class FriendCompareSheet {
   }
 }
 
-export function openFriendCompare(sheet: MatBottomSheet, data: FriendCompareSheetData): void {
-  sheet.open<FriendCompareSheet, FriendCompareSheetData>(FriendCompareSheet, {
+export function openFriendCompare(
+  sheet: MatBottomSheet,
+  data: FriendCompareSheetData,
+): MatBottomSheetRef<FriendCompareSheet, 'remove'> {
+  return sheet.open<FriendCompareSheet, FriendCompareSheetData, 'remove'>(FriendCompareSheet, {
     data,
     panelClass: 'app-sheet-panel',
     backdropClass: 'app-sheet-backdrop',

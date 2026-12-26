@@ -61,9 +61,10 @@ const HELP_TOPICS: HelpTopic[] = [
     title: 'Konto, Freunde & Statistik',
     sub: 'Was du mit einem Konto zusätzlich hast',
     points: [
-      'Freunde suchen und anfragen; Anfragen im Profil oder in den Mitteilungen beantworten.',
+      'Freunde suchen und anfragen; Anfragen unter Profil → Freunde oder in den Mitteilungen beantworten.',
       'Freunde direkt in die Lobby einladen.',
       'Tippe auf einen Freund für den Direktvergleich: wer bei welchem Spiel öfter gewinnt.',
+      'Abmelden und Konto löschen: Profil → Einstellungen.',
       'Deine Online-Spiele zählen in der Statistik: Siege, Serien, Spieleabende.',
     ],
     link: { label: 'Zum Profil', path: '/profile' },

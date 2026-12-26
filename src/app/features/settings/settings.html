@@ -60,6 +60,23 @@
             und Kürbisse – tipp drauf, dann gibt’s Süßes.
           </p>
         </section>
+
+        <section class="ui-section settings-legal" aria-labelledby="legal-title">
+          <h2 id="legal-title" class="ui-section-title">Rechtliches &amp; Datenschutz</h2>
+          <div class="ui-group ui-group--icons">
+            @for (link of legalLinks; track link.path) {
+              <a class="ui-row" [routerLink]="link.path">
+                <span class="ui-row-icon" [style.--tile]="link.tile">
+                  <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+                </span>
+                <span class="ui-row-text"
+                  ><span class="ui-row-title">{{ link.label }}</span></span
+                >
+                <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            }
+          </div>
+        </section>
       </div>
       <div class="ui-col">
         <section class="ui-section" aria-labelledby="game-title">
@@ -180,6 +197,44 @@
             </button>
           </div>
         </section>
+
+        @if (session.isLoggedIn()) {
+          <section class="ui-section" aria-labelledby="account-title">
+            <h2 id="account-title" class="ui-section-title">Konto</h2>
+            <div class="ui-group ui-group--icons">
+              @if (session.isAdmin()) {
+                <a class="ui-row" routerLink="/profile/admin">
+                  <span class="ui-row-icon" style="--tile: var(--tile-orange)">
+                    <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+                  </span>
+                  <span class="ui-row-text">
+                    <span class="ui-row-title">Admin</span>
+                    <span class="ui-row-sub">Fehler-Überwachung und Rollenmanagement</span>
+                  </span>
+                  <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              }
+              <button type="button" class="ui-row" (click)="logout()">
+                <span class="ui-row-icon" style="--tile: var(--tile-gray)">
+                  <mat-icon aria-hidden="true">logout</mat-icon>
+                </span>
+                <span class="ui-row-text">
+                  <span class="ui-row-title">Abmelden</span>
+                  <span class="ui-row-sub">&#64;{{ session.username() }}</span>
+                </span>
+              </button>
+              <button type="button" class="ui-row settings-danger" (click)="deleteAccount()">
+                <span class="ui-row-icon" style="--tile: var(--color-danger-strong)">
+                  <mat-icon aria-hidden="true">delete_forever</mat-icon>
+                </span>
+                <span class="ui-row-text">
+                  <span class="ui-row-title">Konto löschen</span>
+                  <span class="ui-row-sub">Entfernt dein Konto und alle Daten endgültig</span>
+                </span>
+              </button>
+            </div>
+          </section>
+        }
       </div>
     </div>
   </div>

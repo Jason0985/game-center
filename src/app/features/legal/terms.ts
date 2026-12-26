@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { BackLink } from '../../ui/back-link';
 import { LEGAL_INFO } from './legal-info';
 
 @Component({
   selector: 'app-terms',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, BackLink],
   templateUrl: './terms.html',
   styleUrl: './legal.scss',
 })
