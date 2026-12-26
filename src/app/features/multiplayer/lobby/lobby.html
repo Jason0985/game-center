@@ -20,55 +20,7 @@
           Lobby
         }
       </h1>
-      @if (lobby()) {
-        <p class="ui-page-lead">
-          @if (isHost()) {
-            Du bist Host ·
-          }
-          {{ members().length }} von {{ maxMembers }} Plätzen belegt
-        </p>
-      }
     </header>
-    @if (chipGame()) {
-      <section class="lobby-block lobby-chips ui-fade-in" role="note">
-        <mat-icon aria-hidden="true">toll</mat-icon>
-        <div>
-          @if (refillIn(); as time) {
-            <p>
-              <strong>Du bist pleite.</strong>
-              @if (time === '0:00') {
-                Deine 500 neuen Chips sind da.
-              } @else {
-                500 neue Chips gibt es in <strong class="lobby-refill">{{ time }}</strong
-                >.
-              }
-            </p>
-          } @else if (isGuest()) {
-            <p>
-              <strong>Als Gast werden Chip-Gewinne nicht gespeichert.</strong>
-              Du spielst mit 1.000 Chips nur für diese Runde. Mit Konto bleiben deine Chips
-              erhalten.
-            </p>
-          } @else {
-            <p>
-              @if (myChips(); as chips) {
-                Du spielst mit deinen eigenen Chips: <strong>{{ formatMoney(chips) }}</strong
-                >.
-              } @else {
-                Du spielst mit deinen eigenen Chips.
-              }
-              Gewinne und Verluste bleiben in deinem Konto, bei Bankrott gibt es um 0 Uhr 500 neue.
-            </p>
-          }
-          @if (!isGuest()) {
-            <button type="button" class="ui-pill-btn" (click)="shareChips()">
-              {{ refillIn() ? 'Um Chips bitten' : 'Chips schenken' }}
-            </button>
-            <button type="button" class="ui-pill-btn" (click)="showRanking()">Rangliste</button>
-          }
-        </div>
-      </section>
-    }
   }
 
   @if (loading()) {
@@ -181,181 +133,166 @@
       }
     } @else {
       <div class="lobby-block lobby-body">
-        @if (isHost()) {
-          <!-- Host: Code mit Einladen, darunter das Spiel als eine Zeile -->
-          <div class="lobby-stack">
-            @for (request of joinRequests(); track request.id) {
-              <section class="lobby-card lobby-request ui-pop-in" role="status">
-                <span
-                  class="ui-avatar-initials"
-                  [style.--avatar]="request.sender_name | avatarColor"
-                  [appPlayerCard]="
-                    request.sender_id
-                      ? { user_id: request.sender_id, name: request.sender_name }
-                      : null
-                  "
-                  >{{ request.sender_name | initials }}</span
-                >
-                <span class="ui-row-text">
-                  <span class="lobby-request-name">{{ request.sender_name }}</span>
-                  <span class="lobby-game-sub">möchte in deine Lobby</span>
-                </span>
-                <button
-                  type="button"
-                  class="ui-pill-btn ui-pill-btn--neutral ui-hit"
-                  [disabled]="answering()"
-                  (click)="answerRequest(request, false)"
-                >
-                  Ablehnen
-                </button>
-                <button
-                  type="button"
-                  class="ui-pill-btn ui-pill-btn--filled ui-hit"
-                  [disabled]="answering() || members().length >= maxMembers"
-                  (click)="answerRequest(request, true)"
-                >
-                  Reinlassen
-                </button>
-              </section>
-            }
-            @if (code(); as lobbyCode) {
-              <section class="lobby-card lobby-code-box" aria-labelledby="lobby-code-title">
-                <span class="lobby-code-copy">
-                  <span id="lobby-code-title" class="lobby-code-label">Lobby-Code</span>
-                  <strong class="lobby-code">{{ lobbyCode }}</strong>
-                </span>
-                <button
-                  type="button"
-                  class="lobby-invite"
-                  [disabled]="busy() || started() || members().length >= maxMembers"
-                  (click)="openInvite()"
-                >
-                  <mat-icon aria-hidden="true">person_add</mat-icon>Einladen
-                </button>
-              </section>
-            }
+        @for (request of joinRequests(); track request.id) {
+          <section class="ui-group lobby-request ui-pop-in" role="status">
+            <span
+              class="ui-avatar-initials"
+              [style.--avatar]="request.sender_name | avatarColor"
+              [appPlayerCard]="
+                request.sender_id ? { user_id: request.sender_id, name: request.sender_name } : null
+              "
+              >{{ request.sender_name | initials }}</span
+            >
+            <span class="ui-row-text">
+              <span class="lobby-request-name">{{ request.sender_name }}</span>
+              <span class="lobby-game-sub">möchte in deine Lobby</span>
+            </span>
+            <button
+              type="button"
+              class="ui-pill-btn ui-pill-btn--neutral ui-hit"
+              [disabled]="answering()"
+              (click)="answerRequest(request, false)"
+            >
+              Ablehnen
+            </button>
+            <button
+              type="button"
+              class="ui-pill-btn ui-pill-btn--filled ui-hit"
+              [disabled]="answering() || members().length >= maxMembers"
+              (click)="answerRequest(request, true)"
+            >
+              Reinlassen
+            </button>
+          </section>
+        }
 
-            <!-- Karte: Spiel wählen; Zahnrad-Chip rechts: Einstellungen des Spiels (eigenes Sheet) -->
-            <div class="lobby-card lobby-game">
+        <!-- Das Spiel im Mittelpunkt: oben was gespielt wird, darunter wechseln und einstellen -->
+        <section class="ui-group lobby-game" aria-label="Spiel">
+          <div class="lobby-game-head">
+            <span class="lobby-game-tile" [style.--tile]="game()?.tile">
+              <mat-icon aria-hidden="true">{{ game()?.icon ?? 'casino' }}</mat-icon>
+            </span>
+            <span class="ui-row-text">
+              @if (game(); as current) {
+                <span class="lobby-game-sub">Ihr spielt</span>
+                <span class="lobby-game-name">{{ current.name }}</span>
+                <span class="lobby-game-sub">{{ gameSummary() }}</span>
+              } @else {
+                <span class="lobby-game-name">Noch kein Spiel</span>
+                <span class="lobby-game-sub">{{
+                  isHost() ? 'Such eins für eure Runde aus.' : 'Der Host sucht gerade eins aus.'
+                }}</span>
+              }
+            </span>
+          </div>
+          <div class="lobby-game-actions">
+            @if (isHost()) {
               <button
                 type="button"
-                class="lobby-game-pick"
+                class="ui-pill-btn"
+                [class.ui-pill-btn--neutral]="game()"
+                [class.ui-pill-btn--filled]="!game()"
                 [disabled]="busy() || started()"
-                [attr.aria-label]="'Spiel wählen: ' + (game()?.name ?? 'noch keins')"
                 (click)="openGameSheet()"
               >
-                <span class="lobby-game-tile" [style.--tile]="game()?.tile">
-                  <mat-icon aria-hidden="true">{{ game()?.icon ?? 'casino' }}</mat-icon>
-                </span>
-                <span class="ui-row-text">
-                  <span class="lobby-game-name">{{ game()?.name ?? 'Spiel wählen' }}</span>
-                  <span class="lobby-game-sub">{{ gameSummary() }}</span>
-                </span>
-                @if (!hasSettings()) {
-                  <mat-icon class="lobby-game-chevron" aria-hidden="true">chevron_right</mat-icon>
-                }
+                <mat-icon aria-hidden="true">{{ game() ? 'swap_horiz' : 'casino' }}</mat-icon
+                >{{ game() ? 'Spiel wechseln' : 'Spiel wählen' }}
               </button>
               @if (hasSettings()) {
                 <button
                   type="button"
-                  class="lobby-settings-chip ui-hit"
+                  class="ui-pill-btn ui-pill-btn--neutral"
                   [disabled]="busy() || started()"
-                  [attr.aria-label]="'Einstellungen für ' + game()?.name"
                   (click)="openSettingsSheet()"
                 >
                   <mat-icon aria-hidden="true">settings</mat-icon>Einstellungen
                 </button>
               }
-            </div>
-
-            @if (game()?.key === 'imposter') {
-              <!-- Nur ein Handy am Tisch: direkt in die lokale Version -->
+            } @else {
               <button
                 type="button"
-                class="lobby-card lobby-local"
-                [disabled]="busy() || started()"
-                (click)="playLocal()"
+                class="ui-pill-btn ui-pill-btn--neutral lobby-suggest"
+                (click)="openSuggestions()"
               >
-                <mat-icon aria-hidden="true">smartphone</mat-icon>
-                <span class="ui-row-text">
-                  <span class="lobby-local-title">Nur ein Handy? Lokal spielen</span>
-                  <span class="lobby-local-sub">Reihum weitergeben · ohne Ranking-Punkte</span>
-                </span>
-                <mat-icon class="lobby-game-chevron" aria-hidden="true">chevron_right</mat-icon>
+                <mat-icon aria-hidden="true">lightbulb</mat-icon>Spiel vorschlagen
               </button>
             }
-
-            @if (game()?.url; as url) {
-              <a class="lobby-card lobby-external" [href]="url" target="_blank" rel="noopener">
-                <span class="ui-row-text">{{ url }}</span>
-                <mat-icon aria-hidden="true">open_in_new</mat-icon>
-              </a>
-            }
           </div>
-        } @else {
-          <!-- Gäste: das Spiel zuerst, das ist für sie die wichtigste Info -->
-          <section class="ui-section" aria-labelledby="lobby-game-title">
-            <h2 id="lobby-game-title" class="ui-section-title">Spiel</h2>
-            <div class="ui-group">
-              <div class="ui-row lobby-game-row">
-                <span class="lobby-game-tile" [style.--tile]="game()?.tile">
-                  <mat-icon aria-hidden="true">{{ game()?.icon ?? 'casino' }}</mat-icon>
-                </span>
-                <span class="ui-row-text">
-                  <span class="lobby-game-name">{{ game()?.name ?? 'Noch kein Spiel' }}</span>
+
+          @if (chipGame()) {
+            <div class="lobby-chips" role="note">
+              <mat-icon aria-hidden="true">toll</mat-icon>
+              <span class="ui-row-text">
+                @if (refillIn(); as time) {
+                  <strong>Du bist pleite</strong>
                   <span class="lobby-game-sub">
-                    {{
-                      game()
-                        ? 'Der Host hat das Spiel gewählt'
-                        : 'Der Host wählt noch ein Spiel aus.'
-                    }}
-                  </span>
-                </span>
-                <!-- Direkt am Spiel, damit Mitspieler das Vorschlagen sehen -->
-                <button
-                  type="button"
-                  class="lobby-invite lobby-suggest"
-                  aria-label="Spiel vorschlagen"
-                  (click)="openSuggestions()"
-                >
-                  <mat-icon aria-hidden="true">lightbulb</mat-icon>Vorschlagen
-                </button>
-              </div>
-              @if (gameSettings(); as gameSetting) {
-                <div class="ui-row lobby-settings">
-                  <span class="lobby-settings-label">{{ gameSetting.label }}</span>
-                  <span class="lobby-chips">
-                    @for (chip of gameSetting.chips; track chip) {
-                      <span class="lobby-chip"
-                        ><mat-icon aria-hidden="true">check</mat-icon>{{ chip }}</span
-                      >
+                    @if (time === '0:00') {
+                      500 neue Chips sind da
+                    } @else {
+                      500 neue in <span class="lobby-refill">{{ time }}</span>
                     }
                   </span>
-                </div>
-              }
-              @if (game()?.url; as url) {
-                <a class="ui-row" [href]="url" target="_blank" rel="noopener">
-                  <span class="ui-row-text ui-row-title">{{ url }}</span>
-                  <mat-icon class="ui-chevron" aria-hidden="true">open_in_new</mat-icon>
-                </a>
-              }
-              @if (rules().length) {
-                <button type="button" class="ui-row" (click)="openRules()">
-                  <span class="ui-row-text ui-row-title">Kurzregeln</span>
-                  <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+                } @else if (isGuest()) {
+                  <strong>1.000 Chips zum Ausprobieren</strong>
+                  <span class="lobby-game-sub">Als Gast werden Gewinne nicht gespeichert.</span>
+                } @else {
+                  <span class="lobby-game-sub">Deine Chips</span>
+                  <strong>{{ myChips() === null ? '…' : formatMoney(myChips()!) }}</strong>
+                }
+              </span>
+              @if (!isGuest()) {
+                <button type="button" class="ui-pill-btn ui-hit" (click)="shareChips()">
+                  {{ refillIn() ? 'Bitten' : 'Schenken' }}
+                </button>
+                <button type="button" class="ui-pill-btn ui-hit" (click)="showRanking()">
+                  Rangliste
                 </button>
               }
             </div>
-          </section>
-        }
+          }
+
+          @if (rules().length) {
+            <button type="button" class="ui-row" (click)="openRules()">
+              <mat-icon class="lobby-row-icon" aria-hidden="true">menu_book</mat-icon>
+              <span class="ui-row-text ui-row-title">So geht {{ game()?.name }}</span>
+              <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          }
+          @if (isHost() && game()?.key === 'imposter') {
+            <!-- Nur ein Handy am Tisch: direkt in die lokale Version -->
+            <button
+              type="button"
+              class="ui-row"
+              [disabled]="busy() || started()"
+              (click)="playLocal()"
+            >
+              <mat-icon class="lobby-row-icon" aria-hidden="true">smartphone</mat-icon>
+              <span class="ui-row-text ui-row-title">Mit nur einem Handy spielen</span>
+              <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          }
+          @if (game()?.url; as url) {
+            <a class="ui-row" [href]="url" target="_blank" rel="noopener">
+              <mat-icon class="lobby-row-icon" aria-hidden="true">open_in_new</mat-icon>
+              <span class="ui-row-text ui-row-title">{{ url }}</span>
+            </a>
+          }
+        </section>
 
         <section class="ui-section" aria-labelledby="lobby-members-title">
-          <h2 id="lobby-members-title" class="ui-section-title lobby-members-title">
-            <span>Spieler · {{ members().length }}/{{ maxMembers }}</span>
-            <span class="lobby-ready-count" aria-live="polite"
-              >{{ readyCount() }}/{{ members().length }} bereit</span
-            >
-          </h2>
+          <div class="ui-section-title">
+            <h2 id="lobby-members-title">Spieler · {{ members().length }}/{{ maxMembers }}</h2>
+            @if (isHost() && code() && !started()) {
+              <button
+                type="button"
+                class="ui-pill-btn ui-pill-btn--filled ui-hit"
+                [disabled]="busy() || members().length >= maxMembers"
+                (click)="openInvite()"
+              >
+                <mat-icon aria-hidden="true">person_add</mat-icon>Einladen
+              </button>
+            }
+          </div>
 
           <ul class="ui-group lobby-member-list">
             @for (member of ranking(); track member.user_id) {
@@ -382,17 +319,15 @@
                       <span class="lobby-member-you">(du)</span>
                     }
                   </span>
-                  <span class="ui-row-sub lobby-member-sub" [class.lobby-host]="host">
+                  <span class="ui-row-sub">
                     @if (host) {
-                      Host
+                      Host ·
                     } @else if (member.profile?.is_guest) {
-                      Gast
-                    } @else if (member.profile) {
-                      &#64;{{ member.profile.username }}
+                      Gast ·
                     }
-                    @if (!member.ready) {
-                      · wartet noch
-                    }
+                    <span [class.lobby-is-ready]="member.ready">{{
+                      member.ready ? 'Bereit' : 'Wartet noch'
+                    }}</span>
                   </span>
                 </span>
                 @if (leaderWins()) {
@@ -422,22 +357,16 @@
                 }
               </li>
             }
-            @if (isHost() && code() && !started() && members().length < maxMembers) {
+            @if (code(); as lobbyCode) {
               <li>
-                <button
-                  type="button"
-                  class="ui-row lobby-free"
-                  [disabled]="busy()"
-                  (click)="openInvite()"
-                >
-                  <span class="lobby-free-icon"><mat-icon aria-hidden="true">add</mat-icon></span>
-                  Freie Plätze: {{ maxMembers - members().length }}
+                <button type="button" class="ui-row lobby-code-row" (click)="copyCode(lobbyCode)">
+                  <span class="lobby-game-sub">Lobby-Code</span>
+                  <strong class="lobby-code">{{ lobbyCode }}</strong>
+                  <mat-icon class="lobby-row-icon" aria-label="kopieren">content_copy</mat-icon>
                 </button>
               </li>
             }
           </ul>
-
-          <p class="ui-section-footer">Siege zählen, solange die Lobby offen ist.</p>
         </section>
       </div>
 

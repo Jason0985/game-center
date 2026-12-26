@@ -9,8 +9,15 @@ export interface ReleaseHighlight {
 }
 
 export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } = {
-  version: '6.21',
+  version: '6.22',
   highlights: [
+    {
+      icon: 'meeting_room',
+      tile: 'var(--tile-purple)',
+      title: 'Aufgeräumte Lobby',
+      text: 'Das Spiel steht jetzt groß oben, Wechseln und Einstellungen sind getrennt.',
+      link: '/multiplayer',
+    },
     {
       icon: 'meeting_room',
       tile: 'var(--tile-pink)',
@@ -31,13 +38,6 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       title: 'Chip-Statistik',
       text: 'Gewinne, Verluste, beste Runde und höchster Kontostand stehen jetzt in deiner Statistik.',
       link: '/profile/stats',
-    },
-    {
-      icon: 'emoji_events',
-      tile: 'var(--tile-orange)',
-      title: 'Chip-Rangliste',
-      text: 'Wer hat die meisten Chips? Deinen Platz siehst du auf Home, im Profil und am Tisch im Menü ⋮.',
-      link: '/profile',
     },
   ],
 };
