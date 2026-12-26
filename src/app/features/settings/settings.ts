@@ -10,6 +10,7 @@ import { supabase } from '../../supabase.client';
 import { FeedbackService } from '../../services/feedback.service';
 // Wird beim Release hochgezählt (release:patch/minor/major in package.json)
 import { version } from '../../../../package.json';
+import { displayVersion } from '../../version';
 import { BackLink } from '../../ui/back-link';
 
 @Component({
@@ -62,10 +63,4 @@ export class Settings {
       .maybeSingle();
     if (!error && this.session.user()?.id === userId) this.listed.set(data?.listed ?? true);
   }
-}
-
-// 6.0.0 → 6.0, Bugfix-Releases mit Patch: 6.0.1 → 6.0.1
-export function displayVersion(full: string): string {
-  const [major, minor, patch] = full.split('.');
-  return patch && patch !== '0' ? `${major}.${minor}.${patch}` : `${major}.${minor}`;
 }

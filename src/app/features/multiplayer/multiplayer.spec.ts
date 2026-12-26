@@ -150,7 +150,7 @@ describe('Multiplayer', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).not.toContain('Lobby eröffnen');
     expect(text).toContain('Beitreten');
-    const own = fixture.nativeElement.querySelector('.my-lobby') as HTMLElement;
+    const own = fixture.nativeElement.querySelector('.ui-my-lobby') as HTMLElement;
     expect(own.textContent).toContain('Deine Lobby');
     expect(own.textContent).toContain('Flip 7 · 1/8');
     expect(others()).toHaveLength(1);

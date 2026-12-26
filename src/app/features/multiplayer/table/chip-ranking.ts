@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -297,9 +306,35 @@ export function openChipRanking(dialog: MatDialog): void {
 // Nur mit Konto und freigeschaltetem Multiplayer, sonst zeigt sie nichts.
 @Component({
   selector: 'app-chip-ranking-tile',
-  imports: [MatIconModule],
+  imports: [MatIconModule, RouterLink],
   template: `
-    @if (userId() && !hidden()) {
+    @if (big()) {
+      @if (session.initialized() && !userId()) {
+        <a class="ui-way" style="--tile: var(--tile-orange)" routerLink="/profile/auth">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <strong>Anmelden</strong>
+          <span>Freunde, Chips, Statistik</span>
+        </a>
+      } @else if (hidden()) {
+        <a class="ui-way" style="--tile: var(--tile-orange)" routerLink="/profile/stats">
+          <mat-icon aria-hidden="true">insights</mat-icon>
+          <strong>Statistik</strong>
+          <span>Siege, Serien, Rekorde</span>
+        </a>
+      } @else {
+        <button
+          type="button"
+          class="ui-way"
+          style="--tile: var(--tile-orange)"
+          [disabled]="!userId()"
+          (click)="open()"
+        >
+          <mat-icon aria-hidden="true">emoji_events</mat-icon>
+          <strong>Rangliste</strong>
+          <span>{{ short() }}</span>
+        </button>
+      }
+    } @else if (userId() && !hidden()) {
       <div class="ui-group ui-group--icons">
         <button type="button" class="ui-row" (click)="open()">
           <span class="ui-row-icon" style="--tile: var(--tile-orange)">
@@ -345,13 +380,21 @@ export function openChipRanking(dialog: MatDialog): void {
   `,
 })
 export class ChipRankingTile {
-  private readonly session = inject(SessionService);
+  readonly session = inject(SessionService);
   private readonly dialog = inject(MatDialog);
   readonly userId = computed(() => this.session.user()?.id);
   readonly summary = signal<ReturnType<typeof rankingSummary> | null>(null);
   readonly failed = signal(false);
   // Multiplayer nicht freigeschaltet
   readonly hidden = signal(false);
+  // Große Kachel für den Homescreen; ohne Rangliste steht dort etwas anderes statt einer Lücke
+  readonly big = input(false, { transform: booleanAttribute });
+  readonly short = computed(() => {
+    const own = this.summary();
+    return own?.place
+      ? `Platz ${own.place} · ${own.sub.split(' · ')[0]}`
+      : 'Wer hat die meisten Chips?';
+  });
 
   constructor() {
     effect(() => {

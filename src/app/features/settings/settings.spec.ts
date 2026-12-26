@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { displayVersion, Settings } from './settings';
+import { Settings } from './settings';
+import { displayVersion } from '../../version';
 import { PwaService } from '../../services/pwa.service';
 
 describe('Settings', () => {

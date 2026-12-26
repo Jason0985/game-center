@@ -13,8 +13,8 @@
         <div class="start">
           @if (myLobbyId(); as lobbyId) {
             @let game = gameOf(myLobby()?.game_key);
-            <a class="ui-group my-lobby" [routerLink]="['/multiplayer', lobbyId]">
-              <span class="my-lobby-tile" [style.--tile]="game?.tile">
+            <a class="ui-group ui-my-lobby" [routerLink]="['/multiplayer', lobbyId]">
+              <span class="ui-my-lobby-tile" [style.--tile]="game?.tile">
                 <mat-icon aria-hidden="true">{{ game?.icon ?? 'meeting_room' }}</mat-icon>
               </span>
               <span class="ui-row-text">

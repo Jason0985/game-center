@@ -15,37 +15,6 @@
   margin-top: 0;
 }
 
-.my-lobby {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  color: inherit;
-  text-decoration: none;
-  transition: scale 300ms var(--ease-spring);
-}
-
-.my-lobby:active {
-  scale: 0.98;
-  transition-duration: 90ms;
-}
-
-.my-lobby:focus-visible {
-  outline: 2px solid var(--color-primary-light);
-  outline-offset: 2px;
-}
-
-.my-lobby-tile {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--tile, var(--tile-pink));
-  color: #fff;
-}
-
 .code-join {
   display: flex;
   flex-wrap: wrap;

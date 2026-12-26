@@ -1825,3 +1825,127 @@ html[data-nav='back']::view-transition-new(root) {
 .clock-dialog .mat-mdc-dialog-container {
   --mat-dialog-container-shape: 28px;
 }
+
+// Eigene Lobby als Karte (Home, Multiplayer)
+.ui-my-lobby {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: scale 300ms var(--ease-spring);
+}
+
+.ui-my-lobby:active {
+  scale: 0.98;
+  transition-duration: 90ms;
+}
+
+.ui-my-lobby:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.ui-my-lobby-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--tile, var(--tile-pink));
+  color: #fff;
+}
+
+// Homescreen: vier große Kacheln und kleine Links darunter
+.ui-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ui-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 168px;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), transparent 60%), var(--tile);
+  box-shadow: 0 10px 24px -14px var(--tile);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 320ms var(--ease-spring);
+}
+
+.ui-way:active {
+  scale: 0.96;
+  transition-duration: 90ms;
+}
+
+.ui-way:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 3px;
+}
+
+.ui-way > mat-icon {
+  width: 38px;
+  height: 38px;
+  margin-bottom: auto;
+  font-size: 38px;
+}
+
+.ui-way > strong {
+  margin-top: 16px;
+  font-family: var(--font-rounded);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.ui-way > span {
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.ui-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 22px;
+}
+
+.ui-foot-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.ui-foot-links a:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+}
+
+.ui-foot-links mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+// Niedrige Handys: alle vier Kacheln ohne langes Scrollen
+@media (max-height: 640px) {
+  .ui-way {
+    min-height: 132px;
+    padding: 14px;
+  }
+}

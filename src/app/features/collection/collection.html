@@ -1,19 +1,28 @@
 <div class="ui-page-root">
   <div class="ui-page collection-page">
+    @if (area()) {
+      <div class="ui-nav-bar">
+        <a class="ui-back-link" routerLink="/">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>Home
+        </a>
+      </div>
+    }
     <header class="ui-page-head">
-      <h1 class="ui-large-title">Sammlung</h1>
+      <h1 class="ui-large-title">{{ area()?.title ?? 'Sammlung' }}</h1>
     </header>
 
-    <label class="ui-search">
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <input
-        type="search"
-        placeholder="Suchen"
-        [value]="searchTerm()"
-        (input)="updateSearch($event)"
-        aria-label="Spiele durchsuchen"
-      />
-    </label>
+    @if (!area()) {
+      <label class="ui-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          placeholder="Suchen"
+          [value]="searchTerm()"
+          (input)="updateSearch($event)"
+          aria-label="Spiele durchsuchen"
+        />
+      </label>
+    }
 
     <!-- Abschnitte zum Auf- und Zuklappen (Überschrift antippen) -->
     @for (group of groups(); track group.title) {
