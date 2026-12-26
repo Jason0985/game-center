@@ -285,3 +285,42 @@ button.header-icon-button {
 .app-banner--offline > mat-icon {
   color: var(--color-warning);
 }
+
+// PC und Tablet quer: Tab-Leiste sitzt oben in der Mitte des Kopfs, Symbol neben dem Text.
+// Der Spieltisch (z 9) liegt darüber und nutzt die ganze Höhe.
+@media (min-width: 1000px) {
+  .top-bar {
+    padding-inline: max(20px, env(safe-area-inset-left, 0px))
+      max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  .bottom-nav {
+    top: calc(6px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    z-index: 8;
+    max-width: 540px;
+    background-color: var(--color-fill);
+    box-shadow: 0 0 0 0.5px var(--color-glass-edge) inset;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  // Schnee und Kürbisse sitzen auf der Oberkante, hier wären sie am Bildschirmrand abgeschnitten
+  .bottom-nav > app-christmas-snowbank,
+  .bottom-nav > app-halloween-pumpkins {
+    display: none;
+  }
+
+  .bottom-nav-link {
+    flex-direction: row;
+    gap: 7px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .bottom-nav-link mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}

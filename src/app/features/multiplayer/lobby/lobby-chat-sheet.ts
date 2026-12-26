@@ -18,7 +18,9 @@ export interface LobbyChatSheetData {
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
       <h2>Lobby-Chat</h2>
-      <button type="button" class="done" (click)="sheet.dismiss()">Fertig</button>
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
     <app-lobby-chat
       class="chat"
@@ -41,24 +43,6 @@ export interface LobbyChatSheetData {
 
     .sheet-head {
       padding: 0 16px;
-    }
-
-    .done {
-      min-height: 44px;
-      margin-right: -6px;
-      padding: 0 6px;
-      border: 0;
-      background: none;
-      color: var(--color-primary-light);
-      font: inherit;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .done:focus-visible {
-      outline: 2px solid var(--color-primary-light);
-      outline-offset: -2px;
     }
 
     .chat {

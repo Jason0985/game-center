@@ -48,7 +48,7 @@ export interface BjSheetData {
         <h2>{{ data.title() }}</h2>
         <span class="sub">{{ data.sub() }}</span>
       </div>
-      <button type="button" class="close" aria-label="Schließen" (click)="sheet.dismiss()">
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
         <span class="material-symbols-rounded" aria-hidden="true">close</span>
       </button>
     </div>
@@ -140,20 +140,6 @@ export interface BjSheetData {
       color: var(--color-text-muted);
       font-size: 12px;
       font-weight: 500;
-    }
-
-    .close {
-      display: flex;
-      flex: none;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--color-text);
-      cursor: pointer;
     }
 
     .rows {

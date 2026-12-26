@@ -217,3 +217,18 @@
 .tt-field .ui-segmented button:disabled {
   cursor: default;
 }
+
+// PC: großer Zähler links, Einstellungen rechts
+@media (min-width: 1000px) {
+  .tt-cols {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .tt-side {
+    min-height: 380px;
+  }
+
+  .tt-score {
+    font-size: 150px;
+  }
+}

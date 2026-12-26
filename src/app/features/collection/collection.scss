@@ -51,3 +51,33 @@
 .collection-section:not([open]) .collection-summary-icon {
   rotate: -90deg;
 }
+
+// PC: jede App als eigene Karte, drei nebeneinander
+@media (min-width: 1000px) {
+  .collection-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .collection-row {
+    min-height: 80px;
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 0 var(--color-glass-edge) inset;
+  }
+
+  .collection-title {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .collection-row::before,
+  .collection-row::after {
+    display: none;
+  }
+}

@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.25 – 26. Dezember 2026
+
+- Neu am PC und auf dem Tablet im Querformat: Die Navigation sitzt oben, und die Seiten nutzen die
+  Breite. Home zeigt vier Kacheln nebeneinander, Lobby, Multiplayer, Profil, Statistik und
+  Einstellungen haben zwei Spalten, Sammlung und F1-Strecken drei.
+- Auch Tischtennis, F1-Strecken im Detail und Rennergebnisse nutzen den breiten Bildschirm.
+- Fenster schließen sich überall gleich: mit dem X oben rechts. Nur wenn du etwas eingibst oder
+  entscheidest, steht unten „Abbrechen“ neben der Aktion.
+
 ## 6.24 – 26. Dezember 2026
 
 - Neuer Homescreen: vier große Kacheln führen zu „Online spielen“, „Am Tisch“, „Rangliste“ und

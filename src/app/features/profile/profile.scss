@@ -146,3 +146,28 @@
 .profile-skeleton-text {
   gap: 10px;
 }
+
+// PC: links das Konto, rechts die Freunde über die ganze Höhe
+@media (min-width: 1000px) {
+  .profile-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    // Letzte Zeile nimmt den Rest, wenn die Freundesliste länger ist
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-items: start;
+  }
+
+  .profile-page > .ui-page-head,
+  .profile-page > .profile-footer {
+    grid-column: 1 / -1;
+  }
+
+  .profile-page > .profile-friends {
+    grid-row: 2 / 7;
+    grid-column: 2;
+  }
+
+  .profile-page > .profile-end {
+    grid-row: 5;
+  }
+}

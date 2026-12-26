@@ -68,6 +68,8 @@ export class Profile {
   private readonly appErrors = inject(AppErrorService);
   private readonly router = inject(Router);
   readonly session = inject(SessionService);
+  // Ohne Konto: nur Anmelden und Rechtliches, eine Spalte
+  readonly guestView = computed(() => this.session.initialized() && !this.session.isLoggedIn());
   private readonly relations = signal<FriendRelation[]>([]);
   readonly friendsLoading = signal(true);
   readonly friendFilter = signal('');

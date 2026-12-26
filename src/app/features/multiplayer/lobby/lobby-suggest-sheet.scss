@@ -10,21 +10,3 @@
   font-family: var(--font-sans);
   letter-spacing: normal;
 }
-
-.done {
-  min-height: 44px;
-  margin-right: -6px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--color-primary-light);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.done:focus-visible {
-  outline: 2px solid var(--color-primary-light);
-  outline-offset: -2px;
-}

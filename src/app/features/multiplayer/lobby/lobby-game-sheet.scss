@@ -11,19 +11,6 @@
   letter-spacing: normal;
 }
 
-.done {
-  min-height: 44px;
-  margin-right: -6px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--color-primary-light);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 // Gruppierte Zeilen im Sheet: eine Stufe heller als der Sheet-Grund
 .group {
   flex: none;
@@ -58,10 +45,6 @@
 .switch-row:focus-visible,
 .segments button:focus-visible,
 .rules summary:focus-visible,
-.done:focus-visible {
-  outline: 2px solid var(--color-primary-light);
-  outline-offset: -2px;
-}
 
 // Spielauswahl: feste Höhe, damit das Sheet beim Filtern nicht springt
 :host:has(app-game-picker) {

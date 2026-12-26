@@ -22,7 +22,9 @@ const parse = ([a, b]: Row): SetScore | null =>
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
       <h2>{{ data.title }}</h2>
-      <button type="button" class="cancel" (click)="sheet.dismiss()">Abbrechen</button>
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <div class="grid" role="group" aria-label="Punkte je Satz">
@@ -75,18 +77,6 @@ const parse = ([a, b]: Row): SetScore | null =>
       color: var(--color-text);
       font-family: var(--font-sans);
       letter-spacing: normal;
-    }
-
-    .cancel {
-      min-height: 44px;
-      margin-right: -6px;
-      padding: 0 6px;
-      border: 0;
-      background: none;
-      color: var(--color-primary-light);
-      font: inherit;
-      font-size: 17px;
-      cursor: pointer;
     }
 
     .grid {

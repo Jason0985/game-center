@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
 export interface RulesDialogData {
@@ -10,9 +9,12 @@ export interface RulesDialogData {
 // Kurzregeln für das ⋮-Menü im Spiel
 @Component({
   selector: 'app-rules-dialog',
-  imports: [MatButtonModule, MatDialogModule],
+  imports: [MatDialogModule],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
+    <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
     <mat-dialog-content>
       <ul>
         @for (rule of data.rules; track $index) {
@@ -20,9 +22,6 @@ export interface RulesDialogData {
         }
       </ul>
     </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-flat-button type="button" mat-dialog-close>Schließen</button>
-    </mat-dialog-actions>
   `,
   styles: `
     ul {

@@ -1,4 +1,7 @@
 <h2 mat-dialog-title>Rollenübersicht</h2>
+<button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>
 
 <div mat-dialog-content class="dialog-content">
   @if (loading()) {
@@ -42,8 +45,4 @@
       </section>
     }
   }
-</div>
-
-<div mat-dialog-actions align="end">
-  <button mat-button type="button" mat-dialog-close>Schließen</button>
 </div>

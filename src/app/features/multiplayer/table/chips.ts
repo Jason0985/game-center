@@ -115,6 +115,9 @@ export function injectChipPicks(options: {
   imports: [MatButtonModule, MatDialogModule],
   template: `
     <h2 mat-dialog-title>Chips anpassen</h2>
+    <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
     <mat-dialog-content>
       <p>Lege fest, wie viel jeder Chip wert ist (ab 1). Leere Felder fallen weg.</p>
       <div class="steps">

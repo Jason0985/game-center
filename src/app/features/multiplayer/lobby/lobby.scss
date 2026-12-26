@@ -390,3 +390,40 @@
   border-radius: var(--radius-large);
   white-space: nowrap;
 }
+
+// PC: links das Spiel, rechts die Spieler; die Knöpfe schweben als Karte darunter
+@media (min-width: 1000px) {
+  .lobby-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .lobby-request {
+    grid-column: 1 / -1;
+  }
+
+  .lobby-request .ui-row-text {
+    flex: 1;
+  }
+
+  .lobby-request .ui-pill-btn {
+    flex: none;
+  }
+
+  // Überschrift und Karte rechts beginnen auf einer Höhe mit der Spielkarte
+  .lobby-body > .ui-section {
+    margin-top: -4px;
+  }
+
+  .lobby-dock {
+    bottom: 20px;
+    align-self: center;
+    width: min(100%, 560px);
+    margin: 28px 0 0;
+    border: 0;
+    border-radius: 26px;
+    background: var(--color-glass);
+    box-shadow: var(--shadow-navigation);
+  }
+}
