@@ -333,6 +333,30 @@ export function helpText(game: DurakGame, seat: number | null): string | null {
   }
 }
 
+// Der Verteidiger nimmt auf, aber erst, wenn alle anderen fertig sind: Aufforderung an jeden,
+// der noch zulegen oder aufhören muss. null = nichts zu tun
+export function takingPrompt(
+  game: DurakGame,
+  seat: number | null,
+): { title: string; text: string } | null {
+  const role = roleOf(game, seat);
+  if (!game.taking || !game.table_cards.length || (role !== 'attacker' && role !== 'thrower')) {
+    return null;
+  }
+  if (seat !== null && game.passed.includes(seat)) return null;
+  const name = game.players.find((player) => player.seat === game.defender_seat)?.name;
+  const full = game.table_cards.length >= game.bout_limit;
+  const attacker = role === 'attacker';
+  return {
+    title: `${name ?? 'Der Verteidiger'} nimmt auf`,
+    text: full
+      ? attacker
+        ? 'Beende jetzt den Angriff'
+        : 'Tippe auf „Fertig“'
+      : `Leg noch was nach oder ${attacker ? 'beende den Angriff' : 'tippe „Fertig“'}`,
+  };
+}
+
 // Verlauf und Kopfzeile
 export function describeEvent(
   event: DurakEvent,

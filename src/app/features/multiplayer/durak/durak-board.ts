@@ -44,6 +44,7 @@ import {
   HAND_SPEC,
   handLayout,
   helpText,
+  takingPrompt,
   isRed,
   moveCard,
   openPairs,
@@ -295,6 +296,8 @@ export class DurakBoard {
   });
   // Der Angreifer beendet seinen Angriff, die anderen sind fertig
   readonly passLabel = computed(() => (this.role() === 'attacker' ? 'Angriff beenden' : 'Fertig'));
+  // Solange ich das Aufnehmen noch aufhalte (nicht, während der letzte Tisch kurz stehen bleibt)
+  readonly prompt = computed(() => (this.held() ? null : takingPrompt(this.game(), this.mySeat())));
   readonly helpLine = computed(() => (this.help() ? helpText(this.game(), this.mySeat()) : null));
 
   readonly seats = computed(() => {
@@ -331,6 +334,8 @@ export class DurakBoard {
   readonly status = computed(() => {
     const game = this.game();
     if (game.status !== 'playing') return 'Die Runde ist beendet.';
+    const prompt = this.prompt();
+    if (prompt) return `${prompt.title}. ${prompt.text}`;
     const trump = this.trump();
     const prefix = trump ? `Trumpf ${trump.name}. ` : '';
     const open = openPairs(game.table_cards);

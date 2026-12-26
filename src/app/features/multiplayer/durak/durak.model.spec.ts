@@ -5,6 +5,7 @@ import {
   activeSeatOf,
   attackProblem,
   helpText,
+  takingPrompt,
   beats,
   defendProblem,
   describeEvent,
@@ -186,6 +187,25 @@ describe('durak model', () => {
     expect(helpText(open, 0)).toContain('„Angriff beenden“');
     expect(helpText(open, 2)).toContain('„Fertig“');
     expect(helpText(game(), 0)).toContain('Zieh');
+  });
+});
+
+describe('takingPrompt', () => {
+  const taking = game({ taking: true, table_cards: [{ a: '7S', d: null, s: 0 }] });
+
+  it('fordert Angreifer und Zuleger auf, solange sie nicht fertig sind', () => {
+    expect(takingPrompt(taking, 0)).toEqual({
+      title: 'Anna nimmt auf',
+      text: 'Leg noch was nach oder beende den Angriff',
+    });
+    expect(takingPrompt(taking, 2)?.text).toContain('„Fertig“');
+    expect(takingPrompt({ ...taking, passed: [0] }, 0)).toBeNull();
+    expect(takingPrompt({ ...taking, bout_limit: 1 }, 0)?.text).toBe('Beende jetzt den Angriff');
+  });
+
+  it('sagt dem Verteidiger und ohne Aufnehmen nichts', () => {
+    expect(takingPrompt(taking, 1)).toBeNull();
+    expect(takingPrompt({ ...taking, taking: false }, 0)).toBeNull();
   });
 });
 
