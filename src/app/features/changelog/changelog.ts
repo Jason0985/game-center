@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -11,21 +12,22 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import changelog from '../../../../CHANGELOG.md' with { loader: 'text' };
 import { BackLink } from '../../ui/back-link';
-import { parseChangelog } from './changelog.model';
+import { groupReleases, parseChangelog } from './changelog.model';
 
-// Alle Versionen aus CHANGELOG.md: oben zum Durchwischen, darunter die gewählte (anfangs die neueste)
+// Alle Minor-Versionen aus CHANGELOG.md: oben zum Durchwischen, darunter die gewählte (anfangs die
+// neueste) als Kurzfassung und ihre einzelnen Updates zum Aufklappen
 @Component({
   selector: 'app-changelog',
-  imports: [BackLink, MatIconModule],
+  imports: [BackLink, MatIconModule, NgTemplateOutlet],
   templateUrl: './changelog.html',
   styleUrl: './changelog.scss',
 })
 export class Changelog {
   private readonly injector = inject(Injector);
   private readonly strip = viewChild.required<ElementRef<HTMLElement>>('strip');
-  readonly releases = parseChangelog(changelog);
+  readonly groups = groupReleases(parseChangelog(changelog));
   readonly index = signal(0);
-  readonly release = computed(() => this.releases[this.index()]);
+  readonly group = computed(() => this.groups[this.index()]);
 
   // Sprungmarken, damit man nicht über hundert Karten wischen muss
   readonly eras = [
@@ -36,7 +38,7 @@ export class Changelog {
   readonly era = computed(() => this.eras.filter((era) => this.index() >= era.from).length - 1);
 
   select(index: number): void {
-    if (!this.releases[index]) return;
+    if (!this.groups[index]) return;
     this.index.set(index);
     afterNextRender(() => this.center(index), { injector: this.injector });
   }
@@ -52,6 +54,6 @@ export class Changelog {
   }
 
   private firstOf(prefix: string): number {
-    return this.releases.findIndex((release) => release.version.startsWith(prefix));
+    return this.groups.findIndex((group) => group.version.startsWith(prefix));
   }
 }

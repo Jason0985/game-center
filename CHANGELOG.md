@@ -17,8 +17,17 @@ Ab 6.0 gilt **Major.Minor.Patch**:
 CHANGELOG, CLAUDE.md) braucht kein Release. Die App zeigt die Version als „6.0“ bzw. bei
 Bugfixes als „6.0.1“.
 
+„Was ist neu“ in der App fasst alle Patches einer Minor-Version zusammen. Dafür steht unter der
+Minor-Version ein Block mit `> - …`: das Wichtigste aus allen ihren Patches auf dem letzten Stand.
+Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein Test prüft das).
+
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
+
+## 6.25.3 – 26. Dezember 2026
+
+- „Was ist neu“ ist übersichtlicher: Oben steht jede größere Version nur einmal, zum Beispiel 6.25,
+  mit einer kurzen Zusammenfassung. Die kleinen Updates dazu klappst du darunter auf.
 
 ## 6.25.2 – 26. Dezember 2026
 
@@ -36,6 +45,12 @@ hohen 5er-Nummern.
   Höhe beginnen.
 
 ## 6.25 – 26. Dezember 2026
+
+> - Am PC und auf dem Tablet quer nutzen die Seiten die ganze Breite, mit zwei oder drei
+>   Spalten.
+> - Lobby am PC neu geordnet: Spiel und Spieler nebeneinander, die Knöpfe fest unter dem Spiel.
+> - Alle Fenster sehen oben gleich aus und schließen sich mit dem X.
+> - „Was ist neu“ fasst kleine Updates zu einer Version zusammen.
 
 - Neu am PC und auf dem Tablet im Querformat: Die Navigation sitzt oben, und die Seiten nutzen die
   Breite. Home zeigt vier Kacheln nebeneinander, Lobby, Multiplayer, Profil, Statistik und
@@ -79,6 +94,12 @@ hohen 5er-Nummern.
 
 ## 6.23 – 26. Dezember 2026
 
+> - Neue Spielauswahl mit Suche und Reitern, auch für „Spiel vorschlagen“. Ein Tipp erklärt das
+>   Spiel, erst der Knopf unten wählt es aus.
+> - Multiplayer-Ansicht aufgeräumt, „Anfragen“ fragt direkt beim Host an.
+> - Uhrzeit einstellen auf Android mit einer Uhr, die auf jeden Bildschirm passt.
+> - Statistik, Sammlung, Ranking und Endstand übersichtlicher und einheitlich.
+
 - Neue Spielauswahl: Suche, Reiter nach Art und „Zuletzt gespielt“, die Spiele als Symbole.
   Ein Tipp erklärt das Spiel unten kurz, erst „… spielen“ wählt es aus.
 - Spiele, für die ihr zu wenige oder zu viele seid, sind blass.
@@ -100,6 +121,10 @@ hohen 5er-Nummern.
   Profil, in der Lobby und am Tisch im Menü ⋮.
 
 ## 6.21 – 25. Dezember 2026
+
+> - Host anfragen: Bei offenen Lobbys kannst du ohne Code um Einlass bitten.
+> - Die Chip-Rangliste steht nicht mehr in der Lobbyübersicht, aber weiter auf Home und im
+>   Profil.
 
 - Host anfragen: Bei offenen Lobbys kann man jetzt den Host um Einlass bitten, ohne Code. Er
   sieht die Anfrage in seiner Lobby und als Mitteilung. Lässt er dich rein, bist du gleich drin.
@@ -143,6 +168,9 @@ hohen 5er-Nummern.
   Rennbahn. Die Icon-Schriften bekommen jetzt mit jeder Änderung einen neuen Dateinamen.
 
 ## 6.16 – 25. Dezember 2026
+
+> - Chips schenken und um Chips bitten, bei Freunden und Leuten in deiner Lobby.
+> - Blackjack: Knöpfe und Einsatz sind nicht mehr verdeckt.
 
 - Chips schenken und um Chips bitten: an Freunde und an Leute in deiner Lobby. Zu finden in der
   Lobby, im Menü ⋮ am Tisch, im Direktvergleich mit Freunden und im Fenster beim Bankrott. Eine
@@ -196,6 +224,12 @@ hohen 5er-Nummern.
   Platz für alle Mitspieler; wer bereit ist, bekommt einen grünen Haken.
 
 ## 6.14.0 – 24. Dezember 2026
+
+> - Neues Spiel: Roulette für 1 bis 8 Spieler.
+> - Chips im Konto: Gewinne und Verluste aus Blackjack und Roulette bleiben erhalten.
+> - Einsätze wachsen mit deinem Guthaben, die Chipwerte kannst du selbst einstellen.
+> - Wer pleite ist, bekommt um 0 Uhr 500 neue Chips.
+> - Lobby wechseln geht jetzt direkt, die App fragt vorher nach.
 
 - **Roulette** im Multiplayer (1–8 Spieler, europäisch mit einer Null).
   - Alle setzen gleichzeitig auf dem Tableau: Plein, Cheval, Transversale, Carré,
@@ -274,6 +308,9 @@ hohen 5er-Nummern.
 
 ## 6.11.0 – 24. Dezember 2026
 
+> - Durak mit echtem klassischem Kartenblatt und runderen Ecken.
+> - Aufnehmen vieler Karten ruckelt nicht mehr.
+
 - Durak: neues, detailliertes Kartenblatt im klassischen Stil.
   - Vorderseiten auf cremeweißem Papier mit Eckzeichen B, D, K, A.
   - Zahlenkarten mit den Farbsymbolen wie gedruckt, Ass mit verziertem Ring.
@@ -315,6 +352,10 @@ hohen 5er-Nummern.
 
 ## 6.10.0 – 24. Dezember 2026
 
+> - Lobby einladen per QR-Code, Link und Code führen direkt in die Lobby.
+> - Durak: Karten legst du durch Ziehen, jeder Angreifer entscheidet selbst, wann er fertig ist.
+> - Mitspieler-Schilder ragen nicht mehr über die Kopfzeile.
+
 - Lobby einladen: neuer vierter Knopf **QR-Code**. Er zeigt einen QR-Code mit dem
   Einladungslink und darunter den Lobby-Code; zum Scannen mit der Handykamera.
 - Einladungslink und QR-Code führen jetzt direkt in die Lobby: Mit Konto (oder als Gast mit
@@ -329,6 +370,10 @@ hohen 5er-Nummern.
   wegziehen; ein kurzer Zug federt zurück.
 
 ## 6.9.0 – 24. Dezember 2026
+
+> - Neues Spiel: Durak für 2 bis 6 Spieler.
+> - Fenster von unten lassen sich am Griff wegziehen, die Titelzeile bleibt beim Scrollen
+>   stehen.
 
 - Neues Multiplayer-Spiel **Durak** (2–6 Spieler, 36 Karten). Angreifen, verteidigen,
   zulegen und aufnehmen; Trumpf steht dauerhaft oben rechts, der Stapel mit der
@@ -350,6 +395,8 @@ hohen 5er-Nummern.
 - Admin-Aktivität: Schalter „Meine Admin-Konten ausblenden“ rechnet alle Admin-Konten aus den Zahlen heraus (standardmäßig an, merkt sich das Gerät).
 
 ## 6.7.0 – 9. Dezember 2026
+
+> - Für Admins: neue Übersicht, wie die App genutzt wird, nur mit Zahlen und ohne Namen.
 
 - Admin: neuer Bereich **Aktivität** ganz oben – anonyme Übersicht, wie die App genutzt wird.
   Kacheln für Konten, gerade online, Anmeldungen, Spieler, Partien, Lobbys, Chat und
@@ -380,6 +427,9 @@ hohen 5er-Nummern.
 
 ## 6.5.0 – 7. Dezember 2026
 
+> - F1-Strecken: Reifenmischungen mit Farben und optimaler Temperatur.
+> - „Zurück“ bleibt beim Scrollen erreichbar.
+
 - F1-Strecken: Im i oben rechts klappen die Reifenmischungen auf. Jede Mischung steht mit
   einem kleinen Reifen in ihrer Farbe da (Soft rot, Medium gelb, Hard weiß), dazu die C-Nummer
   und die optimale Temperatur aus den F1-26-Spieldaten.
@@ -401,6 +451,9 @@ hohen 5er-Nummern.
 - Bremsen erscheinen überall als „Druck/Balance“ (z. B. 100/57), wie bei den Streckenwerten.
 
 ## 6.4.0 – 7. Dezember 2026
+
+> - F1-Strecken: eigene Setups aus Discord einfügen und Qualifying und Rennen vergleichen.
+> - Streckendetail aufgeräumt, allgemeine Infos stecken hinter dem i.
 
 - F1-Strecken: **Meine Setups**. Im Streckendetail über das Einfügen-Symbol oben rechts ein
   Setup aus Discord reinkopieren und Qualifying oder Rennen wählen. Die App liest Aero,
@@ -425,6 +478,10 @@ hohen 5er-Nummern.
   wieder hin). Zwischen Tabs blendet sich die neue Seite jetzt selbst ein.
 
 ## 6.3.0 – 5. Dezember 2026
+
+> - Vibration bei jedem Tippen, jetzt auch auf iPhone und iPad.
+> - Einheitliche Kopfzeile auf allen Unterseiten.
+> - Der Wechsel zwischen den Tabs läuft ruhiger.
 
 - Haptisches Feedback überall, wie die System-Haptik am Handy: jede Taste, jeder Link, Tab,
   Schalter und „Zurück“ gibt einen kurzen Tick (12 ms). Erfolgsmeldungen enden mit einem
@@ -463,6 +520,10 @@ Bewegung nach den UX- und Animationsregeln des neuen Skills `ux-motion` (Aussehe
 
 ## 6.2.0 – 3. Dezember 2026
 
+> - Neues Logo mit drei Karten.
+> - Listen, Hinweise und Mitteilungen bewegen sich weicher.
+> - In der Tab-Leiste blitzt nichts mehr auf.
+
 - Kleine Textänderung im Offline-Hinweis (über `npm run ship` ohne Angabe veröffentlicht,
   daher Minor statt Patch).
 
@@ -473,6 +534,8 @@ Bewegung nach den UX- und Animationsregeln des neuen Skills `ux-motion` (Aussehe
   runden Enden auf.
 
 ## 6.1.0 – 3. Dezember 2026
+
+> - Mitteilungen fahren als Fenster von oben herein, die Seite darunter bleibt stehen.
 
 - Mitteilungen fahren als Panel von oben über die aktuelle Seite, statt eine eigene Seite zu
   öffnen. Schließen mit „Zurück“, durch Hochwischen am Griff, Tippen daneben oder die
@@ -498,6 +561,10 @@ Bewegung nach den UX- und Animationsregeln des neuen Skills `ux-motion` (Aussehe
   auf dem aktuellen Stand (Am Tisch spielen, Routen-Check, Freunde, Mitteilungen).
 
 ## 6.0.0 – 3. Dezember 2026
+
+> - Freunde: Anfragen direkt im Profil und ein Direktvergleich.
+> - Tischtennis und Imposter lokal werden im Konto gespeichert.
+> - „Zurück“ führt zu der Seite, von der du kamst.
 
 Das große Aufräum-Release: Freunde komplett, alle Werkzeuge im Konto und ein neues
 Versionsschema.
