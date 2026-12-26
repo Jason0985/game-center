@@ -1,58 +1,104 @@
-<div class="sheet-grip" aria-hidden="true"></div>
-
-<div class="time" role="group" aria-label="Uhrzeit">
-  <button
-    type="button"
-    [attr.aria-pressed]="part() === 'hour'"
-    [attr.aria-label]="'Stunde ' + hour()"
-    (click)="part.set('hour')"
-  >
-    {{ two(hour()) }}
-  </button>
-  <span aria-hidden="true">:</span>
-  <button
-    type="button"
-    [attr.aria-pressed]="part() === 'minute'"
-    [attr.aria-label]="'Minute ' + minute()"
-    (click)="part.set('minute')"
-  >
-    {{ two(minute()) }}
-  </button>
-</div>
-
-<div
-  class="dial"
-  role="slider"
-  tabindex="0"
-  data-haptic="off"
-  aria-valuemin="0"
-  [attr.aria-label]="part() === 'hour' ? 'Stunde' : 'Minute'"
-  [attr.aria-valuemax]="part() === 'hour' ? 23 : 59"
-  [attr.aria-valuenow]="value()"
-  (pointerdown)="drag($event)"
-  (pointermove)="drag($event)"
-  (pointerup)="drop()"
-  (keydown.arrowUp)="step($event, 1)"
-  (keydown.arrowRight)="step($event, 1)"
-  (keydown.arrowDown)="step($event, -1)"
-  (keydown.arrowLeft)="step($event, -1)"
->
-  <span class="hand" [class.hand--inner]="inner()" [style.rotate.deg]="angle()"></span>
-  @for (label of labels(); track part() + label.value) {
-    <span
-      class="label"
-      [class.label--inner]="label.inner"
-      [class.label--on]="label.value === value()"
-      [style.left.%]="label.left"
-      [style.top.%]="label.top"
-      >{{ label.text }}</span
+@if (typing()) {
+  <div class="time" role="group" aria-label="Uhrzeit">
+    <input
+      inputmode="numeric"
+      maxlength="2"
+      aria-label="Stunde"
+      [value]="two(hour())"
+      (focus)="$any($event.target).select()"
+      (input)="type('hour', $event)"
+      (change)="type('hour', $event)"
+      (keydown.enter)="confirm()"
+    />
+    <span aria-hidden="true">:</span>
+    <input
+      inputmode="numeric"
+      maxlength="2"
+      aria-label="Minute"
+      [value]="two(minute())"
+      (focus)="$any($event.target).select()"
+      (input)="type('minute', $event)"
+      (change)="type('minute', $event)"
+      (keydown.enter)="confirm()"
+    />
+  </div>
+} @else {
+  <div class="time" role="group" aria-label="Uhrzeit">
+    <button
+      type="button"
+      [attr.aria-pressed]="part() === 'hour'"
+      [attr.aria-label]="'Stunde ' + hour()"
+      (click)="part.set('hour')"
     >
-  }
-</div>
+      {{ two(hour()) }}
+    </button>
+    <span aria-hidden="true">:</span>
+    <button
+      type="button"
+      [attr.aria-pressed]="part() === 'minute'"
+      [attr.aria-label]="'Minute ' + minute()"
+      (click)="part.set('minute')"
+    >
+      {{ two(minute()) }}
+    </button>
+  </div>
 
-<div class="actions">
-  <button type="button" class="ui-btn ui-btn--secondary" (click)="sheet.dismiss()">
-    Abbrechen
+  <div
+    class="dial"
+    role="slider"
+    tabindex="0"
+    data-haptic="off"
+    aria-valuemin="0"
+    [attr.aria-label]="part() === 'hour' ? 'Stunde' : 'Minute'"
+    [attr.aria-valuemax]="part() === 'hour' ? 23 : 59"
+    [attr.aria-valuenow]="value()"
+    (pointerdown)="drag($event)"
+    (pointermove)="drag($event)"
+    (pointerup)="drop()"
+    (keydown.arrowUp)="step($event, 1)"
+    (keydown.arrowRight)="step($event, 1)"
+    (keydown.arrowDown)="step($event, -1)"
+    (keydown.arrowLeft)="step($event, -1)"
+  >
+    <span
+      class="hand"
+      [class.hand--inner]="inner()"
+      [class.hand--between]="part() === 'minute' && minute() % 5"
+      [style.rotate.deg]="angle()"
+    ></span>
+    @for (label of labels(); track part() + label.value) {
+      <span
+        class="label ui-fade-in"
+        [class.label--inner]="label.inner"
+        [class.label--on]="label.value === value()"
+        [style.left.%]="label.left"
+        [style.top.%]="label.top"
+        >{{ label.text }}</span
+      >
+    }
+  </div>
+}
+
+<div class="foot">
+  <button
+    type="button"
+    class="mode"
+    [attr.aria-label]="typing() ? 'Uhr zeigen' : 'Zeit eintippen'"
+    (click)="typing.set(!typing())"
+  >
+    @if (typing()) {
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z"
+        />
+      </svg>
+    }
   </button>
-  <button type="button" class="ui-btn" (click)="confirm()">Festlegen</button>
+  <div class="actions">
+    <button type="button" (click)="dialog.close('')">Löschen</button>
+    <button type="button" (click)="dialog.close()">Abbrechen</button>
+    <button type="button" (click)="confirm()">Festlegen</button>
+  </div>
 </div>

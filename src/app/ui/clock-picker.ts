@@ -1,9 +1,6 @@
 import { Component, computed, Directive, ElementRef, inject, signal } from '@angular/core';
-import {
-  MAT_BOTTOM_SHEET_DATA,
-  MatBottomSheet,
-  MatBottomSheetRef,
-} from '@angular/material/bottom-sheet';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { FeedbackService } from '../services/feedback.service';
 
 type Part = 'hour' | 'minute';
@@ -22,15 +19,18 @@ export function clockValue(part: Part, x: number, y: number): number {
 
 const two = (value: number) => String(value).padStart(2, '0');
 
-// Uhr zum Einstellen: erst Stunde, dann Minute, tippen oder den Zeiger ziehen
+// Nachbau der Uhr von Android: erst Stunde, dann Minute, tippen oder den Zeiger ziehen; über die
+// Tastatur unten links lässt sich die Zeit auch eintippen
 @Component({
-  selector: 'app-clock-sheet',
+  selector: 'app-clock-dialog',
+  imports: [MatIconModule],
   templateUrl: './clock-picker.html',
   styleUrl: './clock-picker.scss',
 })
-export class ClockSheet {
+export class ClockDialog {
   private readonly feedback = inject(FeedbackService);
-  readonly sheet = inject<MatBottomSheetRef<ClockSheet, string>>(MatBottomSheetRef);
+  readonly dialog = inject<MatDialogRef<ClockDialog, string>>(MatDialogRef);
+  readonly typing = signal(false);
   readonly part = signal<Part>('hour');
   readonly hour = signal(0);
   readonly minute = signal(0);
@@ -59,7 +59,7 @@ export class ClockSheet {
   });
 
   constructor() {
-    const start = /^(\d{2}):(\d{2})/.exec(inject<string>(MAT_BOTTOM_SHEET_DATA));
+    const start = /^(\d{2}):(\d{2})/.exec(inject<string>(MAT_DIALOG_DATA));
     const now = new Date();
     this.hour.set(start ? +start[1] : now.getHours());
     this.minute.set(start ? +start[2] : now.getMinutes());
@@ -91,8 +91,19 @@ export class ClockSheet {
     this.set((this.value() + by + size) % size);
   }
 
+  // Eintippen: Unmögliches (24 Uhr, 75 Minuten) wird nicht übernommen
+  type(part: Part, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '');
+    const value = +digits;
+    if (digits && value < (part === 'hour' ? 24 : 60)) {
+      (part === 'hour' ? this.hour : this.minute).set(value);
+    }
+    if (event.type === 'change') input.value = two(part === 'hour' ? this.hour() : this.minute());
+  }
+
   confirm(): void {
-    this.sheet.dismiss(`${two(this.hour())}:${two(this.minute())}`);
+    this.dialog.close(`${two(this.hour())}:${two(this.minute())}`);
   }
 
   private set(value: number): void {
@@ -110,22 +121,24 @@ export class ClockSheet {
 })
 export class ClockPicker {
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly dialog = inject(MatDialog);
   // Schreibgeschützt öffnet Chrome seine Uhr nicht
   readonly android = /android/i.test(navigator.userAgent);
 
   open(): void {
     if (!this.android) return;
-    this.bottomSheet
-      .open<ClockSheet, string, string>(ClockSheet, {
+    this.dialog
+      .open<ClockDialog, string, string>(ClockDialog, {
         data: this.input.value,
-        panelClass: 'app-sheet-panel',
-        backdropClass: 'app-sheet-backdrop',
+        panelClass: 'clock-dialog',
+        maxWidth: '100vw',
+        autoFocus: false,
         ariaLabel: 'Uhrzeit einstellen',
       })
-      .afterDismissed()
+      .afterClosed()
       .subscribe((time) => {
-        if (!time || time === this.input.value) return;
+        // Leer heißt „Löschen“, undefined „Abbrechen“
+        if (time === undefined || time === this.input.value) return;
         this.input.value = time;
         this.input.dispatchEvent(new Event('input', { bubbles: true }));
         this.input.dispatchEvent(new Event('change', { bubbles: true }));
