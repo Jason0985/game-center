@@ -1,74 +1,62 @@
-<div class="game-setup-root ui-page-root">
-  <div class="ui-nav-bar">
-    <a class="ui-back-link" routerLink="/collection">
-      <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-    </a>
-  </div>
-  <section class="ui-hero hero">
-    <h1 class="ui-title">Brettspiel <span class="ui-accent">Ranking</span></h1>
-    <p class="ui-subtitle">
-      Punkte erfassen, automatisch zusammenrechnen und den Spielstand immer im Blick behalten
-    </p>
-  </section>
+<div class="ui-page-root">
+  <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+    </div>
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Ranking</h1>
+      <p class="ui-page-lead">Punkte eintragen, die App zählt zusammen</p>
+    </header>
 
-  <mat-card class="add-card ui-surface">
-    <mat-card-content class="add-content">
-      <div class="add-heading">
-        <div class="add-icon"><mat-icon aria-hidden="true">person_add</mat-icon></div>
-        <div>
-          <div class="add-title">Spieler hinzufügen</div>
-          <div class="add-hint">Wer sitzt heute mit am Tisch?</div>
-        </div>
-      </div>
-      <div class="top">
-        <mat-form-field appearance="outline" class="name-field">
-          <mat-label>Name eingeben</mat-label>
-          <input matInput [(ngModel)]="name" (keyup.enter)="add()" />
-        </mat-form-field>
-        <button
-          mat-flat-button
-          color="primary"
-          class="add-button ui-button ui-button--icon-after"
-          (click)="add()"
-        >
-          <span>Spieler hinzufügen</span>
-          <mat-icon aria-hidden="true">add</mat-icon>
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
+    @if (players$ | async; as players) {
+      <section class="panel">
+        <h2>Wer spielt mit?</h2>
+        <form class="input-row" (submit)="$event.preventDefault(); add()">
+          <input
+            type="text"
+            name="name"
+            autocomplete="off"
+            enterkeyhint="done"
+            placeholder="Name"
+            aria-label="Name des Spielers"
+            [(ngModel)]="name"
+          />
+          <button
+            type="submit"
+            class="primary"
+            aria-label="Spieler hinzufügen"
+            [disabled]="!name.trim()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+          </button>
+        </form>
+        @if (players.length) {
+          <ol class="players">
+            @for (player of players; track player.id) {
+              <li class="player">
+                <span class="rank-place">{{ $index + 1 }}</span>
+                <span class="who"
+                  ><span class="name">{{ player.name }}</span></span
+                >
+                <button
+                  type="button"
+                  class="rank-remove"
+                  [attr.aria-label]="player.name + ' entfernen'"
+                  (click)="removePlayer(player.id)"
+                >
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </li>
+            }
+          </ol>
+        }
+      </section>
 
-  <div class="player-card-list ui-surface">
-    <mat-card
-      *ngFor="let player of players$ | async; let rank = index; trackBy: trackById"
-      class="ui-player-card"
-    >
-      <div class="ui-player-info">
-        <span class="ui-rank-badge">{{ rank + 1 }}</span>
-        <div class="player-details">
-          <div class="ui-player-name">{{ player.name }}</div>
-        </div>
-      </div>
-      <button
-        mat-mini-fab
-        color="warn"
-        class="remove-player-button"
-        type="button"
-        [attr.aria-label]="player.name + ' entfernen'"
-        (click)="removePlayer(player.id)"
-      >
-        <mat-icon aria-hidden="true">remove</mat-icon>
+      <button type="button" class="ui-btn" [disabled]="!players.length" (click)="startGame()">
+        <mat-icon aria-hidden="true">play_arrow</mat-icon>Spiel starten
       </button>
-    </mat-card>
+    }
   </div>
-
-  <button
-    mat-flat-button
-    color="primary"
-    class="start-button ui-button ui-button--icon-after"
-    (click)="startGame()"
-  >
-    <span>Spiel starten</span>
-    <mat-icon aria-hidden="true">play_arrow</mat-icon>
-  </button>
 </div>

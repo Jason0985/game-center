@@ -20,6 +20,7 @@ import { Place, RouteCheckService, Schedule } from './route-check.service';
 import { DAYS } from './route-format';
 import { RaplaModulesSheet, RaplaModulesSheetData } from './rapla-modules-sheet';
 import { DEFAULT_RAPLA_LEAD_MIN } from '../../../../../supabase/functions/route-traffic/route-logic';
+import { ClockPicker } from '../../../ui/clock-picker';
 
 const SEARCH_DELAY_MS = 300;
 const WORKDAYS = [1, 2, 3, 4, 5];
@@ -37,7 +38,7 @@ interface ScheduleDraft extends Schedule {
 /** Route anlegen oder bearbeiten: Start, Ziel, Check-Zeiten und Benachrichtigungen. */
 @Component({
   selector: 'app-route-editor',
-  imports: [MatIcon, RouterLink, SkeletonRows],
+  imports: [ClockPicker, MatIcon, RouterLink, SkeletonRows],
   templateUrl: './route-editor.html',
   styleUrl: './route-editor.scss',
 })

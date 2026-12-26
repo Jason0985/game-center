@@ -1,11 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
 import { ConfirmationDialog } from '../../../confirmation-dialog';
@@ -17,19 +13,9 @@ import { map } from 'rxjs/operators';
 @Component({
   selector: 'app-scoreboard',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatDialogModule,
-    MatIconModule,
-    MatCardModule,
-    RouterLink,
-  ],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, RouterLink],
   templateUrl: './scoreboard.html',
-  styleUrls: ['./scoreboard.scss'],
+  styleUrl: '../_ranking.scss',
 })
 export class Scoreboard {
   hasCompletedRound = false;
@@ -78,9 +64,5 @@ export class Scoreboard {
         this.game.finishGame();
         this.router.navigate(['/ranking/end-score']);
       });
-  }
-
-  trackById(_: number, p: PlayerModel) {
-    return p.id;
   }
 }

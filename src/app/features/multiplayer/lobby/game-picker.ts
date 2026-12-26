@@ -47,7 +47,11 @@ export class GamePicker {
         ...kind,
         games: GAMES.filter((game) => game.kind === kind.key),
       })),
-    ].filter((section) => section.games.length && (tab === 'alle' || tab === section.key));
+    ].filter(
+      (section) =>
+        section.games.length &&
+        (tab === section.key || (tab === 'alle' && section.key !== 'zuletzt')),
+    );
   });
 
   // Angetipptes Spiel, unten erklärt; noch nicht gewählt

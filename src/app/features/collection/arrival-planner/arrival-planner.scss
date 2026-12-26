@@ -1,20 +1,7 @@
 @use 'arrival-planner-shared';
 
-.planner-header,
 .planner-content {
   width: min(100%, var(--content-width));
-  box-sizing: border-box;
-}
-
-.planner-header {
-  position: relative;
-  margin-bottom: 24px;
-  padding-top: 4px;
-  text-align: center;
-}
-
-.planner-heading {
-  width: 100%;
   box-sizing: border-box;
 }
 

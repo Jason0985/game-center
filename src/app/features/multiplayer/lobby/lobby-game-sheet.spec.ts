@@ -66,16 +66,14 @@ describe('LobbyGameSheet', () => {
   };
   const text = (): string => fixture.nativeElement.textContent;
 
-  it('zeigt zuletzt gespielte Spiele, dann alle nach Art, und markiert das aktuelle', async () => {
+  it('zeigt alle Spiele nach Art, zuletzt gespielte nur im eigenen Reiter', async () => {
     await render('skip-bo');
-    expect(names().slice(0, 2)).toEqual([
-      expect.stringContaining('Roulette'),
-      expect.stringContaining('Uno'),
-    ]);
-    // Zwei zuletzt gespielte und alle 13
-    expect(names()).toHaveLength(15);
+    expect(names()).toHaveLength(13);
     const marked = buttons('.game[aria-pressed="true"]');
     expect(marked.map((game) => game.textContent)).toEqual([expect.stringContaining('Skip-Bo')]);
+
+    await tap('.tabs button', 'Zuletzt');
+    expect(names()).toEqual([expect.stringContaining('Roulette'), expect.stringContaining('Uno')]);
   });
 
   it('erklärt ein Spiel beim Antippen und wählt es erst mit dem Knopf', async () => {

@@ -1,0 +1,157 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-height: 96dvh;
+  box-sizing: border-box;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+  user-select: none;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-rounded);
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.time button {
+  min-width: 84px;
+  min-height: 64px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-fill);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-ios);
+}
+
+.time button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+// So groß wie möglich, aber immer mit Platz für Zeit und Knöpfe
+.dial {
+  position: relative;
+  width: min(300px, 100%, 100dvh - 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-fill);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.time button:focus-visible,
+.dial:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.hand {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 42%;
+  background: var(--color-primary);
+  transform-origin: bottom;
+}
+
+.hand--inner {
+  height: 27%;
+}
+
+.hand::before,
+.hand::after {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--color-primary);
+  content: '';
+  translate: -50% -50%;
+}
+
+.hand::before {
+  top: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.hand::after {
+  top: 100%;
+  width: 8px;
+  height: 8px;
+}
+
+.label {
+  position: absolute;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.label--inner {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.label--on {
+  color: var(--color-primary-text);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.actions .ui-btn {
+  min-width: 0;
+  padding: 0 10px;
+}
+
+// Handy quer: Uhr links, Zeit und Knöpfe rechts
+@media (orientation: landscape) and (max-height: 520px) {
+  :host {
+    grid-template: auto 1fr auto / auto 1fr;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  .sheet-grip {
+    grid-column: 1 / -1;
+  }
+
+  .dial {
+    grid-row: 2 / 4;
+    grid-column: 1;
+    width: min(300px, 100dvh - 70px);
+  }
+
+  .time,
+  .actions {
+    grid-column: 2;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+
+  .actions .ui-btn:last-child {
+    order: -1;
+  }
+}

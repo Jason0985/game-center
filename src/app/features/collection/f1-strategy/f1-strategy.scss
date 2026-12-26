@@ -1,4 +1,3 @@
-.f1-strategy-header,
 .track-content {
   width: min(100%, var(--content-width));
   box-sizing: border-box;
@@ -72,22 +71,6 @@
 .track-action:focus-visible {
   outline: 2px solid var(--color-primary-light);
   outline-offset: 2px;
-}
-
-.f1-strategy-header {
-  position: relative;
-  margin-bottom: 24px;
-  padding-top: 4px;
-  text-align: center;
-}
-
-.ui-kicker {
-  margin: 0 0 8px;
-  color: var(--color-text-subtle);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .track-list {

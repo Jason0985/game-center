@@ -290,29 +290,6 @@ mat-card.ui-player-card {
   white-space: nowrap;
 }
 
-.ui-player-score {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-left: auto;
-  color: var(--color-text);
-  font-size: 21px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.ui-player-score .score-value {
-  color: var(--color-text);
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.ui-player-score .score-unit {
-  color: var(--color-text-subtle);
-  font-size: 13px;
-  font-weight: 400;
-}
-
 .ui-rank-badge {
   display: grid;
   place-items: center;
@@ -324,14 +301,6 @@ mat-card.ui-player-card {
   color: var(--color-text);
   font-size: 18px;
   font-weight: 800;
-}
-
-.ui-rank-badge--small {
-  flex-basis: 30px;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-small);
-  font-size: 13px;
 }
 
 .ui-rank-badge--large {
@@ -352,21 +321,6 @@ mat-card.ui-player-card {
 .ui-hero {
   width: min(100%, var(--content-width));
   text-align: left;
-}
-
-.ui-title {
-  margin: 8px 0 6px;
-  font-size: clamp(28px, 8vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.022em;
-  line-height: 1.2;
-}
-
-.ui-subtitle {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 15px;
-  line-height: 1.4;
 }
 
 .detail-legend {
@@ -481,11 +435,6 @@ mat-card.ui-surface {
   color: var(--color-text-muted);
   font-size: 12px;
   font-weight: 500;
-}
-
-// Früher farbig hervorgehobenes Titelwort; bewusst ruhig gehalten
-.ui-accent {
-  color: inherit;
 }
 
 /* Skeleton: Platzhalter für Bereiche ohne echte Daten (Wireframe-Optik).
@@ -1094,6 +1043,13 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   padding: 4px 4px 0;
 }
 
+// Seiten ohne .ui-page (Ankunftsplaner, F1, Paddle, Rennergebnisse): gleiche Breite, gleicher Abstand
+.ui-page-root > .ui-page-head {
+  width: min(100%, var(--content-width));
+  box-sizing: border-box;
+  margin-bottom: 24px;
+}
+
 .ui-large-title {
   margin: 0;
   font-family: var(--font-rounded);
@@ -1353,17 +1309,6 @@ button.ui-row:active {
   margin-right: -4px;
   color: var(--color-text-subtle);
   font-size: 22px !important;
-}
-
-.ui-soon {
-  flex: none;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .ui-avatar-initials {

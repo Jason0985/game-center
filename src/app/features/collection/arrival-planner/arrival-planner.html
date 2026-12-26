@@ -13,12 +13,9 @@
       <mat-icon aria-hidden="true">tune</mat-icon>
     </button>
   </div>
-  <header class="planner-header ui-hero">
-    <div class="planner-heading">
-      <p class="ui-kicker">Tagesplanung</p>
-      <h1 class="ui-title">Ankunfts<span class="ui-accent">planer</span></h1>
-      <p class="ui-subtitle">Wann musst du los, um pünktlich anzukommen?</p>
-    </div>
+  <header class="ui-page-head">
+    <h1 class="ui-large-title">Ankunftsplaner</h1>
+    <p class="ui-page-lead">Wann musst du los, um pünktlich anzukommen?</p>
   </header>
 
   <main class="planner-content">
@@ -56,6 +53,7 @@
           id="arrival-time"
           class="arrival-time-input"
           type="time"
+          appClockPicker
           [value]="arrivalTime()"
           (input)="updateArrivalTime($event)"
           aria-label="Gewünschte Ankunftszeit"

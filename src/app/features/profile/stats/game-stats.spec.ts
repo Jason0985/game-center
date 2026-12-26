@@ -57,5 +57,7 @@ describe('computeStats', () => {
     const uno = stats.perGame.find((game) => game.key === 'uno');
     expect(uno?.best).toBeNull();
     expect(stats.favorite).toBe('Flip 7');
+    // Nie Gespieltes fehlt, das Meistgespielte steht oben
+    expect(stats.perGame.map((game) => game.key)).toEqual(['flip-7', 'uno']);
   });
 });

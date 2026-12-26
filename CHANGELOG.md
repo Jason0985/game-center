@@ -20,6 +20,21 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.23.2 – 26. Dezember 2026
+
+- Uhrzeit einstellen auf Android: eigene Uhr, die auf jeden Bildschirm passt. In der Uhr von
+  Android war „Festlegen“ rechts abgeschnitten (Ankunftsplaner, Routen-Check).
+- Spielauswahl und „Spiel vorschlagen“: „Zuletzt gespielt“ steht nur noch im Reiter „Zuletzt“,
+  nicht mehr doppelt unter „Alle“.
+- Ranking und Endstand im Stil der übrigen Seiten; ohne beendetes Spiel erklärt der Endstand, was
+  fehlt, statt leer zu sein.
+- Statistik „Nach Spiel“: nur gespielte Spiele, das meistgespielte zuerst, in den Farben der
+  Spielauswahl.
+- Sammlung: kurze Beschreibungen, nichts ist mehr abgeschnitten.
+- Überschriften stehen überall links, Schalter sind überall lila.
+- Routen-Check: „Rückweg“ passt in den Schalter.
+- „Neu in 6.23“ nennt den richtigen Knopf („Anfragen“). „Spielstände behalten · Bald“ ist weg.
+
 ## 6.23.1 – 26. Dezember 2026
 
 - „Spiel vorschlagen“ zeigt Mitspielern jetzt dieselbe Spielauswahl wie dem Host, mit Suche,

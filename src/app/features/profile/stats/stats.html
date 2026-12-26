@@ -74,7 +74,7 @@
             </div>
             @for (game of c.perGame; track game.game_key) {
               <div class="ui-row">
-                <span class="ui-row-icon" style="--tile: var(--tile-orange)">
+                <span class="ui-row-icon" [style.--tile]="gameInfo(game.game_key)?.tile">
                   <mat-icon aria-hidden="true">{{ gameInfo(game.game_key)?.icon }}</mat-icon>
                 </span>
                 <span class="ui-row-text">
@@ -248,7 +248,7 @@
         <div class="ui-group ui-group--icons ui-stagger">
           @for (game of s.perGame; track game.key) {
             <div class="ui-row">
-              <span class="ui-row-icon" style="--tile: var(--tile-blue)">
+              <span class="ui-row-icon" [style.--tile]="game.tile">
                 <mat-icon aria-hidden="true">{{ game.icon }}</mat-icon>
               </span>
               <span class="ui-row-text">
