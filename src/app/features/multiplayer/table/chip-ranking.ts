@@ -334,29 +334,27 @@ export function openChipRanking(dialog: MatDialog): void {
         </button>
       }
     } @else if (userId() && !hidden()) {
-      <div class="ui-group ui-group--icons">
-        <button type="button" class="ui-row" (click)="open()">
-          <span class="ui-row-icon" style="--tile: var(--tile-orange)">
-            <mat-icon aria-hidden="true">emoji_events</mat-icon>
+      <button type="button" class="ui-row" (click)="open()">
+        <span class="ui-row-icon" style="--tile: var(--tile-orange)">
+          <mat-icon aria-hidden="true">emoji_events</mat-icon>
+        </span>
+        <span class="ui-row-text">
+          <span class="ui-row-title">Chip-Rangliste</span>
+          <span class="ui-row-sub">
+            @if (summary(); as own) {
+              {{ own.sub }}
+            } @else if (failed()) {
+              Wer hat die meisten Chips?
+            } @else {
+              <span class="ui-skeleton line" aria-label="Wird geladen"></span>
+            }
           </span>
-          <span class="ui-row-text">
-            <span class="ui-row-title">Chip-Rangliste</span>
-            <span class="ui-row-sub">
-              @if (summary(); as own) {
-                {{ own.sub }}
-              } @else if (failed()) {
-                Wer hat die meisten Chips?
-              } @else {
-                <span class="ui-skeleton line" aria-label="Wird geladen"></span>
-              }
-            </span>
-          </span>
-          @if (summary()?.place; as place) {
-            <strong class="place">Platz {{ place }}</strong>
-          }
-          <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
-        </button>
-      </div>
+        </span>
+        @if (summary()?.place; as place) {
+          <strong class="place">Platz {{ place }}</strong>
+        }
+        <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+      </button>
     }
   `,
   styles: `
@@ -386,7 +384,7 @@ export class ChipRankingTile {
   readonly failed = signal(false);
   // Multiplayer nicht freigeschaltet
   readonly hidden = signal(false);
-  // Große Kachel für den Homescreen; ohne Rangliste steht dort etwas anderes statt einer Lücke
+  // Große Kachel für den Homescreen, sonst eine Zeile für eine .ui-group; ohne Rangliste steht dort etwas anderes statt einer Lücke
   readonly big = input(false, { transform: booleanAttribute });
   readonly short = computed(() => {
     const own = this.summary();
