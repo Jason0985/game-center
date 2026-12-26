@@ -2037,8 +2037,6 @@ html[data-nav='back']::view-transition-new(root) {
 @media (min-width: 1000px) {
   :root {
     --content-width: 720px;
-    // Unten schwebt keine Leiste mehr
-    --bottom-nav-space: 28px;
   }
 
   .ui-page-root {

@@ -392,6 +392,11 @@
 }
 
 // PC: links das Spiel, rechts die Spieler; die Knöpfe schweben als Karte darunter
+// Nur nebeneinander nötig, am Handy steht die Spielkarte ohnehin oben
+.lobby-game-heading {
+  display: none;
+}
+
 @media (min-width: 1000px) {
   .lobby-body {
     display: grid;
@@ -411,13 +416,17 @@
     flex: none;
   }
 
-  // Überschrift und Karte rechts beginnen auf einer Höhe mit der Spielkarte
-  .lobby-body > .ui-section {
-    margin-top: -4px;
+  // Beide Spalten mit Überschrift in gleicher Höhe, damit die Karten bündig beginnen
+  .lobby-game-heading {
+    display: flex;
+  }
+
+  .lobby-body > .ui-section > .ui-section-title {
+    min-height: 36px;
   }
 
   .lobby-dock {
-    bottom: 20px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     align-self: center;
     width: min(100%, 560px);
     margin: 28px 0 0;
