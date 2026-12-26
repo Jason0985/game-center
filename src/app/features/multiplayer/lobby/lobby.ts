@@ -30,7 +30,6 @@ import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
   canStartLobby,
   eveningWinners,
-  flip7TargetOf,
   gameOf,
   LOBBY_MAX_MEMBERS,
   LobbyDetail,
@@ -41,11 +40,9 @@ import {
   imposterSettingsOf,
   settingsLabel,
   startBlocker,
-  unoRulesOf,
 } from '../lobby.model';
 import { formatMoney } from '../blackjack/blackjack.model';
 import { ImpSettings } from '../imposter/imposter.model';
-import { UNO_HOUSE_RULES } from '../uno/uno.model';
 import { RulesDialog, RulesDialogData } from '../table/rules-dialog';
 import { LobbyInviteSheet, LobbyInviteSheetData } from './lobby-invite-sheet';
 import { LobbyGameSheet, LobbyGameSheetData } from './lobby-game-sheet';
@@ -155,7 +152,13 @@ export class Lobby {
       this.members().find((member) => member.user_id === this.lobby()?.host_user_id)?.name ?? '',
   );
   readonly me = computed(() => this.members().find((member) => member.user_id === this.userId()));
-  readonly readyCount = computed(() => this.members().filter((member) => member.ready).length);
+  // Auf wen es noch ankommt, für den Host
+  private readonly waitingFor = computed(() => {
+    const others = this.members().filter((m) => !m.ready && m.user_id !== this.userId());
+    if (others.length > 1) return `${others.length} Spieler sind noch nicht bereit`;
+    if (others.length) return `${others[0].name} ist noch nicht bereit`;
+    return this.me()?.ready ? null : 'Nur du fehlst noch – tippe auf „Bereit?“';
+  });
   // Starten braucht zusätzlich ein gewähltes, startbares Spiel für diese Spielerzahl
   readonly startBlocker = computed(() =>
     startBlocker(this.lobby()?.game_key, this.members().length),
@@ -166,9 +169,7 @@ export class Lobby {
   readonly status = computed(() => {
     const count = this.members().length;
     if (count < (this.game()?.minPlayers ?? 2)) return null;
-    return (
-      this.startBlocker() ?? `${this.readyCount()} von ${count} bereit – alle müssen bereit sein`
-    );
+    return this.startBlocker() ?? this.waitingFor();
   });
 
   // Gast: was er tun kann bzw. worauf er wartet
@@ -191,44 +192,13 @@ export class Lobby {
     return at ? refillClock(at, this.now()) : null;
   });
   readonly formatMoney = formatMoney;
-  // Zahnrad-Chip neben dem Spiel nur, wenn es etwas einzustellen gibt
+  // „Einstellungen“ nur, wenn es etwas einzustellen gibt
   readonly hasSettings = computed(() => hasGameSettings(this.lobby()?.game_key));
-  // Host: Kurzbeschreibung und Einstellungen in einer Zeile
+  // Kurzbeschreibung und Einstellungen in einer Zeile
   readonly gameSummary = computed(() => {
-    const game = this.game();
-    if (!game) return 'Noch kein Spiel gewählt';
     const lobby = this.lobby();
-    const target = flip7TargetOf(lobby?.game_settings);
-    const settings =
-      lobby?.game_key === 'flip-7'
-        ? target === null
-          ? 'Offen'
-          : `Ziel ${target}`
-        : settingsLabel(lobby?.game_key, lobby?.game_settings);
-    return settings ? `${game.tagline} · ${settings}` : game.tagline;
-  });
-  // Gäste sehen die Einstellungen des Spiels als Chips
-  readonly gameSettings = computed((): { label: string; chips: string[] } | null => {
-    const lobby = this.lobby();
-    const settings = lobby?.game_settings;
-    switch (lobby?.game_key) {
-      case 'flip-7': {
-        const target = flip7TargetOf(settings);
-        return { label: 'Punkteziel', chips: [target === null ? 'Offen' : `${target} Punkte`] };
-      }
-      case 'skip-bo':
-        return {
-          label: 'Spielstapel',
-          chips: [settings?.stockSize ? `${settings.stockSize} Karten` : 'Standard'],
-        };
-      case 'uno': {
-        const active = unoRulesOf(settings);
-        const chips = UNO_HOUSE_RULES.filter((rule) => active[rule.key]).map((r) => r.label);
-        return { label: 'Hausregeln', chips: chips.length ? chips : ['Standardregeln'] };
-      }
-      default:
-        return null;
-    }
+    const settings = settingsLabel(lobby?.game_key, lobby?.game_settings);
+    return [this.game()?.tagline, settings].filter(Boolean).join(' · ');
   });
   readonly rules = computed(() => rulesOf(this.lobby()?.game_key, this.lobby()?.game_settings));
 
@@ -446,6 +416,16 @@ export class Lobby {
       ariaLabel: 'Leute einladen',
       autoFocus: 'dialog',
     });
+  }
+
+  async copyCode(code: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(code);
+      this.toastService.success('Code kopiert');
+    } catch (error) {
+      console.error('Code konnte nicht kopiert werden.', error);
+      this.appErrors.report('Der Code konnte nicht kopiert werden.');
+    }
   }
 
   openGameSheet(): void {

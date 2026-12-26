@@ -20,6 +20,13 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.22 – 26. Dezember 2026
+
+- Lobby aufgeräumt: Oben steht groß das Spiel, darunter „Spiel wechseln“ und „Einstellungen“
+  getrennt nebeneinander. Regeln und eigene Chips haben je eine Zeile in derselben Karte.
+- „Einladen“ und der Lobby-Code stehen bei den Spielern, ein Tipp auf den Code kopiert ihn.
+- Über „Spiel starten“ steht, wer noch nicht bereit ist.
+
 ## 6.21.1 – 25. Dezember 2026
 
 - Die Chip-Rangliste steht nicht mehr in der Lobbyübersicht. Es gibt sie weiter auf Home, im

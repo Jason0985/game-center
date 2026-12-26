@@ -344,12 +344,12 @@ describe('Lobby', () => {
         item.textContent?.includes(label),
       );
 
-    button('Flip 7').click();
+    button('Spiel wechseln').click();
     expect(bottomSheet.open).toHaveBeenLastCalledWith(
       LobbyGameSheet,
       expect.objectContaining({ data: expect.objectContaining({ lobbyId: 'lobby-1' }) }),
     );
-    button('Freie Plätze: 6').click();
+    button('Einladen').click();
     expect(bottomSheet.open).toHaveBeenLastCalledWith(
       LobbyInviteSheet,
       expect.objectContaining({
@@ -359,8 +359,8 @@ describe('Lobby', () => {
 
     fixture.destroy();
     await render('guest');
-    expect(fixture.nativeElement.querySelector('.lobby-game')).toBeNull();
-    expect(text()).not.toContain('Freie Plätze');
+    expect(text()).not.toContain('Spiel wechseln');
+    expect(text()).not.toContain('Einladen');
   });
 
   it('puts the chat with unread messages into the app header instead of the page', async () => {
@@ -443,7 +443,7 @@ describe('Lobby', () => {
     await render('guest');
     await fixture.whenStable();
     fixture.detectChanges();
-    const suggest = fixture.nativeElement.querySelector('.lobby-game-row .lobby-suggest');
+    const suggest = fixture.nativeElement.querySelector('.lobby-suggest');
     suggest.click();
     expect(bottomSheet.open).toHaveBeenCalledWith(LobbySuggestSheet, expect.anything());
     let chat = (await openChat()).location.nativeElement as HTMLElement;
@@ -467,8 +467,8 @@ describe('Lobby', () => {
     fixture.destroy();
     const off = { stacking: false, sevenZero: true, drawUntilPlayable: false };
     await render('guest', lobbyDetail({ game_key: 'uno', game_settings: off }));
-    expect(fixture.nativeElement.querySelectorAll('.lobby-chip').length).toBe(1);
-    expect(text()).toContain('7 tauscht, 0 dreht');
+    expect(text()).toContain('Ihr spielt');
+    expect(text()).toContain('7-0');
   });
 
   it('shows evening wins only once someone has won', async () => {
@@ -493,13 +493,22 @@ describe('Lobby', () => {
     expect(component.canStart()).toBe(true);
   });
 
+  it('tells the host who is not ready yet', async () => {
+    await render('host', lobbyDetail({ members: [member('host', true), member('guest')] }));
+    expect(text()).toContain('guest ist noch nicht bereit');
+
+    fixture.destroy();
+    await render('host', lobbyDetail({ members: [member('host'), member('guest', true)] }));
+    expect(text()).toContain('Nur du fehlst noch');
+  });
+
   it('lets a host start Blackjack alone, but not with 6 players', async () => {
     await render(
       'host',
       lobbyDetail({ members: [member('host', true)], game_key: 'blackjack', game_settings: {} }),
     );
     expect(component.canStart()).toBe(true);
-    expect(text()).toContain('eigenen Chips');
+    expect(text()).toContain('Deine Chips');
 
     fixture.destroy();
     const six = ['host', 'a', 'b', 'c', 'd', 'e'].map((id) => member(id, true));
