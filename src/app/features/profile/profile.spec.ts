@@ -21,15 +21,11 @@ describe('Profile', () => {
   let component: Profile;
   let fixture: ComponentFixture<Profile>;
   let friends: {
-    answerRequest: ReturnType<typeof vi.fn>;
-    removeFriendship: ReturnType<typeof vi.fn>;
     getRelations: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     friends = {
-      answerRequest: vi.fn().mockResolvedValue({ ok: true }),
-      removeFriendship: vi.fn().mockResolvedValue({ ok: true }),
       getRelations: vi.fn().mockResolvedValue([]),
     };
     await TestBed.configureTestingModule({
@@ -46,27 +42,15 @@ describe('Profile', () => {
     expect(component).toBeTruthy();
   });
 
-  it('trennt Freunde, eingehende und gesendete Anfragen', () => {
+  it('zählt Freunde und offene Anfragen auf der Kachel', () => {
     component['relations'].set([
       relation('1', 'accepted', true),
       relation('2', 'pending', false),
       relation('3', 'pending', true),
     ]);
-    expect(component.friends().map((f) => f.friendshipId)).toEqual(['1']);
-    expect(component.incoming().map((f) => f.friendshipId)).toEqual(['2']);
-    expect(component.outgoing().map((f) => f.friendshipId)).toEqual(['3']);
-  });
-
-  it('beantwortet Anfragen und zieht eigene zurück', async () => {
-    const incoming = relation('2', 'pending', false);
-    const outgoing = relation('3', 'pending', true);
-    component['relations'].set([incoming, outgoing]);
-
-    await component.answerRequest(incoming, true);
-    expect(friends.answerRequest).toHaveBeenCalledWith('2', true);
-
-    await component.withdrawRequest(outgoing);
-    expect(friends.removeFriendship).toHaveBeenCalledWith('3');
-    expect(component.outgoing()).toEqual([]);
+    expect(component.friendsText()).toBe('1 Freund');
+    expect(component.requests()).toBe(1);
+    component['relations'].set([]);
+    expect(component.friendsText()).toBe('Finden und einladen');
   });
 });

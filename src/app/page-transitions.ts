@@ -64,9 +64,10 @@ export function direction(from: string, to: string): 'forward' | 'back' | 'tab' 
 }
 
 // Tiefe in der App, nicht in der URL: Tabs sind 0; Einstellungen, Benachrichtigungen und
-// das Ranking liegen eine Ebene unter ihrem Tab, obwohl ihre URL flach ist
+// das Ranking liegen eine Ebene unter ihrem Tab, obwohl ihre URL flach ist; Rechtliches und
+// Admin öffnet man aus den Einstellungen
 const TAB_ROOTS = ['/', '/multiplayer', '/collection', '/profile'];
-const NESTED_FLAT = ['/settings', '/notifications', '/ranking'];
+const NESTED_FLAT = ['/settings', '/notifications', '/ranking', '/legal', '/profile/admin'];
 
 function depthOf(url: string): number {
   const path = url.split(/[?#]/)[0] || '/';

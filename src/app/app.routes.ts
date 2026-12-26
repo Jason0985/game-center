@@ -154,6 +154,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/stats/stats').then((module) => module.Stats),
   },
   {
+    path: 'profile/friends',
+    loadComponent: () =>
+      import('./features/profile/friends/friends').then((module) => module.Friends),
+  },
+  {
     path: 'profile/admin',
     canActivate: [roleGuard('admin')],
     loadComponent: () => import('./features/admin/admin').then((module) => module.Admin),
