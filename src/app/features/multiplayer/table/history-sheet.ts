@@ -23,8 +23,8 @@ export interface HistoryData {
 @Component({
   selector: 'app-history-sheet',
   template: `
-    <div class="grip" aria-hidden="true"></div>
-    <div class="head">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
       <h2>{{ data.title() }}</h2>
       <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
         <span class="material-symbols-rounded" aria-hidden="true">close</span>
@@ -46,36 +46,17 @@ export interface HistoryData {
   `,
   styles: `
     :host {
+      --sheet-gap: 6px;
+
       display: flex;
       flex-direction: column;
       gap: 6px;
       height: 61dvh;
       box-sizing: border-box;
-      padding: 10px 16px 16px;
+      padding: 8px 16px 16px;
       color: var(--color-text);
       font-family: var(--font-sans);
       letter-spacing: normal;
-    }
-
-    .grip {
-      align-self: center;
-      width: 40px;
-      height: 4px;
-      margin-bottom: 6px;
-      border-radius: 2px;
-      background: #6b7280;
-    }
-
-    .head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
     }
 
     .rows {

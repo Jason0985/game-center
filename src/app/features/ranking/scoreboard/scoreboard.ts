@@ -52,7 +52,6 @@ export class Scoreboard {
           message:
             'Danach können keine weiteren Punkte eingetragen werden. Es werden nur noch die Endstände in einer Übersicht angezeigt.',
           confirmLabel: 'Endstände anzeigen',
-          icon: 'flag',
         },
       })
       .afterClosed()

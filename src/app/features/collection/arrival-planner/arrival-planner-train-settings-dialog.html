@@ -1,18 +1,16 @@
-<h2 mat-dialog-title class="settings-title">
-  <span class="settings-icon" aria-hidden="true"><mat-icon>train</mat-icon></span>
-  <span>
-    <span class="settings-kicker">Ankunftsplaner · Zug</span>
-    <span class="settings-heading">Deine Zeiten</span>
-  </span>
-</h2>
+<h2 mat-dialog-title>Deine Zeiten mit dem Zug</h2>
 
 <mat-dialog-content>
   <p class="settings-intro">
     Lege fest, wie viel Zeit du zum Fertigmachen und für den Weg zum Bahnhof brauchst.
   </p>
 
-  <mat-form-field appearance="outline" class="settings-field">
-    <mat-label>Fertig machen vor dem Losgehen</mat-label>
+  <mat-form-field
+    appearance="outline"
+    class="settings-field settings-field--spaced"
+    subscriptSizing="dynamic"
+  >
+    <mat-label>Zeit zum Fertigmachen</mat-label>
     <input
       matInput
       type="number"
@@ -24,7 +22,11 @@
     <span matSuffix>Min.</span>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" class="settings-field">
+  <mat-form-field
+    appearance="outline"
+    class="settings-field settings-field--spaced"
+    subscriptSizing="dynamic"
+  >
     <mat-label>Weg zum Startbahnhof</mat-label>
     <input
       matInput
@@ -38,7 +40,11 @@
     <mat-hint>Nur wenn du als Start einen Bahnhof wählst, nicht bei einer Adresse.</mat-hint>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" class="settings-field">
+  <mat-form-field
+    appearance="outline"
+    class="settings-field settings-field--spaced"
+    subscriptSizing="dynamic"
+  >
     <mat-label>Puffer am Ziel</mat-label>
     <input
       matInput
@@ -54,8 +60,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancel()">Abbrechen</button>
   <button mat-flat-button color="primary" type="button" [disabled]="!isValid" (click)="save()">
     Speichern
   </button>
 </mat-dialog-actions>
+
+<button type="button" class="ui-close" aria-label="Schließen" (click)="cancel()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>

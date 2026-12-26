@@ -64,6 +64,9 @@ interface BrokeDialogData {
   imports: [MatButtonModule, MatDialogModule],
   template: `
     <h2 mat-dialog-title>Du bist pleite</h2>
+    <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
     <mat-dialog-content>
       @if (data.refillAt(); as at) {
         <p>

@@ -133,7 +133,6 @@ export class RaceResults implements OnDestroy {
           message:
             'Deine bisherigen Einträge werden durch die neu ausgelesenen Ergebnisse ersetzt.',
           confirmLabel: 'Ersetzen',
-          icon: 'warning',
         },
       })
       .afterClosed()

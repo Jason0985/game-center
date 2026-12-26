@@ -198,7 +198,6 @@ export class Wizard {
       title: 'Neues Spiel?',
       message: 'Der aktuelle Spielstand wird gelöscht. Die Spieler bleiben.',
       confirmLabel: 'Neues Spiel',
-      icon: 'restart_alt',
     });
     if (ok) this.state.update((state) => ({ ...state, rounds: [], current: null }));
   }

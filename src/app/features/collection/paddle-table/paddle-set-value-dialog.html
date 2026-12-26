@@ -1,10 +1,4 @@
-<h2 mat-dialog-title class="value-dialog-title">
-  <span class="value-dialog-icon" aria-hidden="true"><mat-icon>euro</mat-icon></span>
-  <span>
-    <span class="value-dialog-kicker">Paddle</span>
-    <span class="value-dialog-heading">Einsatz ändern</span>
-  </span>
-</h2>
+<h2 mat-dialog-title>Einsatz ändern</h2>
 
 <mat-dialog-content>
   <p class="value-dialog-intro">Der neue Betrag gilt für zukünftige Spiele.</p>
@@ -26,8 +20,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancel()">Abbrechen</button>
   <button mat-flat-button color="primary" type="button" [disabled]="!isValid" (click)="save()">
     Betrag speichern
   </button>
 </mat-dialog-actions>
+
+<button type="button" class="ui-close" aria-label="Schließen" (click)="cancel()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>

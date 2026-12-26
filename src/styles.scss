@@ -371,8 +371,8 @@ mat-card.ui-player-card {
   -webkit-backdrop-filter: blur(6px);
 }
 
-// Schließen ist überall ein X oben rechts: in jedem Sheet und in Dialogen zum Ansehen.
-// Dialoge mit Eingabe oder Entscheidung haben stattdessen unten „Abbrechen“ und die Aktion.
+// Schließen ist überall ein X oben rechts, in Sheets wie in Dialogen. Unten steht nur die Aktion.
+// In Formularen kommt der Knopf im HTML zuletzt, damit das erste Feld den Fokus bekommt.
 .ui-close {
   position: relative;
   display: grid;
@@ -426,22 +426,41 @@ mat-card.ui-player-card {
   margin: 0;
 }
 
-// Langer Titel läuft nicht unter das X
-.mat-mdc-dialog-container:has(.ui-close) .mat-mdc-dialog-title {
-  padding-right: 60px;
+// Ein Kopf für alle Dialoge: Titel links auf derselben Linie wie das X (Mitte bei 36 px), Inhalt
+// und Knöpfe an derselben linken und rechten Kante. Eigene Köpfe in den Dialogen gibt es nicht.
+mat-dialog-container.mat-mdc-dialog-container .mdc-dialog__surface .mat-mdc-dialog-title {
+  display: block;
+  margin: 0;
+  padding: 22px 60px 6px 24px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  overflow-wrap: anywhere;
 }
 
-// F1-Dialoge: Symbol, Zeile und Titel als Block; Material gibt dem Titel sonst eigene Abstände
-.mat-mdc-dialog-container .mdc-dialog__surface .dialog-header:has(.ui-close) {
-  padding: 20px 60px 4px 24px;
-}
-
-.mat-mdc-dialog-container .dialog-header .mat-mdc-dialog-title {
-  padding: 0;
-}
-
-.mat-mdc-dialog-container .dialog-header .mat-mdc-dialog-title::before {
+mat-dialog-container.mat-mdc-dialog-container .mdc-dialog__surface .mat-mdc-dialog-title::before {
   display: none;
+}
+
+mat-dialog-container.mat-mdc-dialog-container .mdc-dialog__surface .mat-mdc-dialog-content {
+  padding: 12px 24px 20px;
+}
+
+.mat-mdc-dialog-container
+  .mdc-dialog__surface
+  .mat-mdc-dialog-content:has(~ .mat-mdc-dialog-actions) {
+  padding-bottom: 8px;
+}
+
+mat-dialog-container.mat-mdc-dialog-container .mdc-dialog__surface .mat-mdc-dialog-actions {
+  min-height: 0;
+  padding: 12px 24px 20px;
+}
+
+// Einheiten wie „Min.“ kleben nicht am Rand des Felds
+.mat-mdc-form-field-text-suffix,
+.mat-mdc-form-field-icon-suffix > span {
+  padding-right: 14px;
 }
 
 .mat-mdc-dialog-container .mdc-dialog__surface {
@@ -1034,18 +1053,21 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
   background: var(--color-border-strong);
 }
 
+// Titel und X auf einer Linie, auch wenn unter dem Titel noch eine Zeile steht
 .app-sheet-panel .sheet-head {
   display: flex;
   flex: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-top: -6px;
+  // Kopf in jedem Sheet auf gleicher Höhe, egal welchen Abstand (gap) das Sheet sonst hat
+  margin-top: calc(6px - var(--sheet-gap, 18px));
 }
 
 .app-sheet-panel .sheet-head h2 {
-  margin: 0;
+  margin: 8px 0;
   font-size: 20px;
   font-weight: 700;
+  line-height: 28px;
 }
 
 .app-sheet-backdrop {
@@ -1055,9 +1077,7 @@ button.mat-mdc-button-base:not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc
 // Alle Sheets (SheetGestures): Griff und Kopf lassen sich nach unten ziehen (Wegziehen zum
 // Schließen) und bleiben beim Scrollen oben stehen; der Inhalt läuft darunter durch
 .app-sheet-panel .sheet-grip,
-.app-sheet-panel .sheet-head,
-.app-sheet-panel app-history-sheet .grip,
-.app-sheet-panel app-history-sheet .head {
+.app-sheet-panel .sheet-head {
   touch-action: none;
 }
 

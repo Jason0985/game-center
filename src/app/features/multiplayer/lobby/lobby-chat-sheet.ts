@@ -31,6 +31,8 @@ export interface LobbyChatSheetData {
   `,
   styles: `
     :host {
+      --sheet-gap: 0px;
+
       display: flex;
       flex-direction: column;
       height: min(72dvh, 640px);

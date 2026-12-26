@@ -79,6 +79,8 @@ export interface SetupPasteResult {
   `,
   styles: `
     :host {
+      --sheet-gap: 16px;
+
       display: flex;
       flex-direction: column;
       gap: 16px;

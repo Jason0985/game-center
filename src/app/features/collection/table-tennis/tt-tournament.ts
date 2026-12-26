@@ -160,7 +160,6 @@ export class TtTournament {
           message:
             'Baum und Ergebnisse werden gelöscht. Die Spielernamen bleiben für die Einrichtung.',
           confirmLabel: 'Neues Turnier',
-          icon: 'restart_alt',
         },
       },
     );

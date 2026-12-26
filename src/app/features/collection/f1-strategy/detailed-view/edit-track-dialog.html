@@ -1,18 +1,8 @@
 <div class="edit-track-dialog">
-  <header class="dialog-header">
-    <div>
-      <p class="dialog-kicker">Persönliche Streckenwerte</p>
-      <div class="track-info">
-        <div
-          class="country-flag"
-          [style.background-image]="'url(assets/flags/' + data.countryCode + '.svg)'"
-          role="img"
-          [attr.aria-label]="data.country"
-        ></div>
-        <span mat-dialog-title>{{ data.country }}</span>
-      </div>
-    </div>
-  </header>
+  <h2 mat-dialog-title>{{ data.country }} bearbeiten</h2>
+  <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+  </button>
 
   <mat-dialog-content>
     @if (!data.userId) {
@@ -36,7 +26,6 @@
   </mat-dialog-content>
 
   <div mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close type="button">Abbrechen</button>
     <button
       mat-flat-button
       color="primary"

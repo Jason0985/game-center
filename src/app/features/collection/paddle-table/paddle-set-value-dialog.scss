@@ -5,47 +5,6 @@
   max-width: 450px;
 }
 
-.value-dialog-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.value-dialog-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary-light);
-}
-
-.value-dialog-icon mat-icon {
-  width: 21px;
-  height: 21px;
-  font-size: 21px;
-}
-
-.value-dialog-kicker,
-.value-dialog-heading {
-  display: block;
-}
-
-.value-dialog-kicker {
-  margin-bottom: 2px;
-  color: var(--color-text-subtle);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.value-dialog-heading {
-  font-size: 21px;
-  line-height: 1.1;
-}
-
 mat-dialog-content {
   box-sizing: border-box;
   max-width: 100%;

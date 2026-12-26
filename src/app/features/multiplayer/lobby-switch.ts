@@ -64,7 +64,6 @@ export class LobbySwitch {
       title: 'Lobby wechseln?',
       message: `Du bist schon in einer Lobby. ${consequence}`,
       confirmLabel: 'Wechseln',
-      icon: 'swap_horiz',
     };
   }
 

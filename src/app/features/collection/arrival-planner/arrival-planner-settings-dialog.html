@@ -1,10 +1,4 @@
-<h2 mat-dialog-title class="settings-title">
-  <span class="settings-icon" aria-hidden="true"><mat-icon>tune</mat-icon></span>
-  <span>
-    <span class="settings-kicker">Ankunftsplaner</span>
-    <span class="settings-heading">Deine Zeiten</span>
-  </span>
-</h2>
+<h2 mat-dialog-title>Deine Zeiten</h2>
 
 <mat-dialog-content>
   <p class="settings-intro">
@@ -72,8 +66,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancel()">Abbrechen</button>
   <button mat-flat-button color="primary" type="button" [disabled]="!isValid" (click)="save()">
     Speichern
   </button>
 </mat-dialog-actions>
+
+<button type="button" class="ui-close" aria-label="Schließen" (click)="cancel()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>

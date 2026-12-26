@@ -174,7 +174,6 @@ export class PushService {
           message:
             'Dann bekommst du Einladungen und Freundschaftsanfragen aufs Handy, auch wenn die App geschlossen ist. Was ankommt, stellst du jederzeit unter Einstellungen → Push-Nachrichten ein.',
           confirmLabel: 'Aktivieren',
-          icon: 'notifications_active',
         },
       })
       .afterClosed()
