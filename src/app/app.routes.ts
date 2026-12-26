@@ -171,6 +171,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'neu',
+    loadComponent: () =>
+      import('./features/changelog/changelog').then((module) => module.Changelog),
+  },
+  {
+    path: 'hilfe',
+    loadComponent: () => import('./features/help/help').then((module) => module.Help),
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./features/settings/settings').then((module) => module.Settings),
   },

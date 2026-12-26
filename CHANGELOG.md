@@ -20,6 +20,14 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.24 – 26. Dezember 2026
+
+- Neuer Homescreen: vier große Kacheln führen zu „Online spielen“, „Am Tisch“, „Rangliste“ und
+  „Werkzeuge“. Hast du eine Lobby offen, steht sie ganz oben.
+- Neue Seite „Was ist neu“: alle Versionen zum Durchwischen, bis zur allerersten. Du findest sie
+  unten auf Home und in den Einstellungen unter „Über“.
+- „So funktioniert's“ und die Anleitung zum Installieren haben eine eigene Seite.
+
 ## 6.23.3 – 26. Dezember 2026
 
 - Uhrzeit einstellen auf Android: Die Uhr sieht jetzt aus wie die von Android, mittig im Bild,
@@ -489,12 +497,330 @@ Versionsschema.
 - Neues Versionsschema mit Patch-, Minor- und Major-Releases (siehe oben); diese Übersicht.
 - README auf den aktuellen Stand gebracht.
 
-## 5.x – Oktober bis Dezember 2026 (Auswahl)
+## Vor 6.0
 
-- **5.78** – Sammlung merkt sich auf- und zugeklappte Abschnitte.
-- **5.77** – Lobby: Einstellungen des Spiels als eigenes Sheet über „⚙ Einstellungen“.
-- **5.76** – Neue Spiele Imposter (online und lokal an einem Handy) und Werwölfe.
-- **5.7x** – Spieltisch auf iPad/iOS 26 ohne Unschärfe-Rand, Kniffel-Bedienfeld als Karte.
-- **November** – Routen-Check (Stau, Baustellen, Sperrungen, Rapla-Stundenplan, Pausieren),
-  Lobby-Chat mit Lesebestätigungen, Mitteilungen mit Rückgängig, Bauplaner-Import.
-- **Oktober** – Mensch ärgere dich nicht, Kniffel, überarbeitete Lobby mit Chat.
+Aus der Git-Geschichte nachgetragen. Es fehlen Versionen ohne sichtbare Änderung.
+
+## 5.78 – 3. Dezember 2026
+
+- Sammlung: auf- und zugeklappte Abschnitte bleiben nach dem Neuladen, wie sie waren.
+
+## 5.77 – 1. Dezember 2026
+
+- Lobby: Einstellungen des Spiels in einem eigenen Fenster.
+
+## 5.76 – 1. Dezember 2026
+
+- Neue Spiele: Imposter und Werwölfe.
+- Imposter lokal: Ein Handy geht reihum, ganz ohne Lobby.
+
+## 5.75 – 1. Dezember 2026
+
+- iPhone: Die Statusleiste ist durchsichtig, die App reicht bis ganz nach oben.
+
+## 5.74 – 1. Dezember 2026
+
+- Kniffel: Bedienfeld als Karte neben dem Block.
+- Hinweis auf eine neue Version auch im Spiel.
+
+## 5.73 – 1. Dezember 2026
+
+- Spieltische: feste Kopfleiste, oben ist in Safari nichts mehr unscharf.
+
+## 5.72 – 1. Dezember 2026
+
+- Spieltische: kein unscharfer Rand über dem Kopf auf dem iPad.
+
+## 5.71 – 1. Dezember 2026
+
+- Kniffel auf dem iPad quer: Block oben, Würfel unten, dazu eine flüssigere Würfel-Animation.
+
+## 5.70 – 1. Dezember 2026
+
+- Mitteilungen vom Routen-Check sind je nach Lage grün, orange oder rot.
+
+## 5.69 – 30. November 2026
+
+- Routen-Check richtet sich auf Wunsch nach dem Stundenplan aus Rapla.
+
+## 5.68 – 25. November 2026
+
+- Routen-Check: Routen lassen sich pausieren, für Tage, eine Woche, eine eigene Dauer oder
+  dauerhaft.
+
+## 5.67 – 23. November 2026
+
+- Der GT7-Tracker für Admins ist wieder entfernt.
+
+## 5.66 – 19. November 2026
+
+- Safari: Tab-Leiste und Kopfzeile bleiben nach dem Seitenwechsel an ihrem Platz.
+
+## 5.64 – 17. November 2026
+
+- Routen-Check: Der ganze Status-Kasten öffnet die Karte.
+- GT7-Tracker für Admins meldet neue Autos beim Händler.
+
+## 5.63 – 17. November 2026
+
+- Routen-Check erkennt Staus zuverlässiger und zeigt Meldungen an der richtigen Stelle.
+
+## 5.62 – 12. November 2026
+
+- Routen-Check zeigt die Strecke auf der Karte, und du kannst sie anpassen.
+
+## 5.61 – 10. November 2026
+
+- Neues Werkzeug: Routen-Check für Stau, Baustellen und Sperrungen.
+
+## 5.60 – 10. November 2026
+
+- Mitteilungen löschen: weich animiert und mit „Rückgängig“.
+
+## 5.59 – 10. November 2026
+
+- GT7-Tracker für Admins: Händler, Merkliste und Mitteilungen.
+
+## 5.58 – 6. November 2026
+
+- Würfel: Spätere Würfe brechen nicht mehr mittendrin ab.
+
+## 5.57 – 6. November 2026
+
+- Kniffel quer: Der Becher wirft seitlich auf den Block.
+
+## 5.56 – 6. November 2026
+
+- Lobby-Chat mit Lesebestätigungen.
+
+## 5.55 – 6. November 2026
+
+- Mensch ärgere dich nicht: zurück zum ursprünglichen Holzbrett.
+
+## 5.54 – 6. November 2026
+
+- Mensch ärgere dich nicht: neues Brett und neue Figuren.
+
+## 5.53 – 6. November 2026
+
+- Weniger Akkuverbrauch: Deko und Spielhinweise ruhen, wenn nichts passiert.
+
+## 5.52 – 6. November 2026
+
+- Kniffel und Mensch ärgere dich nicht: Würfeln geht schneller, Kniffel quer als Leiste.
+- Chat-Nachrichten erscheinen im Spiel als Blase am Chat-Knopf.
+
+## 5.51 – 5. November 2026
+
+- Fehler nach Updates behoben, wenn man in Safari ohne Konto spielte.
+
+## 5.50 – 5. November 2026
+
+- Bauplaner: Schematic-Dateien importieren und reine Materiallisten.
+
+## 5.49 – 5. November 2026
+
+- Ankunftsplaner: Uni-Ansicht mit Rapla-Stundenplan (nur Admins).
+
+## 5.48 – 5. November 2026
+
+- Bauplaner: Der Import zeigt Fehlerstellen und repariert sie.
+
+## 5.47 – 5. November 2026
+
+- Bauplaner: Steuerung im 3D-Fenster repariert.
+
+## 5.46 – 5. November 2026
+
+- Bauplaner: Das Wiki öffnet sich mit einem Wisch.
+
+## 5.45 – 5. November 2026
+
+- Bauplaner: Hinweise nur bei seltenen Blöcken, Links ins Minecraft Wiki.
+
+## 5.44 – 5. November 2026
+
+- Bauplaner: Cottage als Beispiel, Zoom, Maßlinien und Steuerung im 3D-Fenster.
+
+## 5.43 – 4. November 2026
+
+- Bauplaner aufgeräumt.
+
+## 5.42 – 4. November 2026
+
+- Bauplaner: Minecraft-Schrift und XP-Leiste.
+
+## 5.41 – 4. November 2026
+
+- Bauplaner: Videos als Vorlage und mehr Formen für Details.
+
+## 5.40 – 4. November 2026
+
+- Neues Werkzeug: Bauplaner, um Bauwerke Ebene für Ebene nachzubauen.
+
+## 5.39 – 29. Oktober 2026
+
+- Neues Spiel: Mensch ärgere dich nicht.
+
+## 5.38 – 29. Oktober 2026
+
+- Fenster haben die richtige Breite.
+
+## 5.37 – 29. Oktober 2026
+
+- Lobby überarbeitet, der Chat filtert unpassende Wörter.
+
+## 5.36 – 29. Oktober 2026
+
+- Lobby-Chat neu gestaltet und über den Kopf der Seite erreichbar.
+
+## 5.34 – 29. Oktober 2026
+
+- Lobby-Chat mit Spielvorschlägen und Reaktionen im Spiel.
+- Kniffel: Joker-Regel für einen weiteren Kniffel.
+- Ein Spiel lässt sich abbrechen, ohne dass es zählt.
+
+## 5.33 – 28. Oktober 2026
+
+- Tab-Leiste unten ist kompakter.
+
+## 5.32 – 28. Oktober 2026
+
+- Weihnachten und Halloween: Der ganze Tisch ist geschmückt.
+
+## 5.31 – 28. Oktober 2026
+
+- Schnee auf der Tab-Leiste, eigene Deko für den Kniffelblock.
+
+## 5.30 – 28. Oktober 2026
+
+- Tisch-Deko in allen Spielen.
+
+## 5.29 – 28. Oktober 2026
+
+- Deko für alle: Weihnachten und neu Halloween, auch in den Spielen.
+
+## 5.28 – 28. Oktober 2026
+
+- Kniffel: Am Ende wird Zeile für Zeile abgerechnet.
+
+## 5.27 – 28. Oktober 2026
+
+- Kniffel: Die Summen erscheinen erst am Spielende.
+
+## 5.26 – 28. Oktober 2026
+
+- Kniffel: Punktevorschau, und Streichen muss man bestätigen.
+
+## 5.25 – 28. Oktober 2026
+
+- Weniger Hilfen bei Nimm 6, Kniffel und Skyjo.
+- Kniffel mit Abrechnung am Ende.
+
+## 5.24 – 28. Oktober 2026
+
+- Kleine Korrektur an den Spieltischen.
+
+## 5.23 – 27. Oktober 2026
+
+- Neues Design „Spieleabend“ für die ganze App.
+
+## 5.21 – 27. Oktober 2026
+
+- Erste Weihnachtsdeko, zunächst nur für Admins.
+
+## 5.20 – 23. Oktober 2026
+
+- Neues Spiel: Kniffel.
+
+## 5.19 – 19. Oktober 2026
+
+- Skyjo: Animation, wenn eine Spalte verschwindet.
+
+## 5.18 – 19. Oktober 2026
+
+- Blackjack ohne Höchsteinsatz.
+- Skyjo: Der Host kann abwesende Spieler überspringen.
+
+## 5.17 – 14. Oktober 2026
+
+- Fehler bei Skyjo und Flip 7 behoben.
+
+## 5.16 – 14. Oktober 2026
+
+- Neues Spiel: Skyjo.
+
+## 5.15 – 14. Oktober 2026
+
+- Nimm 6: neue Regeln und Animationen.
+
+## 5.13 – 14. Oktober 2026
+
+- Neues Spiel: Nimm 6.
+
+## 5.12 – 14. Oktober 2026
+
+- Blackjack läuft langsamer, damit man mitkommt.
+- Flip 7: Karten liegen besser sichtbar.
+
+## 5.11 – 10. Oktober 2026
+
+- Neues Spiel: Blackjack.
+
+## 5.10 – 10. Oktober 2026
+
+- Mitteilungen kommen auch nach einem Verbindungsabbruch wieder an.
+
+## 5.9 – 10. Oktober 2026
+
+- Flip 7: neues Kartendesign, Aufdecken mit Animation und Ziel auswählen.
+
+## 5.8 – 10. Oktober 2026
+
+- Menü bei beigetretenen Spielern repariert.
+
+## 5.7 – 9. Oktober 2026
+
+- Lobby neu aufgebaut: Spiel wählen und einladen in eigenen Fenstern, Start erst, wenn alle bereit
+  sind.
+- Neues Werkzeug: Tischtennis mit Punktezähler und Turnier.
+
+## 5.6 – 9. Oktober 2026
+
+- Sieger des Abends: Die Lobby zählt Siege und ehrt am Ende die Besten.
+
+## 5.5 – 9. Oktober 2026
+
+- Unpassende Namen werden abgelehnt.
+- „So funktioniert's“ erklärt die App auf dem Homescreen.
+
+## 5.4 – 9. Oktober 2026
+
+- Uno wird ohne Punkte gespielt, es zählen nur noch die Karten.
+- Flip 7: überarbeiteter Tisch.
+
+## 5.3 – 8. Oktober 2026
+
+- Töne und Vibration im Spiel, einstellbar.
+
+## 5.2 – 8. Oktober 2026
+
+- Online spielen: Lobbys mit Flip 7, Skip-Bo und Uno, dazu Monopoly über richup.io.
+- Ohne Konto als Gast mitspielen.
+- Neue Werkzeuge: F1 Strategie, Rennergebnisse und Ankunftsplaner mit Zugverbindungen.
+- Freunde, Statistik und Push-Nachrichten.
+- Als App installierbar, mit hellem und dunklem Design.
+
+## 3.0 – 18. September 2026
+
+- Konto: registrieren, anmelden und Ranking-Spiele speichern.
+- Neues Werkzeug: Paddle Tabelle mit Schulden.
+- Mitteilungen.
+
+## 2.0 – 11. September 2026
+
+- Spieleliste mit Suche, daraus wurde die Sammlung.
+
+## 1.2 – 11. September 2026
+
+- Die Anfänge: Brettspiel-Ranking mit Rundenzähler, Navigation unten und eine Profilseite.

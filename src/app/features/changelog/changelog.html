@@ -1,0 +1,75 @@
+<div class="ui-page-root">
+  <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" appBackLink="/">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Zurück
+      </a>
+    </div>
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Was ist neu</h1>
+      <p class="ui-page-lead">Wische durch die Versionen und tippe eine an</p>
+    </header>
+
+    <div class="versions">
+      <div class="ui-segmented" role="group" aria-label="Zeitraum">
+        @for (option of eras; track option.label) {
+          <button
+            type="button"
+            [attr.aria-pressed]="era() === $index"
+            (click)="select(option.from)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      <div #strip class="strip" role="group" aria-label="Versionen, neueste zuerst">
+        @for (item of releases; track item.version) {
+          <button
+            type="button"
+            class="card"
+            [attr.aria-pressed]="index() === $index"
+            (click)="select($index)"
+          >
+            <strong>{{ item.version }}</strong>
+            <span>{{ item.date.replace(' 2026', '') }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <section class="ui-group detail" aria-live="polite">
+      <div class="detail-head">
+        <div>
+          <h2>Version {{ release().version }}</h2>
+          <p>{{ release().date }}{{ index() === 0 ? ' · die neueste' : '' }}</p>
+        </div>
+        <button
+          type="button"
+          class="step"
+          aria-label="Neuere Version"
+          [disabled]="index() === 0"
+          (click)="select(index() - 1)"
+        >
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="step"
+          aria-label="Ältere Version"
+          [disabled]="index() === releases.length - 1"
+          (click)="select(index() + 1)"
+        >
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </div>
+      @for (shown of [release()]; track shown.version) {
+        <div class="blocks ui-fade-in">
+          @for (block of shown.blocks; track $index) {
+            <p [class]="block.kind">{{ block.text }}</p>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

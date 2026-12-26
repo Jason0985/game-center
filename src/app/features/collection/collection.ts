@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { ProfileRole } from '../profile/profile.model';
 import { profileRoleConfig } from '../profile/profile-roles';
@@ -29,6 +30,18 @@ const GROUP_ORDER: CollectionGroup[] = ['Werkzeuge', 'Racing', 'Punkte & Tabelle
 // zuklappt, bleibt auf dem Gerät gespeichert (auch nach dem Neuladen)
 const INITIALLY_CLOSED: CollectionGroup[] = ['Multiplayer'];
 export const CLOSED_GROUPS_KEY = 'collection-closed-groups';
+
+// Kacheln auf dem Homescreen (?bereich=…): nur diese Abschnitte, alles aufgeklappt
+const AREAS: Record<string, { title: string; shows: (item: CollectionItem) => boolean }> = {
+  tisch: {
+    title: 'Am Tisch',
+    shows: (item) => item.group === 'Punkte & Tabellen' || item.path === '/collection/imposter',
+  },
+  werkzeuge: {
+    title: 'Werkzeuge',
+    shows: (item) => item.group === 'Werkzeuge' || item.group === 'Racing',
+  },
+};
 
 // Gespeicherte zugeklappte Abschnitte; ohne (gültigen) Eintrag der Anfangszustand
 function loadClosedGroups(): Set<CollectionGroup> {
@@ -86,6 +99,8 @@ const MULTIPLAYER_ITEMS: CollectionItem[] = GAMES.flatMap((game): CollectionItem
 })
 export class Collection {
   private readonly session = inject(SessionService);
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
+  readonly area = computed(() => AREAS[this.query()?.get('bereich') ?? ''] ?? null);
   readonly searchTerm = signal('');
 
   readonly items: CollectionItem[] = [
@@ -186,7 +201,9 @@ export class Collection {
 
   readonly filteredItems = computed(() => {
     const searchTerm = this.searchTerm().trim().toLowerCase();
+    const area = this.area();
     const items = this.items
+      .filter((item) => !area || area.shows(item))
       .filter((item) => !item.roles || this.session.hasAnyRole(item.roles))
       // Tags zeigen, wegen welcher Rolle die Karte sichtbar ist
       .map((item) => ({ ...item, roleTags: (item.roles ?? []).map(profileRoleConfig) }));
@@ -202,7 +219,7 @@ export class Collection {
 
   /** Gefilterte Einträge nach Abschnitt, leere Abschnitte entfallen. Beim Suchen ist alles offen. */
   readonly groups = computed(() => {
-    const searching = !!this.searchTerm().trim();
+    const searching = !!this.searchTerm().trim() || !!this.area();
     return GROUP_ORDER.map((title) => ({
       title,
       open: searching || !this.closed().has(title),
@@ -216,7 +233,7 @@ export class Collection {
 
   // Auf- und Zuklappen merken; beim Suchen erzwungene Zustände nicht übernehmen
   toggleGroup(title: CollectionGroup, event: Event): void {
-    if (this.searchTerm().trim()) return;
+    if (this.searchTerm().trim() || this.area()) return;
     const open = (event.target as HTMLDetailsElement).open;
     this.closed.update((closed) => {
       const next = new Set(closed);

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { CLOSED_GROUPS_KEY, Collection } from './collection';
 
@@ -55,6 +55,17 @@ describe('Collection', () => {
     expect(component.groups().map((group) => [group.title, group.open])).toEqual([
       ['Multiplayer', true],
     ]);
+  });
+
+  it('zeigt vom Homescreen aus nur den gewählten Bereich, alles offen', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?bereich=tisch');
+    await fixture.whenStable();
+    const titles = component.groups().flatMap((group) => group.items.map((item) => item.title));
+    expect(titles).toContain('Ranking');
+    expect(titles).toContain('Imposter lokal');
+    expect(titles).not.toContain('Uno');
+    expect(titles).not.toContain('Routen-Check');
+    expect(component.groups().every((group) => group.open)).toBe(true);
   });
 
   it('includes a link to Ranking', () => {

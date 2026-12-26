@@ -39,8 +39,9 @@ Voraussetzungen:
 - Vor dem Deploy: `npm test` und `npm run build` müssen fehlerfrei laufen.
 - Datenbankänderungen als Migration in `supabase/migrations/` ablegen und im Live-Projekt
   einspielen, bevor das Frontend, das sie braucht, live geht.
-- Jedes Release in `CHANGELOG.md` eintragen (Versionsschema steht dort).
-- Bei Minor- und Major-Releases auch `src/app/release-notes.ts` anpassen (Homescreen „Neu in …“).
+- Jedes Release in `CHANGELOG.md` eintragen (Versionsschema steht dort). Die App zeigt die Datei
+  unter „Was ist neu“, also für Spieler verständlich schreiben; Punkte, die mit „Datenbank“
+  anfangen, blendet sie aus.
 - Können Versions-Tags (`v6.x.y`) nicht gepusht werden, dem Owner den Befehl zum
   Nachziehen nennen.
 
@@ -49,4 +50,3 @@ Voraussetzungen:
 Bei jeder Arbeit im Frontend (neue Komponenten, Seiten, Sheets, Gesten, Animationen) den Skill
 `ux-motion` anwenden (`.claude/skills/ux-motion/SKILL.md`): 19 UX- und Animationsprinzipien
 mit den Kurven, Dauern und Bausteinen dieser App. Aussehen bleibt, wie es ist.
-
