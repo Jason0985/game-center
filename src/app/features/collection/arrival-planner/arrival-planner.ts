@@ -16,6 +16,7 @@ import {
 } from './arrival-planner.model';
 import { UserStateService } from '../../../services/user-state.service';
 import { SessionService } from '../../../services/session.service';
+import { ClockPicker } from '../../../ui/clock-picker';
 
 export type ArrivalPlannerMode = 'car' | 'train' | 'uni';
 
@@ -31,6 +32,7 @@ function formatClock(minutes: number): string {
 @Component({
   selector: 'app-arrival-planner',
   imports: [
+    ClockPicker,
     ArrivalPlannerTrain,
     ArrivalPlannerUni,
     MatButtonModule,

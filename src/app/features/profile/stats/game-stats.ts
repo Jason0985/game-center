@@ -20,6 +20,7 @@ export interface GameBreakdown {
   key: string;
   name: string;
   icon: string;
+  tile: string;
   played: number;
   wins: number;
   winRate: number | null;
@@ -80,7 +81,7 @@ export function computeStats(results: GameResult[]): GameStats {
     null,
   );
 
-  const perGame = GAMES.filter((game) => !game.url).map((game): GameBreakdown => {
+  const perGame = GAMES.map((game): GameBreakdown => {
     const own = results.filter((result) => result.game_key === game.key);
     const ownWins = own.filter((result) => result.won);
     const scores = own
@@ -90,16 +91,17 @@ export function computeStats(results: GameResult[]): GameStats {
       key: game.key,
       name: game.name,
       icon: game.icon,
+      tile: game.tile,
       played: own.length,
       wins: ownWins.length,
       winRate: rate(ownWins.length, own.length),
       best: game.key === 'flip-7' && scores.length ? Math.max(...scores) : null,
     };
-  });
-  const favorite = perGame.reduce<GameBreakdown | null>(
-    (top, game) => (game.played > (top?.played ?? 0) ? game : top),
-    null,
-  );
+  })
+    // Nur Gespieltes, das Meistgespielte zuerst
+    .filter((game) => game.played)
+    .sort((a, b) => b.played - a.played);
+  const favorite = perGame[0] ?? null;
 
   return {
     played: results.length,

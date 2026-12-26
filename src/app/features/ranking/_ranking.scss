@@ -1,0 +1,57 @@
+// Gemeinsam für Ranking-Start, laufendes Spiel und Endstand
+.rank-place {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-fill);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rank-place--first {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.rank-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -8px -4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.rank-score {
+  flex: none;
+  width: 76px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+}
+
+.rank-score:focus-visible,
+.rank-remove:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 1px;
+}
+
+.rank-actions {
+  display: grid;
+  gap: 10px;
+}

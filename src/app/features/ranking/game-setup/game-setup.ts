@@ -1,11 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -15,18 +11,9 @@ import { Player } from '../../../player.model';
 @Component({
   selector: 'app-game-setup',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    RouterLink,
-  ],
+  imports: [CommonModule, FormsModule, MatIconModule, RouterLink],
   templateUrl: './game-setup.html',
-  styleUrl: './game-setup.scss',
+  styleUrls: ['../../multiplayer/social/_social-ui.scss', '../_ranking.scss'],
 })
 export class GameSetup {
   name = '';
@@ -37,7 +24,7 @@ export class GameSetup {
     private router: Router,
   ) {
     this.players$ = this.game.players$.pipe(
-      map((players) => players.slice().sort((a, b) => b.score - a.score))
+      map((players) => players.slice().sort((a, b) => b.score - a.score)),
     );
   }
 
@@ -53,9 +40,5 @@ export class GameSetup {
   startGame() {
     this.game.startGame();
     this.router.navigate(['/ranking/game']);
-  }
-
-  trackById(_: number, player: Player) {
-    return player.id;
   }
 }

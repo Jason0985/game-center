@@ -29,7 +29,7 @@ export const RELEASE_NOTES: { version: string; highlights: ReleaseHighlight[] } 
       icon: 'meeting_room',
       tile: 'var(--tile-pink)',
       title: 'Beim Host anfragen',
-      text: 'Kein Code? Tippe bei einer offenen Lobby auf „Beitreten“ und frag den Host.',
+      text: 'Kein Code? Tippe bei einer offenen Lobby auf „Anfragen“, der Host lässt dich rein.',
       link: '/multiplayer',
     },
     {

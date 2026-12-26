@@ -17,6 +17,7 @@ import {
 } from './arrival-planner-train.model';
 import { TrainConnectionsService, TrainResult } from './train-connections.service';
 import { UserStateService } from '../../../services/user-state.service';
+import { ClockPicker } from '../../../ui/clock-picker';
 
 const SETTINGS_STORAGE_KEY = 'game-center-arrival-planner-train-settings';
 const ROUTE_STORAGE_KEY = 'game-center-arrival-planner-train-route';
@@ -123,7 +124,7 @@ interface SearchedRequest {
 
 @Component({
   selector: 'app-arrival-planner-train',
-  imports: [MatDialogModule, MatIconModule],
+  imports: [ClockPicker, MatDialogModule, MatIconModule],
   templateUrl: './arrival-planner-train.html',
   styleUrl: './arrival-planner-train.scss',
 })

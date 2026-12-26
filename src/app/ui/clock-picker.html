@@ -1,0 +1,58 @@
+<div class="sheet-grip" aria-hidden="true"></div>
+
+<div class="time" role="group" aria-label="Uhrzeit">
+  <button
+    type="button"
+    [attr.aria-pressed]="part() === 'hour'"
+    [attr.aria-label]="'Stunde ' + hour()"
+    (click)="part.set('hour')"
+  >
+    {{ two(hour()) }}
+  </button>
+  <span aria-hidden="true">:</span>
+  <button
+    type="button"
+    [attr.aria-pressed]="part() === 'minute'"
+    [attr.aria-label]="'Minute ' + minute()"
+    (click)="part.set('minute')"
+  >
+    {{ two(minute()) }}
+  </button>
+</div>
+
+<div
+  class="dial"
+  role="slider"
+  tabindex="0"
+  data-haptic="off"
+  aria-valuemin="0"
+  [attr.aria-label]="part() === 'hour' ? 'Stunde' : 'Minute'"
+  [attr.aria-valuemax]="part() === 'hour' ? 23 : 59"
+  [attr.aria-valuenow]="value()"
+  (pointerdown)="drag($event)"
+  (pointermove)="drag($event)"
+  (pointerup)="drop()"
+  (keydown.arrowUp)="step($event, 1)"
+  (keydown.arrowRight)="step($event, 1)"
+  (keydown.arrowDown)="step($event, -1)"
+  (keydown.arrowLeft)="step($event, -1)"
+>
+  <span class="hand" [class.hand--inner]="inner()" [style.rotate.deg]="angle()"></span>
+  @for (label of labels(); track part() + label.value) {
+    <span
+      class="label"
+      [class.label--inner]="label.inner"
+      [class.label--on]="label.value === value()"
+      [style.left.%]="label.left"
+      [style.top.%]="label.top"
+      >{{ label.text }}</span
+    >
+  }
+</div>
+
+<div class="actions">
+  <button type="button" class="ui-btn ui-btn--secondary" (click)="sheet.dismiss()">
+    Abbrechen
+  </button>
+  <button type="button" class="ui-btn" (click)="confirm()">Festlegen</button>
+</div>

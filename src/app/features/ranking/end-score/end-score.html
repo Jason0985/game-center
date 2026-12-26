@@ -1,32 +1,39 @@
-<div class="end-score-root">
-  <div class="ui-nav-bar">
-    <a class="ui-back-link" routerLink="/collection">
-      <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
-    </a>
-  </div>
-  <header class="end-header">
-    <h1 class="ui-title">End<span class="ui-accent">punktestand</span></h1>
-    <div class="ui-badge">Rundenanzahl {{ (roundCount$ | async) ?? 0 }}</div>
-  </header>
+<div class="ui-page-root">
+  <div class="ui-page">
+    <div class="ui-nav-bar">
+      <a class="ui-back-link" routerLink="/collection">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>Sammlung
+      </a>
+    </div>
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Endstand</h1>
+      @if (roundCount$ | async; as rounds) {
+        <p class="ui-page-lead">Nach {{ rounds }} {{ rounds === 1 ? 'Runde' : 'Runden' }}</p>
+      }
+    </header>
 
-  <div class="player-card-list ui-surface">
-    <mat-card
-      *ngFor="let player of players$ | async; let rank = index; trackBy: trackById"
-      class="ui-player-card"
-    >
-      <div class="ui-player-info">
-        <div class="ui-rank-badge">{{ rank + 1 }}</div>
-        <div class="ui-player-name">{{ player.name }}</div>
+    @if ((phase$ | async) === 'finished') {
+      <div class="ui-group">
+        @for (player of players$ | async; track player.id) {
+          <div class="ui-row">
+            <span class="rank-place" [class.rank-place--first]="$first">{{ $index + 1 }}</span>
+            <span class="ui-row-text">
+              <span class="ui-row-title">{{ player.name }}</span>
+            </span>
+            <span class="ui-row-value">{{ player.score }} Punkte</span>
+          </div>
+        }
       </div>
-      <div class="ui-player-score">
-        <span class="score-value">{{ player.score }}</span>
-        <span class="score-unit">Pkt.</span>
-      </div>
-    </mat-card>
+      <button type="button" class="ui-btn" (click)="startNewGame()">
+        <mat-icon aria-hidden="true">replay</mat-icon>Neues Spiel starten
+      </button>
+    } @else {
+      <section class="ui-group ui-empty">
+        <mat-icon aria-hidden="true">leaderboard</mat-icon>
+        <h2>Noch kein Endstand</h2>
+        <p>Er steht hier, sobald ein Ranking-Spiel beendet ist.</p>
+        <a class="ui-btn" routerLink="/ranking">Zum Ranking</a>
+      </section>
+    }
   </div>
-
-  <button mat-flat-button color="warn" class="new-game-button" (click)="startNewGame()">
-    <mat-icon>replay</mat-icon>
-    Neues Spiel starten
-  </button>
 </div>
