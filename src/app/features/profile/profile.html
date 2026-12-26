@@ -1,9 +1,10 @@
 <div class="ui-page-root" [class.ui-page-root--wide]="!guestView()">
   <div class="ui-page" [class.profile-page]="!guestView()">
+    <header class="ui-page-head">
+      <h1 class="ui-large-title">Profil</h1>
+    </header>
+
     @if (guestView()) {
-      <header class="ui-page-head">
-        <h1 class="ui-large-title">Profil</h1>
-      </header>
       <div class="ui-group">
         <div class="ui-row profile-guest">
           <span class="ui-avatar-initials profile-avatar profile-avatar--guest" aria-hidden="true">
@@ -39,92 +40,96 @@
         </a>
       </div>
     } @else {
-      <!-- Beim Start (Sitzung noch unbekannt) gleich das Gerüst mit Platzhaltern -->
-      <section class="ui-group profile-card" aria-label="Dein Profil">
-        @if (session.isLoggedIn() && session.profile()) {
-          <button
-            type="button"
-            class="ui-icon-button profile-edit"
-            aria-label="Anzeigename ändern"
-            (click)="editDisplayName()"
-          >
-            <mat-icon aria-hidden="true">edit</mat-icon>
-          </button>
-          <span
-            class="ui-avatar-initials profile-avatar"
-            [style.--avatar]="session.username() | avatarColor"
-            aria-hidden="true"
-            >{{ session.displayName() | initials }}</span
-          >
-          <h1 class="profile-name">{{ session.displayName() }}</h1>
-          <p class="profile-username">&#64;{{ session.username() }}</p>
-        } @else {
-          <span class="ui-skeleton ui-skeleton--circle profile-avatar"></span>
-          <span
-            class="ui-skeleton ui-skeleton--title profile-skeleton-name"
-            role="status"
-            aria-label="Profil wird geladen"
-          ></span>
-          <span class="ui-skeleton profile-skeleton-username"></span>
-        }
-        <a
-          class="ui-stat-row profile-stats"
-          routerLink="/profile/stats"
-          aria-label="Statistik öffnen"
-        >
-          <span class="ui-stat">
-            @if (stats() === undefined) {
-              <span class="ui-skeleton ui-skeleton--value"></span>
-            } @else {
-              <strong>{{ stats()?.evenings ?? '–' }}</strong>
-            }
-            <span>Spieleabende</span>
-          </span>
-          <span class="ui-stat">
-            @if (stats() === undefined) {
-              <span class="ui-skeleton ui-skeleton--value"></span>
-            } @else {
-              <strong>{{ stats()?.wins ?? '–' }}</strong>
-            }
-            <span>Siege</span>
-          </span>
-          <span class="ui-stat">
-            @if (stats() === undefined) {
-              <span class="ui-skeleton ui-skeleton--value"></span>
-            } @else {
-              <strong>{{ winRate() }}</strong>
-            }
-            <span>Siegquote</span>
-          </span>
-        </a>
-      </section>
-
-      <nav class="ui-ways profile-ways" aria-label="Dein Bereich">
-        <a class="ui-way" style="--tile: var(--tile-green)" routerLink="/profile/friends">
-          <mat-icon aria-hidden="true">group</mat-icon>
-          <strong>Freunde</strong>
-          <span>{{ friendsText() }}</span>
-          @if (requests(); as count) {
-            <em class="profile-badge ui-pop-in">{{
-              count === 1 ? '1 Anfrage' : count + ' Anfragen'
-            }}</em>
+      <div class="profile-main">
+        <h2 class="ui-section-title profile-overview">Übersicht</h2>
+        <!-- Beim Start (Sitzung noch unbekannt) gleich das Gerüst mit Platzhaltern -->
+        <section class="ui-group" aria-label="Dein Profil">
+          @if (session.isLoggedIn() && session.profile()) {
+            <button
+              type="button"
+              class="ui-row profile-identity"
+              aria-label="Anzeigename ändern"
+              (click)="editDisplayName()"
+            >
+              <span
+                class="ui-avatar-initials profile-avatar"
+                [style.--avatar]="session.username() | avatarColor"
+                aria-hidden="true"
+                >{{ session.displayName() | initials }}</span
+              >
+              <span class="ui-row-text">
+                <span class="ui-row-title profile-name">{{ session.displayName() }}</span>
+                <span class="ui-row-sub">&#64;{{ session.username() }}</span>
+              </span>
+              <mat-icon class="profile-edit" aria-hidden="true">edit</mat-icon>
+            </button>
+          } @else {
+            <div class="ui-row profile-identity" role="status" aria-label="Profil wird geladen">
+              <span class="ui-skeleton ui-skeleton--circle profile-avatar"></span>
+              <span class="ui-row-text profile-skeleton-text">
+                <span class="ui-skeleton ui-skeleton--title" style="width: 45%"></span>
+                <span class="ui-skeleton" style="width: 30%"></span>
+              </span>
+            </div>
           }
-        </a>
-        <app-chip-ranking-tile big #ranking />
-        <!-- Ohne Rangliste steht dort schon die Statistik -->
-        @if (!ranking.hidden()) {
-          <a class="ui-way" style="--tile: var(--tile-purple)" routerLink="/profile/stats">
-            <mat-icon aria-hidden="true">insights</mat-icon>
-            <strong>Statistik</strong>
-            <span>Siege und Rekorde</span>
+          <a
+            class="ui-stat-row profile-stats"
+            routerLink="/profile/stats"
+            aria-label="Statistik öffnen"
+          >
+            <span class="ui-stat">
+              @if (stats() === undefined) {
+                <span class="ui-skeleton ui-skeleton--value"></span>
+              } @else {
+                <strong>{{ stats()?.evenings ?? '–' }}</strong>
+              }
+              <span>Spieleabende</span>
+            </span>
+            <span class="ui-stat">
+              @if (stats() === undefined) {
+                <span class="ui-skeleton ui-skeleton--value"></span>
+              } @else {
+                <strong>{{ stats()?.wins ?? '–' }}</strong>
+              }
+              <span>Siege</span>
+            </span>
+            <span class="ui-stat">
+              @if (stats() === undefined) {
+                <span class="ui-skeleton ui-skeleton--value"></span>
+              } @else {
+                <strong>{{ winRate() }}</strong>
+              }
+              <span>Siegquote</span>
+            </span>
           </a>
-        }
-        <a class="ui-way" style="--tile: var(--tile-gray)" routerLink="/settings">
-          <mat-icon aria-hidden="true">settings</mat-icon>
-          <strong>Einstellungen</strong>
-          <span>Konto, Push, Töne</span>
-        </a>
-      </nav>
+        </section>
+
+        <nav class="ui-group ui-group--icons" aria-label="Dein Bereich">
+          <a class="ui-row" routerLink="/profile/stats">
+            <span class="ui-row-icon" style="--tile: var(--tile-purple)">
+              <mat-icon aria-hidden="true">insights</mat-icon>
+            </span>
+            <span class="ui-row-text">
+              <span class="ui-row-title">Statistik</span>
+              <span class="ui-row-sub">Siege, Rekorde, letzte Spiele</span>
+            </span>
+            <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+          <app-chip-ranking-tile />
+          <a class="ui-row" routerLink="/settings">
+            <span class="ui-row-icon" style="--tile: var(--tile-gray)">
+              <mat-icon aria-hidden="true">settings</mat-icon>
+            </span>
+            <span class="ui-row-text">
+              <span class="ui-row-title">Einstellungen</span>
+              <span class="ui-row-sub">Konto, Push, Töne</span>
+            </span>
+            <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </nav>
+      </div>
+
+      <app-friends />
     }
   </div>
 </div>

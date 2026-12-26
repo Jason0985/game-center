@@ -24,6 +24,11 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.28.3 – 26. Dezember 2026
+
+- Profil: schlichter, mit breiten Zeilen statt Kacheln. Statistik, Chip-Rangliste und Einstellungen
+  stehen untereinander, deine Freunde und offene Anfragen gleich darunter.
+
 ## 6.28.2 – 26. Dezember 2026
 
 - Durak: Nimmt jemand auf, steht bei allen, die noch dran sind, groß und gelb auf dem Tisch, was zu
@@ -35,9 +40,9 @@ hohen 5er-Nummern.
 
 ## 6.28 – 26. Dezember 2026
 
-> - Profil neu: Spielerkarte mit deinen wichtigsten Zahlen, darunter vier Kacheln für Freunde,
->   Rangliste, Statistik und Einstellungen.
-> - Freunde haben eine eigene Seite, offene Anfragen stehen schon auf der Kachel.
+> - Profil aufgeräumt: deine wichtigsten Zahlen, darunter Statistik, Chip-Rangliste und
+>   Einstellungen, dann deine Freunde mit offenen Anfragen.
+> - „Freund entfernen“ steht jetzt im Direktvergleich, wenn du einen Freund antippst.
 > - Abmelden, Konto löschen und Rechtliches findest du in den Einstellungen.
 > - Kacheln und Knöpfe wirken ruhiger, ohne farbiges Leuchten.
 > - Durak sagt deutlich, wenn du beim Aufnehmen noch nachlegen oder den Angriff beenden musst.

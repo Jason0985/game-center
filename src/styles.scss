@@ -1308,7 +1308,8 @@ button.ui-row:active {
 
 // Haarlinie zwischen Zeilen, eingerückt bis zum Text
 .ui-row + .ui-row::before,
-.ui-group > * + .ui-row::before {
+.ui-group > * + .ui-row::before,
+.ui-group > * + app-chip-ranking-tile > .ui-row::before {
   position: absolute;
   top: 0;
   right: 0;

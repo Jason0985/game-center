@@ -3,7 +3,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { RouterLink } from '@angular/router';
 import { SessionService } from '../../../services/session.service';
 import { FriendRelation, FriendsService } from '../../../services/friends.service';
 import { ToastService } from '../../../services/toast.service';
@@ -17,10 +16,10 @@ import { SkeletonRows } from '../../../ui/skeleton-rows';
 // Mit weniger Freunden sieht man alle auf einen Blick
 const SEARCH_FROM = 8;
 
-// Freunde und offene Anfragen; ein Tipp auf einen Freund öffnet den Direktvergleich
+// Abschnitt „Freunde“ im Profil: offene Anfragen und Freunde; ein Tipp auf einen Freund öffnet den Direktvergleich
 @Component({
   selector: 'app-friends',
-  imports: [MatIcon, MatTooltip, RouterLink, InitialsPipe, AvatarColorPipe, SkeletonRows],
+  imports: [MatIcon, MatTooltip, InitialsPipe, AvatarColorPipe, SkeletonRows],
   templateUrl: './friends.html',
   styleUrl: './friends.scss',
 })
@@ -30,8 +29,7 @@ export class Friends {
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly toastService = inject(ToastService);
   private readonly appErrors = inject(AppErrorService);
-  readonly session = inject(SessionService);
-  readonly guestView = computed(() => this.session.initialized() && !this.session.isLoggedIn());
+  private readonly session = inject(SessionService);
   private readonly relations = signal<FriendRelation[]>([]);
   readonly friendsLoading = signal(true);
   readonly friendFilter = signal('');
