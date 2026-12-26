@@ -8,8 +8,8 @@ const CLOSE_VELOCITY = 0.6;
 const DRAG_START_PX = 6;
 const SNAP_BACK = 'transform 0.32s cubic-bezier(0.32, 0.72, 0, 1)';
 
-// Kopf eines Sheets: Griff oben und Titelzeile (Verlauf im Spiel hat eigene Klassen)
-const HEAD = '.sheet-grip, .sheet-head, app-history-sheet .grip, app-history-sheet .head';
+// Kopf eines Sheets: Griff oben und Titelzeile
+const HEAD = '.sheet-grip, .sheet-head';
 const PANEL = '.cdk-overlay-pane.app-sheet-panel';
 
 interface Drag {

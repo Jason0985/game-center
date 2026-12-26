@@ -150,7 +150,6 @@ export class Notifications {
             title: 'Anfrage ablehnen?',
             message: `${notification.sender_name} erfährt davon nichts und kann dir später erneut eine Anfrage schicken.`,
             confirmLabel: 'Ablehnen',
-            icon: 'person_off',
           },
         })
         .afterClosed(),
@@ -217,7 +216,6 @@ export class Notifications {
             title: `${amount} Chips schenken?`,
             message: `${notification.sender_name} bekommt sie sofort. Das lässt sich nicht rückgängig machen.`,
             confirmLabel: 'Schenken',
-            icon: 'redeem',
             friendly: true,
           },
         })

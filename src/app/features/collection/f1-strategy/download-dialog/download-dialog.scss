@@ -5,38 +5,6 @@
   color: var(--color-text);
 }
 
-.dialog-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 8px 0;
-}
-
-.dialog-icon {
-  display: grid;
-  flex: 0 0 42px;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-small);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-light);
-}
-
-.dialog-kicker {
-  margin: 0 0 4px;
-  color: var(--color-text-subtle);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-[mat-dialog-title] {
-  margin: 0;
-  font-size: 21px;
-}
-
 mat-dialog-content {
   box-sizing: border-box;
   max-width: 100%;
@@ -109,14 +77,5 @@ mat-dialog-content {
 @media (max-width: 520px) {
   .download-dialog {
     max-width: 100%;
-  }
-
-  [mat-dialog-actions] {
-    align-items: stretch;
-    flex-direction: column-reverse;
-  }
-
-  [mat-dialog-actions] button {
-    width: 100%;
   }
 }

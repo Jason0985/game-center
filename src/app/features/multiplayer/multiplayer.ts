@@ -169,7 +169,6 @@ export class Multiplayer {
         title: 'Gastsitzung beenden?',
         message: 'Du verlässt damit auch deine Lobby und ein laufendes Spiel.',
         confirmLabel: 'Beenden',
-        icon: 'logout',
       }))
     ) {
       return;

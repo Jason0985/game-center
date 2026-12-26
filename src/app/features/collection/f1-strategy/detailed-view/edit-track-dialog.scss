@@ -8,54 +8,6 @@
   color: var(--color-text);
 }
 
-.dialog-header {
-  display: flex;
-  min-width: 0;
-  padding: 8px 8px 0;
-  margin-left: 20px;
-  margin-top: 5px;
-  align-items: center;
-}
-
-.dialog-header [mat-dialog-title] {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
-  flex: 0 1 auto;
-  margin: 0;
-  padding: 0;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.country-flag {
-  box-sizing: border-box;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 34px;
-  border-radius: 4px;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  box-shadow: 0 0 0 1px var(--color-white-16);
-}
-
-.dialog-header > div {
-  width: 100%;
-  min-width: 0;
-}
-
-.dialog-kicker {
-  overflow-wrap: anywhere;
-  margin: 0 0 4px;
-  color: var(--color-text-subtle);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
 mat-dialog-content {
   display: grid;
   gap: 16px;
@@ -111,13 +63,6 @@ mat-dialog-content {
   color: var(--color-danger-dialog);
 }
 
-.track-info {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 12px;
-}
-
 [mat-dialog-actions] {
   gap: 8px;
   padding-bottom: 8px;
@@ -126,14 +71,5 @@ mat-dialog-content {
 @media (max-width: 520px) {
   .edit-track-dialog {
     max-width: 100%;
-  }
-
-  [mat-dialog-actions] {
-    align-items: stretch;
-    flex-direction: column-reverse;
-  }
-
-  [mat-dialog-actions] button {
-    width: 100%;
   }
 }

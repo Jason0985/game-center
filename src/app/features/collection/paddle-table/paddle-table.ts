@@ -125,7 +125,7 @@ export class PaddleTable {
 
   openSetValueDialog(): void {
     this.dialog
-      .open(PaddleSetValueDialog)
+      .open(PaddleSetValueDialog, { width: '380px' })
       .afterClosed()
       .subscribe((value: number | undefined) => {
         if (value !== undefined) {
@@ -147,7 +147,7 @@ export class PaddleTable {
 
   openAddPlayerDialog(): void {
     this.dialog
-      .open(PaddleAddPlayerDialog)
+      .open(PaddleAddPlayerDialog, { width: '380px' })
       .afterClosed()
       .subscribe((name: string | undefined) => {
         if (name) {
@@ -170,7 +170,6 @@ export class PaddleTable {
           title: 'Paddle-Spiel beenden?',
           message: 'Alle Spielstände werden gelöscht und können nicht wiederhergestellt werden.',
           confirmLabel: 'Spiel beenden',
-          icon: 'warning',
         },
       })
       .afterClosed()

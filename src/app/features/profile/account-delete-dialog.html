@@ -1,7 +1,13 @@
-<h2 mat-dialog-title class="delete-title">
-  <mat-icon aria-hidden="true">delete_forever</mat-icon>
-  Konto löschen?
-</h2>
+<h2 mat-dialog-title>Konto löschen?</h2>
+<button
+  type="button"
+  class="ui-close"
+  aria-label="Schließen"
+  [disabled]="deleting()"
+  (click)="cancel()"
+>
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>
 
 <form mat-dialog-content class="dialog-form" (submit)="$event.preventDefault(); delete()">
   <p class="delete-text">
@@ -31,7 +37,6 @@
 </form>
 
 <div mat-dialog-actions align="end">
-  <button mat-button type="button" [disabled]="deleting()" (click)="cancel()">Abbrechen</button>
   <button
     mat-flat-button
     class="delete-button"

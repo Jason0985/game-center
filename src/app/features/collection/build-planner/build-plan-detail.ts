@@ -360,7 +360,6 @@ export class BuildPlanDetail {
           title: `„${build.name}“ löschen?`,
           message: 'Der Bauplan und dein Fortschritt werden endgültig gelöscht.',
           confirmLabel: 'Löschen',
-          icon: 'delete',
         },
       })
       .afterClosed()

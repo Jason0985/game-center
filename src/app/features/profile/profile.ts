@@ -152,6 +152,7 @@ export class Profile {
 
     this.dialog
       .open<ProfileEditDialog, ProfileEditDialogData, UserProfile>(ProfileEditDialog, {
+        width: '380px',
         data: { userId, displayName: profile.display_name ?? '' },
       })
       .afterClosed()
@@ -227,7 +228,6 @@ export class Profile {
           title: 'Freund entfernen?',
           message: `Möchtest du ${name} wirklich aus deinen Freunden entfernen? Ihr könnt euch später erneut eine Anfrage schicken.`,
           confirmLabel: 'Entfernen',
-          icon: 'person_remove',
         },
       })
       .afterClosed()

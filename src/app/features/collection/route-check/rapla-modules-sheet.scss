@@ -1,6 +1,8 @@
 // Sheet von unten wie die übrigen (app-sheet-panel): Module als Zeilen mit runden Haken,
 // darunter die nächsten Tage mit den Meldezeiten.
 :host {
+  --sheet-gap: 12px;
+
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -20,6 +20,15 @@ Bugfixes als „6.0.1“.
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.25.2 – 26. Dezember 2026
+
+- Alle Fenster schließen sich jetzt mit dem X oben rechts, auch die zum Eingeben und Bestätigen.
+  „Abbrechen“ und „Verstanden“ sind weg, unten steht nur noch die Aktion.
+- Alle Fenster haben denselben Kopf: Titel links, X rechts, beides auf einer Linie, und der Inhalt
+  beginnt an derselben Kante.
+- Lobby am PC neu geordnet: „Bereit“ und „Spiel starten“ liegen fest unter dem Spiel und schweben
+  nicht mehr über den Karten. Beide Seiten sind gleich hoch ausgerichtet.
+
 ## 6.25.1 – 26. Dezember 2026
 
 - Am PC ist die Navigation wieder unten, wie am Handy.

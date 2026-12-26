@@ -327,7 +327,6 @@ export class RouteEditor {
             title: 'Route löschen?',
             message: `„${this.name()}“ und ihre Check-Zeiten werden gelöscht. Es kommen keine Mitteilungen mehr dazu.`,
             confirmLabel: 'Löschen',
-            icon: 'delete',
           },
         })
         .afterClosed(),

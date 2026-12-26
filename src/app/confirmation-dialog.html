@@ -1,14 +1,11 @@
-<h2 mat-dialog-title>
-  @if (data.icon) {
-    <mat-icon [class.friendly]="data.friendly" aria-hidden="true">{{ data.icon }}</mat-icon>
-  }
-  {{ data.title }}
-</h2>
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<button type="button" class="ui-close" aria-label="Schließen" (click)="cancel()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>
 
 <mat-dialog-content>{{ data.message }}</mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancel()">Abbrechen</button>
   <button mat-flat-button [class.confirm-button]="!data.friendly" type="button" (click)="confirm()">
     {{ data.confirmLabel ?? 'Beenden' }}
   </button>

@@ -47,10 +47,19 @@
   margin-top: 6px;
 }
 
-.lobby-body {
+.lobby-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.lobby-body,
+.lobby-requests {
   display: flex;
   flex-direction: column;
   gap: 28px;
+}
+
+.lobby-body {
   margin-top: 20px;
 }
 
@@ -391,21 +400,32 @@
   white-space: nowrap;
 }
 
-// PC: links das Spiel, rechts die Spieler; die Knöpfe schweben als Karte darunter
 // Nur nebeneinander nötig, am Handy steht die Spielkarte ohnehin oben
 .lobby-game-heading {
   display: none;
 }
 
+// PC: links das Spiel und darunter die Knöpfe, rechts die Spieler. Nichts schwebt, beide Spalten
+// beginnen auf einer Höhe und enden bei wenigen Spielern auch gemeinsam.
 @media (min-width: 1000px) {
-  .lobby-body {
+  .lobby-layout {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    grid-template:
+      'requests requests' auto
+      'game members' auto
+      'dock members' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+    margin-top: 12px;
   }
 
-  .lobby-request {
-    grid-column: 1 / -1;
+  .lobby-body {
+    display: contents;
+  }
+
+  .lobby-requests {
+    grid-area: requests;
+    gap: 12px;
+    margin-bottom: 24px;
   }
 
   .lobby-request .ui-row-text {
@@ -416,23 +436,51 @@
     flex: none;
   }
 
-  // Beide Spalten mit Überschrift in gleicher Höhe, damit die Karten bündig beginnen
+  .lobby-game-section {
+    grid-area: game;
+  }
+
   .lobby-game-heading {
     display: flex;
   }
 
-  .lobby-body > .ui-section > .ui-section-title {
+  .lobby-game-section > .ui-section-title,
+  .lobby-members > .ui-section-title {
     min-height: 36px;
   }
 
+  .lobby-members {
+    grid-area: members;
+  }
+
+  .lobby-member-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .lobby-code-item {
+    margin-top: auto;
+  }
+
   .lobby-dock {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-    align-self: center;
-    width: min(100%, 560px);
-    margin: 28px 0 0;
+    position: static;
+    grid-area: dock;
+    align-self: start;
+    margin: 16px 0 0;
     border: 0;
-    border-radius: 26px;
-    background: var(--color-glass);
-    box-shadow: var(--shadow-navigation);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .lobby-dock-inner {
+    padding: 16px;
+  }
+
+  // Auf der Karte braucht der Knopf eine eigene Fläche wie „Spiel wechseln“
+  .lobby-ready:not(.lobby-ready--on, .lobby-ready--guest) {
+    background: var(--color-surface-raised);
   }
 }

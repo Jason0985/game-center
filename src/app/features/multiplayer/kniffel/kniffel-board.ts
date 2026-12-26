@@ -474,13 +474,11 @@ export class KniffelBoard {
               title: `${name} eintragen?`,
               message: `Du trägst ${value} Punkte bei ${name} ein. Danach ist dein Zug vorbei.`,
               confirmLabel: 'Eintragen',
-              icon: 'check',
             }
           : {
               title: `${name} streichen?`,
               message: 'Der Wurf bringt hier keine Punkte – das Feld wird mit 0 gestrichen.',
               confirmLabel: 'Streichen',
-              icon: 'block',
             },
       },
     );

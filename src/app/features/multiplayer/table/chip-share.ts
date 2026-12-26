@@ -47,6 +47,9 @@ export const givePicks = (max: number): number[] => PICKS.filter((value) => valu
   imports: [AvatarColorPipe, InitialsPipe, MatButtonModule, MatDialogModule],
   template: `
     <h2 mat-dialog-title>{{ mode() === 'give' ? 'Chips schenken' : 'Um Chips bitten' }}</h2>
+    <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
     <mat-dialog-content>
       <div class="ui-segmented" role="group" aria-label="Schenken oder bitten">
         <button type="button" [attr.aria-pressed]="mode() === 'give'" (click)="switchTo('give')">
@@ -128,7 +131,6 @@ export const givePicks = (max: number): number[] => PICKS.filter((value) => valu
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button type="button" mat-dialog-close>Abbrechen</button>
       <button mat-flat-button type="button" [disabled]="!valid() || busy()" (click)="send()">
         {{ valid() ? text(amount()!) + ' ' : '' }}{{ mode() === 'give' ? 'schenken' : 'anfragen' }}
       </button>

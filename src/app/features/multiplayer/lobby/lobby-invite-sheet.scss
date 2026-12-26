@@ -1,5 +1,7 @@
 // Fast ganz ausgeklappt; nur die Freundesliste scrollt
 :host {
+  --sheet-gap: 16px;
+
   display: flex;
   flex-direction: column;
   gap: 16px;

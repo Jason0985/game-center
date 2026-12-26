@@ -70,6 +70,8 @@ export interface TrackInfoSheetData {
   `,
   styles: `
     :host {
+      --sheet-gap: 14px;
+
       display: flex;
       flex-direction: column;
       gap: 14px;

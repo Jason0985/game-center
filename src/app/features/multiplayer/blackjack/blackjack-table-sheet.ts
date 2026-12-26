@@ -107,12 +107,14 @@ export interface BjSheetData {
     @use 'blackjack-tones';
 
     :host {
+      --sheet-gap: 6px;
+
       display: flex;
       flex-direction: column;
       gap: 6px;
       max-height: 80dvh;
       box-sizing: border-box;
-      padding: 10px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px));
       color: var(--color-text);
       font-family: var(--font-sans);
       letter-spacing: normal;
@@ -120,20 +122,13 @@ export interface BjSheetData {
 
     .sheet-head {
       gap: 8px;
-      margin-top: 0;
-      padding: 0 4px 4px 16px;
+      padding: 0 16px 4px;
     }
 
     .title {
       display: flex;
       flex-direction: column;
-      gap: 2px;
       min-width: 0;
-    }
-
-    .sheet-head h2 {
-      font-size: 17px;
-      font-weight: 800;
     }
 
     .sub {

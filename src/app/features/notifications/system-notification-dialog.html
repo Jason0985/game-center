@@ -49,7 +49,6 @@
 </form>
 
 <div mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancel()">Abbrechen</button>
   <button
     mat-flat-button
     color="primary"
@@ -60,3 +59,7 @@
     {{ sending() ? 'Senden ...' : 'An alle senden' }}
   </button>
 </div>
+
+<button type="button" class="ui-close" aria-label="Schließen" (click)="cancel()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>

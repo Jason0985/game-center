@@ -478,7 +478,6 @@ export class Lobby {
           : 'Die Lobby wird geschlossen. ') +
         'Ihr spielt an einem Handy weiter, ohne Ranking-Punkte.',
       confirmLabel: 'Lokal spielen',
-      icon: 'smartphone',
     });
     if (!confirmed) return;
 
@@ -513,7 +512,6 @@ export class Lobby {
       title: 'Spieler entfernen?',
       message: `${member.name} wird aus der Lobby entfernt. Mit dem Code kann ${member.name} erneut beitreten.`,
       confirmLabel: 'Entfernen',
-      icon: 'person_remove',
     });
 
     if (confirmed && (await this.run(() => this.lobbyService.kick(this.lobbyId, member.user_id)))) {
@@ -526,7 +524,6 @@ export class Lobby {
       title: 'Host abgeben?',
       message: `${member.name} wird Host, sieht den Lobby-Code und startet das Spiel. Du bleibst als Spieler in der Lobby.`,
       confirmLabel: 'Host abgeben',
-      icon: 'workspace_premium',
     });
 
     if (
@@ -549,7 +546,6 @@ export class Lobby {
             ? `Alle Spieler werden entfernt. ${winner}.`
             : 'Alle Spieler werden entfernt.',
           confirmLabel: 'Schließen',
-          icon: 'logout',
         }
       : this.started()
         ? {
@@ -558,7 +554,6 @@ export class Lobby {
               ? 'Spielt der Host weiter, bist du nicht mehr dabei.'
               : 'Du verlässt das laufende Spiel endgültig.',
             confirmLabel: 'Verlassen',
-            icon: 'logout',
           }
         : null;
     if (confirmation && !(await this.confirm(confirmation))) {

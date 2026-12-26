@@ -217,7 +217,6 @@ export function injectTableGame<
         title: 'Spieler überspringen?',
         message: options.skipMessage,
         confirmLabel: 'Überspringen',
-        icon: 'skip_next',
       });
       if (confirmed) {
         await run(() => service.skip(current));
@@ -231,13 +230,11 @@ export function injectTableGame<
               title: 'Spiel abbrechen?',
               message: options.endMessage(current),
               confirmLabel: 'Spiel abbrechen',
-              icon: 'cancel',
             }
           : {
               title: 'Spiel beenden?',
               message: options.endMessage(current),
               confirmLabel: 'Beenden',
-              icon: 'stop_circle',
             },
       );
       if (confirmed && (await run(() => service.endGame(current.id))) && options.abort) {
