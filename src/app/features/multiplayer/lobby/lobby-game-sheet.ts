@@ -2,16 +2,14 @@ import { Component, computed, inject, linkedSignal, Signal, signal } from '@angu
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { AppErrorService } from '../../../services/app-error.service';
+import { GamePicker } from './game-picker';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import {
   flip7TargetOf,
-  GAME_KINDS,
   gameOf,
-  GAMES,
   imposterSettingsOf,
   LobbyDetail,
   LobbyGameSettings,
-  playerMismatch,
   rulesOf,
   skyjoSettingsOf,
   unoRulesOf,
@@ -32,7 +30,7 @@ export interface LobbyGameSheetData {
   // Gespeichert: die Lobby lädt neu
   changed: () => void;
   // Zuletzt gespielte Spiele, neueste zuerst
-  recent?: Signal<readonly string[]>;
+  recent: Signal<readonly string[]>;
   // game: Spiel wählen (Standard); settings: nur die Einstellungen des gewählten Spiels
   mode?: 'game' | 'settings';
   // Imposter mit einem Handy: Lobby verlassen und in die lokale Version wechseln
@@ -43,14 +41,14 @@ export interface LobbyGameSheetData {
 // erst „… spielen“ wählt es) bzw. „Einstellungen“ des gewählten Spiels (mit den Kurzregeln, die davon abhängen)
 @Component({
   selector: 'app-lobby-game-sheet',
-  imports: [MatIconModule],
+  imports: [MatIconModule, GamePicker],
   templateUrl: './lobby-game-sheet.html',
   styleUrl: './lobby-game-sheet.scss',
 })
 export class LobbyGameSheet {
   private readonly lobbyService = inject(MultiplayerLobbyService);
   private readonly appErrors = inject(AppErrorService);
-  private readonly data = inject<LobbyGameSheetData>(MAT_BOTTOM_SHEET_DATA);
+  readonly data = inject<LobbyGameSheetData>(MAT_BOTTOM_SHEET_DATA);
   readonly sheet = inject(MatBottomSheetRef);
   readonly settingsMode = this.data.mode === 'settings';
 
@@ -103,67 +101,7 @@ export class LobbyGameSheet {
     ),
   );
 
-  // Spielauswahl: Suche über alles, sonst nach Reiter
-  readonly query = signal('');
-  readonly tab = signal<string>('alle');
-  private readonly recent = computed(() =>
-    (this.data.recent?.() ?? []).map(gameOf).filter((game) => game !== null),
-  );
-  readonly tabs = computed(() => [
-    { key: 'alle', label: 'Alle' },
-    ...(this.recent().length ? [{ key: 'zuletzt', label: 'Zuletzt' }] : []),
-    ...GAME_KINDS,
-  ]);
-  readonly sections = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    if (query) {
-      const games = GAMES.filter((game) => game.name.toLowerCase().includes(query));
-      return games.length ? [{ key: 'suche', label: 'Gefunden', games }] : [];
-    }
-    const tab = this.tab();
-    return [
-      { key: 'zuletzt', label: 'Zuletzt gespielt', games: this.recent() },
-      ...GAME_KINDS.map((kind) => ({
-        ...kind,
-        games: GAMES.filter((game) => game.kind === kind.key),
-      })),
-    ].filter((section) => section.games.length && (tab === 'alle' || tab === section.key));
-  });
-
-  // Angetipptes Spiel, unten erklärt; noch nicht gewählt
-  readonly pickedKey = signal<string | null>(null);
-  readonly rulesOpen = signal(false);
-  readonly picked = computed(() => {
-    const game = gameOf(this.pickedKey());
-    if (!game) return null;
-    return {
-      ...game,
-      current: game.key === this.gameKey(),
-      mismatch: this.mismatch(game),
-      rules: game.key === this.gameKey() ? this.rules() : rulesOf(game.key, null),
-    };
-  });
-
-  mismatch(game: (typeof GAMES)[number]): string | null {
-    return playerMismatch(game, this.data.lobby()?.members?.length ?? 0);
-  }
-
-  pick(gameKey: string): void {
-    if (gameKey !== this.pickedKey()) this.rulesOpen.set(false);
-    this.pickedKey.set(gameKey);
-  }
-
-  search(event: Event): void {
-    this.query.set((event.target as HTMLInputElement).value);
-    this.pickedKey.set(null);
-  }
-
-  selectTab(tab: string, event: Event): void {
-    this.tab.set(tab);
-    this.query.set('');
-    this.pickedKey.set(null);
-    (event.currentTarget as HTMLElement).scrollIntoView?.({ inline: 'center', block: 'nearest' });
-  }
+  readonly players = computed(() => this.data.lobby()?.members?.length ?? 0);
 
   // Erst hier wird das Spiel wirklich gewählt; bei einem Fehler bleibt das Sheet offen
   async play(gameKey: string): Promise<void> {
