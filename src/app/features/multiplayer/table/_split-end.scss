@@ -1,0 +1,27 @@
+// Rundenende und Endstand am Handy quer (FLAT_QUERY in table.model.ts): links Ergebnis und Knöpfe,
+// rechts die Rangliste. So ist „Nächste Runde“ ohne Scrollen zu sehen.
+@mixin query {
+  @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+    @content;
+  }
+}
+
+// $rows: Zeilen der linken Spalte; die letzte Zeile nimmt auf, was die Rangliste länger ist
+@mixin grid($rows) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: repeat($rows, auto) 1fr;
+  gap: 12px 24px;
+  align-items: start;
+  width: min(100%, 860px);
+}
+
+@mixin left($row) {
+  grid-row: $row;
+  grid-column: 1;
+}
+
+@mixin right($rows) {
+  grid-row: 1 / span ($rows + 1);
+  grid-column: 2;
+}

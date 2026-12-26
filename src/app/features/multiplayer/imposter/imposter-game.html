@@ -199,6 +199,25 @@
                 <span>Zu viele Spieler sind gegangen.</span>
               </div>
             }
+            <!-- Knöpfe direkt unter dem Ergebnis: ohne Scrollen erreichbar, auch quer -->
+            @if (isHost()) {
+              <div class="actions">
+                <button type="button" class="primary" [disabled]="busy()" (click)="restart()">
+                  <span class="material-symbols-rounded" aria-hidden="true">replay</span>
+                  Neue Runde
+                </button>
+                <button
+                  type="button"
+                  class="secondary"
+                  [disabled]="busy()"
+                  (click)="table.backToLobby()"
+                >
+                  Zur Lobby
+                </button>
+              </div>
+            } @else {
+              <p class="muted">Der Host startet die nächste Runde.</p>
+            }
             <section class="panel">
               <h3>Auflösung</h3>
               <ul class="log">
@@ -245,24 +264,6 @@
                 }
               </ul>
             </section>
-            @if (isHost()) {
-              <div class="actions">
-                <button type="button" class="primary" [disabled]="busy()" (click)="restart()">
-                  <span class="material-symbols-rounded" aria-hidden="true">replay</span>
-                  Neue Runde
-                </button>
-                <button
-                  type="button"
-                  class="secondary"
-                  [disabled]="busy()"
-                  (click)="table.backToLobby()"
-                >
-                  Zur Lobby
-                </button>
-              </div>
-            } @else {
-              <p class="muted">Der Host startet die nächste Runde.</p>
-            }
           }
         }
 

@@ -1,3 +1,5 @@
+@use '../table/split-end';
+
 :host {
   display: block;
 }
@@ -135,4 +137,44 @@ h2 {
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 12px;
+}
+
+@include split-end.query {
+  .summary {
+    @include split-end.grid(5);
+
+    row-gap: 8px;
+  }
+
+  .summary > * {
+    margin: 0;
+  }
+
+  .kicker {
+    @include split-end.left(1);
+  }
+
+  h2 {
+    @include split-end.left(2);
+  }
+
+  .highlight {
+    @include split-end.left(3);
+  }
+
+  .countdown {
+    @include split-end.left(4);
+
+    text-align: left;
+  }
+
+  .actions {
+    @include split-end.left(5);
+
+    justify-content: flex-start;
+  }
+
+  .ranking {
+    @include split-end.right(5);
+  }
 }
