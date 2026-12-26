@@ -1,11 +1,11 @@
-<div class="ui-page-root">
-  <div class="ui-page">
+<div class="ui-page-root" [class.ui-page-root--wide]="!guestView()">
+  <div class="ui-page" [class.profile-page]="!guestView()">
     <header class="ui-page-head">
       <h1 class="ui-large-title">Profil</h1>
     </header>
 
     <!-- Beim Start (Sitzung noch unbekannt) gleich das Gerüst des Profils mit Platzhaltern -->
-    @if (session.initialized() && !session.isLoggedIn()) {
+    @if (guestView()) {
       <div class="ui-group">
         <div class="ui-row profile-guest">
           <span class="ui-avatar-initials profile-avatar profile-avatar--guest" aria-hidden="true">
@@ -114,7 +114,7 @@
 
       <app-chip-ranking-tile />
 
-      <section class="ui-section" aria-labelledby="friends-title">
+      <section class="ui-section profile-friends" aria-labelledby="friends-title">
         <h2 id="friends-title" class="ui-section-title">Freunde</h2>
         <div class="friends-toolbar">
           <label class="ui-search">
@@ -246,7 +246,7 @@
         </div>
       </section>
 
-      <div class="ui-group">
+      <div class="ui-group profile-end">
         <button type="button" class="ui-row profile-logout" (click)="logout()">Abmelden</button>
       </div>
     }

@@ -1,7 +1,9 @@
 <div class="sheet-grip" aria-hidden="true"></div>
 <div class="sheet-head">
   <h2>Vorlesungen</h2>
-  <button type="button" class="done" (click)="sheet.dismiss()">Fertig</button>
+  <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
+    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+  </button>
 </div>
 <p class="lead">
   Nur angehakte Module zählen. Der Hinweg meldet sich {{ data.lead }} Min. vor der ersten davon, der

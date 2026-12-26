@@ -21,7 +21,9 @@ export interface SetupPasteResult {
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
       <h2>Setup einfügen</h2>
-      <button type="button" class="cancel" (click)="sheet.dismiss()">Abbrechen</button>
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <div class="ui-segmented" role="group" aria-label="Art des Setups">
@@ -89,7 +91,6 @@ export interface SetupPasteResult {
       letter-spacing: normal;
     }
 
-    .cancel,
     .remove {
       min-height: 44px;
       padding: 0 6px;
@@ -98,11 +99,6 @@ export interface SetupPasteResult {
       font: inherit;
       font-size: 17px;
       cursor: pointer;
-    }
-
-    .cancel {
-      margin-right: -6px;
-      color: var(--color-primary-light);
     }
 
     .remove {

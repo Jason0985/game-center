@@ -371,7 +371,81 @@ mat-card.ui-player-card {
   -webkit-backdrop-filter: blur(6px);
 }
 
+// Schließen ist überall ein X oben rechts: in jedem Sheet und in Dialogen zum Ansehen.
+// Dialoge mit Eingabe oder Entscheidung haben stattdessen unten „Abbrechen“ und die Aktion.
+.ui-close {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--transition-fast),
+    scale 340ms var(--ease-spring);
+}
+
+// Tippfläche 44 px
+.ui-close::after {
+  position: absolute;
+  inset: -6px;
+  content: '';
+}
+
+.ui-close:hover {
+  color: var(--color-text);
+}
+
+.ui-close:active {
+  scale: 0.88;
+  transition-duration: 90ms;
+}
+
+.ui-close:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.ui-close > span {
+  font-size: 20px;
+}
+
+.mat-mdc-dialog-container .ui-close {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  z-index: 1;
+  margin: 0;
+}
+
+// Langer Titel läuft nicht unter das X
+.mat-mdc-dialog-container:has(.ui-close) .mat-mdc-dialog-title {
+  padding-right: 60px;
+}
+
+// F1-Dialoge: Symbol, Zeile und Titel als Block; Material gibt dem Titel sonst eigene Abstände
+.mat-mdc-dialog-container .mdc-dialog__surface .dialog-header:has(.ui-close) {
+  padding: 20px 60px 4px 24px;
+}
+
+.mat-mdc-dialog-container .dialog-header .mat-mdc-dialog-title {
+  padding: 0;
+}
+
+.mat-mdc-dialog-container .dialog-header .mat-mdc-dialog-title::before {
+  display: none;
+}
+
 .mat-mdc-dialog-container .mdc-dialog__surface {
+  position: relative;
   box-sizing: border-box;
   border: 0;
   border-radius: var(--radius-xl);
@@ -1947,5 +2021,76 @@ html[data-nav='back']::view-transition-new(root) {
   .ui-way {
     min-height: 132px;
     padding: 14px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   PC und Tablet quer (ab 1000 px): Navigation oben im Kopf (app.scss), breitere Seiten
+   ------------------------------------------------------------------ */
+
+// Zwei Spalten; am Handy lösen sich die Hüllen auf und alles steht wie gewohnt untereinander
+.ui-cols,
+.ui-col {
+  display: contents;
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --content-width: 720px;
+    // Unten schwebt keine Leiste mehr
+    --bottom-nav-space: 28px;
+  }
+
+  .ui-page-root {
+    padding-top: 16px;
+  }
+
+  .ui-page-root--wide {
+    --content-width: 1080px;
+  }
+
+  .ui-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 28px;
+  }
+
+  .ui-col {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  .ui-ways {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ui-way {
+    min-height: 260px;
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .ui-way > mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+
+  .ui-way > strong {
+    font-size: 22px;
+  }
+
+  .ui-way > span {
+    font-size: 15px;
+  }
+}
+
+@media (hover: hover) {
+  .ui-way:hover:not(:active) {
+    scale: 1.02;
   }
 }

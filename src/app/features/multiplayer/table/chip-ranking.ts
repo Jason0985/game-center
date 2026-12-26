@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { SessionService } from '../../../services/session.service';
@@ -58,9 +57,12 @@ export function rankingSummary(
 // Alle Konten, die schon um Chips gespielt haben, nach Guthaben
 @Component({
   selector: 'app-chip-ranking-dialog',
-  imports: [AvatarColorPipe, InitialsPipe, MatButtonModule, MatDialogModule, PlayerCardTrigger],
+  imports: [AvatarColorPipe, InitialsPipe, MatDialogModule, PlayerCardTrigger],
   template: `
     <h2 mat-dialog-title>Chip-Rangliste</h2>
+    <button type="button" class="ui-close" aria-label="Schließen" mat-dialog-close>
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
     <mat-dialog-content>
       <div class="ui-segmented" role="group" aria-label="Wen anzeigen">
         <button type="button" [attr.aria-pressed]="!friends()" (click)="friends.set(false)">
@@ -117,9 +119,6 @@ export function rankingSummary(
         <p class="error" role="alert">{{ message }}</p>
       }
     </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-flat-button type="button" mat-dialog-close>Schließen</button>
-    </mat-dialog-actions>
   `,
   styles: `
     mat-dialog-content {

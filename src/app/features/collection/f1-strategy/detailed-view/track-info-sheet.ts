@@ -20,7 +20,9 @@ export interface TrackInfoSheetData {
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="sheet-head">
       <h2>{{ data.country }}</h2>
-      <button type="button" class="done" (click)="sheet.dismiss()">Fertig</button>
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
     <div class="group">
       <details class="row-details">
@@ -78,19 +80,6 @@ export interface TrackInfoSheetData {
       color: var(--color-text);
       font-family: var(--font-sans);
       letter-spacing: normal;
-    }
-
-    .done {
-      min-height: 44px;
-      margin-right: -6px;
-      padding: 0 6px;
-      border: 0;
-      background: none;
-      color: var(--color-primary-light);
-      font: inherit;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     .group {

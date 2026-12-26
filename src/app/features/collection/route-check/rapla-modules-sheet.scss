@@ -13,21 +13,12 @@
   letter-spacing: normal;
 }
 
-.done,
 .link {
   border: 0;
   background: none;
   color: var(--color-primary-light);
   font: inherit;
   cursor: pointer;
-}
-
-.done {
-  min-height: 44px;
-  margin-right: -6px;
-  padding: 0 6px;
-  font-size: 17px;
-  font-weight: 600;
 }
 
 .link {

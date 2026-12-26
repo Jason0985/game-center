@@ -26,7 +26,7 @@ export interface HistoryData {
     <div class="grip" aria-hidden="true"></div>
     <div class="head">
       <h2>{{ data.title() }}</h2>
-      <button type="button" class="close" aria-label="Schließen" (click)="sheet.dismiss()">
+      <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
         <span class="material-symbols-rounded" aria-hidden="true">close</span>
       </button>
     </div>
@@ -76,23 +76,6 @@ export interface HistoryData {
       margin: 0;
       font-size: 17px;
       font-weight: 800;
-    }
-
-    .close {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 50%;
-      background: var(--color-surface-raised);
-      color: var(--color-text);
-      cursor: pointer;
-    }
-
-    .close span {
-      font-size: 22px;
     }
 
     .rows {
