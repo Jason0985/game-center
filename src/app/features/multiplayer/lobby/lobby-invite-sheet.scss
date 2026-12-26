@@ -50,7 +50,6 @@
   border-radius: 50%;
   background: var(--tile);
   color: #fff;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--tile) 35%, transparent);
   transition:
     transform 160ms var(--ease-spring),
     box-shadow 200ms ease;

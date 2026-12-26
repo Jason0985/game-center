@@ -24,7 +24,17 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.28.1 – 26. Dezember 2026
+
+- Kacheln und Knöpfe leuchten nicht mehr nach unten. Die Farben und Farbverläufe bleiben.
+
 ## 6.28 – 26. Dezember 2026
+
+> - Profil neu: Spielerkarte mit deinen wichtigsten Zahlen, darunter vier Kacheln für Freunde,
+>   Rangliste, Statistik und Einstellungen.
+> - Freunde haben eine eigene Seite, offene Anfragen stehen schon auf der Kachel.
+> - Abmelden, Konto löschen und Rechtliches findest du in den Einstellungen.
+> - Kacheln und Knöpfe wirken ruhiger, ohne farbiges Leuchten.
 
 - Profil neu: Oben steht deine Spielerkarte mit Spieleabenden, Siegen und Siegquote, darunter
   vier Kacheln für Freunde, Rangliste, Statistik und Einstellungen.
