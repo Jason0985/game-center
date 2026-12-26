@@ -24,7 +24,7 @@
       </div>
 
       <div #strip class="strip" role="group" aria-label="Versionen, neueste zuerst">
-        @for (item of releases; track item.version) {
+        @for (item of groups; track item.version) {
           <button
             type="button"
             class="card"
@@ -41,8 +41,8 @@
     <section class="ui-group detail" aria-live="polite">
       <div class="detail-head">
         <div>
-          <h2>Version {{ release().version }}</h2>
-          <p>{{ release().date }}{{ index() === 0 ? ' · die neueste' : '' }}</p>
+          <h2>Version {{ group().version }}</h2>
+          <p>{{ group().date }}{{ index() === 0 ? ' · die neueste' : '' }}</p>
         </div>
         <button
           type="button"
@@ -57,19 +57,52 @@
           type="button"
           class="step"
           aria-label="Ältere Version"
-          [disabled]="index() === releases.length - 1"
+          [disabled]="index() === groups.length - 1"
           (click)="select(index() + 1)"
         >
           <mat-icon aria-hidden="true">chevron_right</mat-icon>
         </button>
       </div>
-      @for (shown of [release()]; track shown.version) {
-        <div class="blocks ui-fade-in">
-          @for (block of shown.blocks; track $index) {
-            <p [class]="block.kind">{{ block.text }}</p>
+      @for (shown of [group()]; track shown.version) {
+        <div class="ui-fade-in">
+          @if (shown.releases.length > 1) {
+            <div class="blocks">
+              @for (line of shown.summary; track $index) {
+                <p class="item">{{ line }}</p>
+              }
+            </div>
+            <h3>Einzelne Updates</h3>
+            <div class="updates">
+              @for (update of shown.releases; track update.version) {
+                <details>
+                  <summary>
+                    <strong>{{ update.version }}</strong>
+                    <span>{{ update.date.replace(' 2026', '') }}</span>
+                    <mat-icon aria-hidden="true">expand_more</mat-icon>
+                  </summary>
+                  <ng-container
+                    [ngTemplateOutlet]="blocks"
+                    [ngTemplateOutletContext]="{ $implicit: update }"
+                  />
+                </details>
+              }
+            </div>
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="blocks"
+              [ngTemplateOutletContext]="{ $implicit: shown.releases[0] }"
+            />
           }
         </div>
       }
     </section>
   </div>
 </div>
+
+<ng-template #blocks let-release>
+  <div class="blocks">
+    @for (block of release.blocks; track $index) {
+      <p [class]="block.kind">{{ block.text }}</p>
+    }
+  </div>
+</ng-template>
