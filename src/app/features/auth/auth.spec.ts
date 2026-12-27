@@ -212,6 +212,7 @@ describe('Auth without password reset', () => {
         provideRouter([{ path: 'profile/auth', component: Auth }]),
         { provide: AuthService, useValue: {} },
         { provide: AppErrorService, useValue: { report: vi.fn() } },
+        { provide: PASSWORD_RESET_ENABLED, useValue: false },
       ],
     }).compileComponents();
   });

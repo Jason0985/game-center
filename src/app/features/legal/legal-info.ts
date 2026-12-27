@@ -8,7 +8,7 @@ export const LEGAL_INFO = {
   // Supabase-Dashboard → Project Settings → General → Region
   supabaseRegion: '[Region, z. B. Frankfurt (eu-central-1)]',
   // Wer die Bestätigungs- und Passwort-Mails verschickt (eigener SMTP-Anbieter oder Supabase)
-  mailProvider: 'Supabase (integrierter E-Mail-Versand)',
-  updated: 'Oktober 2026',
+  mailProvider: 'Supabase über Gmail (Google Ireland Limited)',
+  updated: 'Dezember 2026',
   repositoryUrl: 'https://github.com/Jason0985/game-center',
 } as const;
