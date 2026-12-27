@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { OPENED_FROM_EMAIL_LINK, supabase } from '../supabase.client';
+import { CaptchaService } from './captcha.service';
 import { EmailStatusService } from './email-status.service';
 import { SessionService } from './session.service';
 import { ToastService } from './toast.service';
@@ -16,6 +17,7 @@ describe('EmailStatusService', () => {
       providers: [
         { provide: SessionService, useValue: { user } },
         { provide: ToastService, useValue: toast },
+        { provide: CaptchaService, useValue: { token: async () => 'mensch' } },
         { provide: OPENED_FROM_EMAIL_LINK, useValue: link },
       ],
     });
@@ -74,7 +76,7 @@ describe('EmailStatusService', () => {
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'a@b.de',
-        options: expect.objectContaining({ shouldCreateUser: false }),
+        options: expect.objectContaining({ shouldCreateUser: false, captchaToken: 'mensch' }),
       }),
     );
   });

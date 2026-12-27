@@ -48,7 +48,10 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: 'Zu viele Versuche. Bitte warte eine Stunde.' }, 429);
   }
 
-  const { error: passwordError } = await supabase.auth.signInWithPassword({
+  // Mit dem Server-Schlüssel, sonst verlangt Supabase hier die „Bist du ein Mensch?“-Prüfung.
+  // Eigener Client: Die Anmeldung würde admin sonst auf dieses Konto umstellen.
+  const checker = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, options);
+  const { error: passwordError } = await checker.auth.signInWithPassword({
     email: user.email,
     password,
   });
@@ -60,7 +63,7 @@ Deno.serve(async (request) => {
     );
   }
   // Die Sitzung diente nur der Passwortprüfung
-  await supabase.auth.signOut({ scope: 'local' });
+  await checker.auth.signOut({ scope: 'local' });
 
   const { error } = await admin.auth.admin.updateUserById(user.id, { email, email_confirm: true });
   if (error) {

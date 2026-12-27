@@ -64,6 +64,8 @@ export function describeAuthError(error: AuthLikeError | null | undefined): stri
       return 'Bitte warte kurz, bevor du eine weitere E-Mail anforderst.';
     case 'over_request_rate_limit':
       return 'Zu viele Versuche. Bitte warte einen Moment.';
+    case 'captcha_failed':
+      return 'Die Sicherheitsprüfung hat nicht geklappt. Lade die App neu und versuche es noch einmal; ein Werbeblocker kann sie stören.';
     case 'anonymous_provider_disabled':
       return 'Der Gastzugang ist gerade nicht verfügbar.';
     case 'email_address_invalid':

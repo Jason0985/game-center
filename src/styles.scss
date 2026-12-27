@@ -418,7 +418,8 @@ mat-card.ui-player-card {
   font-size: 20px;
 }
 
-.mat-mdc-dialog-container .ui-close {
+.mat-mdc-dialog-container .ui-close,
+.ui-captcha-card .ui-close {
   position: absolute;
   top: 20px;
   right: 18px;
@@ -2109,5 +2110,80 @@ html[data-nav='back']::view-transition-new(root) {
 @media (hover: hover) {
   .ui-way:hover:not(:active) {
     scale: 1.02;
+  }
+}
+
+// „Bist du ein Mensch?“ (CaptchaService): unsichtbar, bis Cloudflare ein Kästchen zeigen will
+.ui-captcha {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: rgb(0 0 0 / 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-ios);
+}
+
+.ui-captcha:not(.active) .ui-close {
+  visibility: hidden;
+}
+
+.ui-captcha.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ui-captcha-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 348px;
+  padding: 20px 24px 24px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  scale: 0.94;
+  transition: scale 320ms var(--ease-spring);
+}
+
+.ui-captcha.active .ui-captcha-card {
+  scale: 1;
+}
+
+.ui-captcha-card h2 {
+  margin: 0 40px 8px 0;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.ui-captcha-card p {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+}
+
+.ui-captcha-box {
+  display: grid;
+  place-items: center;
+  min-height: 65px;
+}
+
+// Das Kästchen ist mindestens 300 px breit (unter 360 px nimmt der Service das schmale)
+@media (max-width: 380px) {
+  .ui-captcha {
+    padding: 12px;
+  }
+
+  .ui-captcha-card {
+    padding: 20px 16px 20px;
   }
 }

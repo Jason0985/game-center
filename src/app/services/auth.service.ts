@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AuthError, isAuthImplicitGrantRedirectError } from '@supabase/supabase-js';
 import { supabase } from '../supabase.client';
 import { appUrl } from '../app-url';
+import { CaptchaService } from './captcha.service';
 import { describeAuthError, describeFunctionError } from './supabase-errors';
 
 // Das Gast-Token gibt es nach Login/Registrierung nur noch hier, daher kurz wiederholen
@@ -18,6 +19,8 @@ export interface RecoveryLinkError {
   providedIn: 'root',
 })
 export class AuthService {
+  private readonly captcha = inject(CaptchaService);
+
   // Gleiche Namensprüfung wie in der Datenbank (name_is_allowed). Vorab, weil ein abgelehnter
   // Name bei Registrierung und Gast-Anmeldung sonst nur als allgemeiner Fehler ankommt.
   // Ohne Antwort true: die Datenbank prüft trotzdem.
@@ -34,6 +37,7 @@ export class AuthService {
       options: {
         // Bestätigungslink (bei „Confirm email“) führt zurück in diese App, auch lokal
         emailRedirectTo: appUrl('profile'),
+        captchaToken: await this.captcha.token(),
         data: {
           username,
           display_name: displayName,
@@ -56,6 +60,7 @@ export class AuthService {
     const result = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken: await this.captcha.token() },
     });
 
     // Gast erst nach erfolgreicher Anmeldung löschen, sonst wäre der Lobby-Platz bei einem Tippfehler weg.
@@ -70,9 +75,12 @@ export class AuthService {
   }
 
   // Temporärer Gast (anonyme Supabase-Anmeldung); der Anzeigename landet per Trigger im Profil
-  signInAsGuest(displayName: string) {
+  async signInAsGuest(displayName: string) {
     return supabase.auth.signInAnonymously({
-      options: { data: { display_name: displayName } },
+      options: {
+        data: { display_name: displayName },
+        captchaToken: await this.captcha.token(),
+      },
     });
   }
 
@@ -107,6 +115,7 @@ export class AuthService {
   async requestPasswordReset(email: string): Promise<{ error: AuthError | null }> {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: appUrl('profile/password'),
+      captchaToken: await this.captcha.token(),
     });
     return { error };
   }

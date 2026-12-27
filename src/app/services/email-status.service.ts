@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { appUrl } from '../app-url';
 import { OPENED_FROM_EMAIL_LINK, supabase } from '../supabase.client';
+import { CaptchaService } from './captcha.service';
 import { SessionService } from './session.service';
 import { ActionResult, describeAuthError, describeFunctionError } from './supabase-errors';
 import { ToastService } from './toast.service';
@@ -16,6 +17,7 @@ export interface EmailStatus {
 export class EmailStatusService {
   private readonly session = inject(SessionService);
   private readonly toast = inject(ToastService);
+  private readonly captcha = inject(CaptchaService);
   private openedFromLink = inject(OPENED_FROM_EMAIL_LINK);
 
   // null = nicht angemeldet, lädt noch oder nicht geladen
@@ -60,7 +62,11 @@ export class EmailStatusService {
   async sendLink(email: string): Promise<ActionResult> {
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false, emailRedirectTo: appUrl('profile') },
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: appUrl('profile'),
+        captchaToken: await this.captcha.token(),
+      },
     });
     if (!error) return { ok: true };
     console.error('Bestätigungs-Mail nicht verschickt.', error);

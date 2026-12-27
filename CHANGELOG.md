@@ -24,6 +24,12 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.29.2 – 27. Dezember 2026
+
+- Vorbereitet: Eine kurze Sicherheitsprüfung hält bald automatische Anmeldungen und
+  Massen-Mails ab. Sie läuft meist unsichtbar im Hintergrund.
+- Datenschutzerklärung ergänzt (Sicherheitsprüfung von Cloudflare).
+
 ## 6.29.1 – 27. Dezember 2026
 
 - Schneller am Tisch: Die Lobby lädt nur noch das Spiel, das ihr gerade spielt, statt alle 13.
