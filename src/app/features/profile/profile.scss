@@ -39,6 +39,15 @@
   color: var(--color-text-muted);
 }
 
+.profile-email .ui-row-title,
+.profile-email-icon {
+  color: var(--color-warning);
+}
+
+.profile-email-icon {
+  flex: none;
+}
+
 .profile-skeleton-text {
   gap: 9px;
 }

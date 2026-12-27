@@ -103,7 +103,7 @@ Für direkte Aufrufe tieferer Seiten legt der Deploy eine `404.html` an, die die
   `<JJJJMMTTHHMMSS>_<was>.sql` daneben und wird in dieser Reihenfolge ausgeführt.
 - Datenbankänderungen zuerst im Live-Projekt einspielen, dann das Frontend veröffentlichen,
   das sie braucht.
-- Edge Functions in `supabase/functions`: `send-push`, `delete-account`, `route-traffic`,
+- Edge Functions in `supabase/functions`: `send-push`, `delete-account`, `change-email`, `route-traffic`,
   `train-connections`, `rapla-lectures`, `race-result-ocr`.
 - Push braucht die Vault-Secrets `project_url` und `push_webhook_secret` sowie die
   Edge-Function-Secrets `PUSH_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`

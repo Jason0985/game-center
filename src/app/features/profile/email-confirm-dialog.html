@@ -1,0 +1,74 @@
+<h2 mat-dialog-title>{{ editing() ? 'E-Mail-Adresse ändern' : 'E-Mail bestätigen' }}</h2>
+<button type="button" class="ui-close" aria-label="Schließen" (click)="close()">
+  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+</button>
+
+<form mat-dialog-content class="dialog-form" (submit)="$event.preventDefault(); submit()">
+  @if (confirmed()) {
+    <p class="dialog-text" role="status">
+      <strong>{{ email() }}</strong> ist bestätigt.
+    </p>
+  } @else if (editing()) {
+    <mat-form-field appearance="outline">
+      <mat-label>Richtige E-Mail-Adresse</mat-label>
+      <input
+        matInput
+        type="email"
+        [formControl]="form.controls.email"
+        autocomplete="email"
+        cdkFocusInitial
+      />
+      @if (form.controls.email.invalid) {
+        <mat-error>Bitte gib eine gültige E-Mail-Adresse ein.</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Dein Passwort</mat-label>
+      <input
+        matInput
+        type="password"
+        [formControl]="form.controls.password"
+        autocomplete="current-password"
+      />
+      @if (form.controls.password.invalid) {
+        <mat-error>Bitte gib dein Passwort ein.</mat-error>
+      }
+    </mat-form-field>
+  } @else if (sent()) {
+    <p class="dialog-text" role="status">
+      Der Link ist unterwegs an <strong>{{ email() }}</strong
+      >. Öffne ihn, dann ist deine Adresse bestätigt. Er gilt eine Stunde.
+    </p>
+    <p class="dialog-text">Keine Mail da? Sieh auch im Spam-Ordner nach.</p>
+  } @else {
+    <p class="dialog-text">
+      Wir schicken einen Link an <strong>{{ email() }}</strong
+      >. Ist die Adresse bestätigt, kommst du auch mit vergessenem Passwort wieder in dein Konto.
+    </p>
+  }
+
+  @if (!confirmed() && !editing()) {
+    <button type="button" class="dialog-link" [disabled]="busy()" (click)="edit()">
+      Adresse falsch? Ändern
+    </button>
+  }
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+  <!-- Enter in einem Feld sendet das Formular ab -->
+  <button type="submit" hidden></button>
+</form>
+
+@if (!confirmed()) {
+  <div mat-dialog-actions align="end">
+    <button mat-flat-button color="primary" type="button" [disabled]="busy()" (click)="submit()">
+      @if (busy()) {
+        Wird gesendet …
+      } @else if (editing()) {
+        Ändern und Link senden
+      } @else {
+        {{ sent() ? 'Erneut senden' : 'Link senden' }}
+      }
+    </button>
+  </div>
+}

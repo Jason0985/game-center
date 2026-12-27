@@ -214,6 +214,28 @@
                   <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
                 </a>
               }
+              @if (emailStatus.status(); as mail) {
+                <button
+                  type="button"
+                  class="ui-row"
+                  [disabled]="mail.confirmed"
+                  (click)="confirmEmail()"
+                >
+                  <span class="ui-row-icon" style="--tile: var(--tile-blue)">
+                    <mat-icon aria-hidden="true">mail</mat-icon>
+                  </span>
+                  <span class="ui-row-text">
+                    <span class="ui-row-title">E-Mail-Adresse</span>
+                    <span class="ui-row-sub">{{ mail.email }}</span>
+                  </span>
+                  @if (mail.confirmed) {
+                    <span class="ui-row-value">Bestätigt</span>
+                  } @else {
+                    <span class="ui-row-value settings-warning">Bestätigen</span>
+                    <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+                  }
+                </button>
+              }
               <button type="button" class="ui-row" (click)="logout()">
                 <span class="ui-row-icon" style="--tile: var(--tile-gray)">
                   <mat-icon aria-hidden="true">logout</mat-icon>

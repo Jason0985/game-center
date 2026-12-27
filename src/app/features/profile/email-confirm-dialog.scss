@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.dialog-form {
+  padding-top: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.dialog-text {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.dialog-text strong {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.dialog-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-light);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dialog-link:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--color-primary-light);
+}
+
+.dialog-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}

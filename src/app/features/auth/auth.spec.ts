@@ -3,6 +3,8 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { AuthService } from '../../services/auth.service';
+import { EmailStatusService } from '../../services/email-status.service';
+import { ToastService } from '../../services/toast.service';
 import { AppErrorService } from '../../services/app-error.service';
 
 import { Auth, RESET_SENT_MESSAGE as NEUTRAL_MESSAGE } from './auth';
@@ -18,6 +20,7 @@ describe('Auth', () => {
     requestPasswordReset: ReturnType<typeof vi.fn>;
   };
   let appErrors: { report: ReturnType<typeof vi.fn> };
+  let emailStatus: { sendLink: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     authService = {
@@ -27,12 +30,14 @@ describe('Auth', () => {
       requestPasswordReset: vi.fn().mockResolvedValue({ error: null }),
     };
     appErrors = { report: vi.fn() };
+    emailStatus = { sendLink: vi.fn().mockResolvedValue({ ok: true }) };
 
     await TestBed.configureTestingModule({
       imports: [Auth],
       providers: [
         provideRouter([{ path: 'profile/auth', component: Auth }]),
         { provide: AuthService, useValue: authService },
+        { provide: EmailStatusService, useValue: emailStatus },
         { provide: AppErrorService, useValue: appErrors },
         { provide: PASSWORD_RESET_ENABLED, useValue: true },
       ],
@@ -186,6 +191,31 @@ describe('Auth', () => {
     expect(appErrors.report).not.toHaveBeenCalled();
   });
 
+  it('signs in right after registering and sends the confirmation link', async () => {
+    authService.register.mockResolvedValue({
+      error: null,
+      data: { session: {}, user: { id: 'new' } },
+      guestCleanupFailed: false,
+    });
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const toast = vi.spyOn(TestBed.inject(ToastService), 'show');
+    component.setMode('register');
+    component.registerForm.setValue({
+      email: 'alex@example.de',
+      username: 'alex',
+      displayName: 'Alex',
+      password: 'geheim123',
+      passwordConfirmation: 'geheim123',
+    });
+
+    await component.submitRegistration();
+
+    expect(emailStatus.sendLink).toHaveBeenCalledWith('alex@example.de');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/profile');
+    await vi.waitFor(() => expect(toast).toHaveBeenCalled());
+  });
+
   it('blocks an inappropriate display name before registering', async () => {
     authService.nameAllowed.mockImplementation(async (name: string) => name !== 'Fiesling');
     component.setMode('register');
@@ -211,6 +241,7 @@ describe('Auth without password reset', () => {
       providers: [
         provideRouter([{ path: 'profile/auth', component: Auth }]),
         { provide: AuthService, useValue: {} },
+        { provide: EmailStatusService, useValue: {} },
         { provide: AppErrorService, useValue: { report: vi.fn() } },
         { provide: PASSWORD_RESET_ENABLED, useValue: false },
       ],
