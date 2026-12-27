@@ -9,6 +9,10 @@
          den oberen Teil der Seite. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
     <meta charset="utf-8"/>
+    <!-- Nur eigener Code und die Dienste der App: eingeschleuste Skripte laufen nicht. Der
+         Hash gehört zum Skript unten (geprüft in index.spec.ts). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Dag0KAD+kAPHwlyaOtrFOdoeG/x6HTtS2u2p4vlwhWs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+    <meta name="referrer" content="strict-origin-when-cross-origin"/>
     <link rel="manifest" href="manifest.webmanifest"/>
     <meta name="theme-color" content="#111528"/>
     <title>Game Center</title>
@@ -42,5 +46,5 @@
 
   <body>
     <app-root></app-root>
-  <script src="/game-center/main-3N2BF33C.js" type="module"></script></body>
+  <script src="/game-center/main-KCVT6ZEV.js" type="module"></script></body>
 </html>
