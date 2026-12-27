@@ -24,7 +24,21 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.29.1 – 27. Dezember 2026
+
+- Schneller am Tisch: Die Lobby lädt nur noch das Spiel, das ihr gerade spielt, statt alle 13.
+- Klappt das Laden eines Spiels mal nicht, bekommst du einen Knopf „Neu laden“.
+- Besserer Schutz vor Missbrauch: Niemand kann dich mehr mit Anfragen und Einladungen überhäufen.
+- Unter der Haube: aktuelle Bausteine, aufgeräumter Code und strengere Sicherheitsregeln.
+- Datenbank: Grenzen je Konto (`_rate_limit`), fehlende Indizes, tägliches Aufräumen; Edge
+  Functions `route-traffic`, `train-connections` und `change-email` mit Tagesgrenzen.
+
 ## 6.29 – 27. Dezember 2026
+
+> - Nach dem Registrieren bestätigst du deine E-Mail per Link; eine vertippte Adresse lässt sich
+>   gleich korrigieren.
+> - Deine E-Mail-Adresse und ob sie bestätigt ist, stehen in den Einstellungen unter „Konto“.
+> - Die Lobby lädt schneller, und die App ist besser vor Missbrauch geschützt.
 
 - E-Mail bestätigen: Nach dem Registrieren bist du sofort angemeldet und bekommst einen Link per
   E-Mail. Bis du ihn öffnest, erinnert dich dein Profil daran.

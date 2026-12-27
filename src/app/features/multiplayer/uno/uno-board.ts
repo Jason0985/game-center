@@ -74,7 +74,7 @@ const DISCARD_TILTS = [-14, 9, 4];
   styleUrls: [
     './uno-board.scss',
     './uno-board-own.scss',
-    './uno-board-places.scss',
+    '../table/board-places.scss',
     './uno-board-flat.scss',
   ],
   host: {

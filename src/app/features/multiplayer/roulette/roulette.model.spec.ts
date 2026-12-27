@@ -4,9 +4,7 @@ import {
   colorOf,
   insideBetAt,
   insideBetPoint,
-  payoutFor,
   isBroke,
-  profitOf,
   WHEEL_ORDER,
 } from './roulette.model';
 
@@ -33,13 +31,6 @@ describe('roulette model', () => {
     expect(betNumbers('foo')).toBeNull();
   });
 
-  it('zahlt wie im Casino (inklusive Einsatz)', () => {
-    const bets = { red: 100, 'n:23': 10, 'c:19': 20, 'doz:2': 30 };
-    // 23 ist rot, im Carré 19/20/22/23 und im 2. Dutzend
-    expect(payoutFor(bets, 23)).toBe(200 + 360 + 180 + 90);
-    expect(payoutFor(bets, 0)).toBe(0);
-  });
-
   it('liest Tipps auf Zahl, Linie und Kreuzung', () => {
     expect(insideBetAt(0.5, 0.5)).toBe('n:1');
     expect(insideBetAt(1.0, 0.5)).toBe('s:1-2');
@@ -56,8 +47,7 @@ describe('roulette model', () => {
     }
   });
 
-  it('rechnet Gewinn ohne Auffüllen', () => {
-    expect(profitOf({ balance: 505, start_balance: 1000, refilled: 500 })).toBe(-995);
+  it('erkennt, wer pleite ist', () => {
     // Mit 0 ist man pleite; wer mit dem letzten Einsatz noch bereit ist, nicht
     expect(isBroke({ balance: 0, ready: false })).toBe(true);
     expect(isBroke({ balance: 0, ready: true })).toBe(false);

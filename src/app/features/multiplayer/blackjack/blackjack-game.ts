@@ -16,7 +16,7 @@ import { openChipShare } from '../table/chip-share';
 import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { BlackjackBoard } from './blackjack-board';
-import { BlackjackFinal } from './blackjack-final';
+import { ChipFinal } from '../table/chip-final';
 import { BlackjackService } from './blackjack.service';
 import {
   BET_WINDOW_S,
@@ -38,7 +38,7 @@ const FINAL_DELAY_MS = 4000;
 // (die Datenbank prüft beides selbst, doppelte Aufrufe tun nichts).
 @Component({
   selector: 'app-blackjack-game',
-  imports: [GameStage, BlackjackBoard, BlackjackFinal],
+  imports: [GameStage, BlackjackBoard, ChipFinal],
   templateUrl: './blackjack-game.html',
 })
 export class BlackjackGameView {

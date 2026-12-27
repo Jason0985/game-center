@@ -2,32 +2,17 @@
 // bei der Registrierung). Der eingebaute Weg von Supabase schickt dafür Mails an die alte Adresse,
 // die es dann ja nicht gibt. Das Passwort schützt vor fremdem Zugriff auf eine offene Sitzung.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
+import { bearerToken, jsonResponse, rejectNonPost } from '../_shared/http.ts';
+import { withinLimit } from '../_shared/rate-limit.ts';
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-  if (request.method !== 'POST') {
-    return jsonResponse({ error: 'Nur POST ist erlaubt.' }, 405);
-  }
+  const rejected = rejectNonPost(request);
+  if (rejected) return rejected;
 
   const url = Deno.env.get('SUPABASE_URL')!;
   const options = { auth: { persistSession: false, autoRefreshToken: false } };
   const supabase = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, options);
-  const token = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
+  const token = bearerToken(request);
   const { data: userData } = await supabase.auth.getUser(token);
   const user = userData.user;
   if (!user?.email || user.is_anonymous) {
@@ -56,6 +41,11 @@ Deno.serve(async (request) => {
   }
   if (status?.confirmed_at) {
     return jsonResponse({ error: 'Deine E-Mail-Adresse ist schon bestätigt.' }, 409);
+  }
+
+  // Bremst Passwort-Raten mit einer offenen Sitzung und Mails an fremde Adressen
+  if (!(await withinLimit(admin, user.id, 'change-email', 6, '1 hour'))) {
+    return jsonResponse({ error: 'Zu viele Versuche. Bitte warte eine Stunde.' }, 429);
   }
 
   const { error: passwordError } = await supabase.auth.signInWithPassword({

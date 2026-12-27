@@ -3,6 +3,8 @@
 // Nutzungsbedingungen: https://transitous.org/api/ (Open Source, nicht kommerziell, Quellenangabe)
 // Die bahn.de-Schnittstellen blocken Fremdzugriffe (OPS_BLOCKED), daher nicht DB direkt.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { bearerToken, jsonResponse, rejectNonPost } from '../_shared/http.ts';
+import { withinLimit } from '../_shared/rate-limit.ts';
 
 const TRANSITOUS_API = 'https://api.transitous.org/api';
 // Transitous verlangt App-Name, Version und Kontakt im User-Agent
@@ -13,19 +15,8 @@ const MAX_ITINERARIES = 6;
 // wird per URLSearchParams kodiert, daher reicht eine Längen- und Steuerzeichenprüfung
 const PLACE_PATTERN = /^[^\u0000-\u001f]{3,200}$/;
 const MAX_DAYS_AHEAD = 60;
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
+// Suchen je Konto und Tag (jeder Buchstabe in der Ortssuche kann eine sein)
+const MAX_PER_DAY = 500;
 
 class UpstreamError extends Error {}
 
@@ -205,20 +196,26 @@ function readArriveBy(value: unknown): Date | null {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-  if (request.method !== 'POST') {
-    return jsonResponse({ error: 'Nur POST ist erlaubt.' }, 405);
-  }
+  const rejected = rejectNonPost(request);
+  if (rejected) return rejected;
 
   // Nur angemeldete Nutzer, damit die offene Transitous-API nicht über uns zugespammt wird.
   // Gäste zählen nicht: anonyme Anmeldung kann jeder mit dem Publishable Key auslösen.
-  const token = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-  const { data: userData } = await supabase.auth.getUser(token);
+  const token = bearerToken(request);
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  );
+  const { data: userData } = await admin.auth.getUser(token);
   if (!userData.user || userData.user.is_anonymous) {
     return jsonResponse({ error: 'Bitte melde dich an, um Verbindungen zu suchen.' }, 401);
+  }
+
+  if (!(await withinLimit(admin, userData.user.id, 'train', MAX_PER_DAY, '1 day'))) {
+    return jsonResponse(
+      { error: 'Heute hast du schon sehr oft gesucht. Morgen geht es weiter.' },
+      429,
+    );
   }
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;

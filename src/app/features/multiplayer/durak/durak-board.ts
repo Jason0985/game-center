@@ -103,7 +103,7 @@ interface DragState {
   styleUrls: [
     './durak-board.scss',
     './durak-board-own.scss',
-    './durak-board-places.scss',
+    '../table/board-places.scss',
     './durak-board-flat.scss',
   ],
   host: {

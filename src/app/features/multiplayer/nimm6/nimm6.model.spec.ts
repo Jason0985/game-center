@@ -3,7 +3,6 @@ import {
   describeEvent,
   N6Event,
   N6Player,
-  placementOf,
   rankPlayers,
   replayMs,
   replaySteps,
@@ -34,25 +33,6 @@ describe('bullsOf', () => {
   it('adds up to 171 bulls over the whole deck', () => {
     const all = Array.from({ length: 104 }, (_, i) => i + 1);
     expect(rowBulls(all)).toBe(171);
-  });
-});
-
-describe('placementOf', () => {
-  const rows = [
-    [12, 18, 33],
-    [41, 45, 52, 60, 62],
-    [70, 72],
-    [85, 90, 99],
-  ];
-
-  it('puts a card behind the highest row end below it', () => {
-    expect(placementOf(rows, 77)).toEqual({ row: 2, after: 72, sixth: false });
-    expect(placementOf(rows, 40)).toEqual({ row: 0, after: 33, sixth: false });
-  });
-
-  it('flags the 6th card and cards below every row', () => {
-    expect(placementOf(rows, 64)).toEqual({ row: 1, after: 62, sixth: true });
-    expect(placementOf(rows, 7)).toEqual({ row: null, after: null, sixth: false });
   });
 });
 

@@ -104,7 +104,12 @@ Für direkte Aufrufe tieferer Seiten legt der Deploy eine `404.html` an, die die
 - Datenbankänderungen zuerst im Live-Projekt einspielen, dann das Frontend veröffentlichen,
   das sie braucht.
 - Edge Functions in `supabase/functions`: `send-push`, `delete-account`, `change-email`, `route-traffic`,
-  `train-connections`, `rapla-lectures`, `race-result-ocr`.
+  `train-connections`, `rapla-lectures`, `race-result-ocr`. Gemeinsames liegt in `_shared`
+  und muss beim Deploy mitgeschickt werden.
+- Grenzen je Konto (Mitteilungen, Lobbys, Routen-Check, Zugsuche …) zählt
+  `public._rate_limit()` in der Datenbank; neue teure Aufrufe dort anmelden.
+- `src/index.html` legt per Content-Security-Policy fest, welche Server die App ansprechen
+  darf. Neue fremde Adressen dort eintragen; `index.spec.ts` prüft den Skript-Hash.
 - Push braucht die Vault-Secrets `project_url` und `push_webhook_secret` sowie die
   Edge-Function-Secrets `PUSH_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
   (siehe Abschnitt Push im Core-Schema).
@@ -114,8 +119,6 @@ Berechtigungen setzen RLS und die Datenbankfunktionen durch.
 
 ## Noch offen
 
-- Impressum und Datenschutz: Platzhalter in `src/app/features/legal/legal-info.ts`
-  ausfüllen (Adresse, E-Mail, Supabase-Region – das Live-Projekt liegt in `eu-west-1`).
 - Staging-Projekt `game-center-beta` auf den Stand der Migrationen bringen und Änderungen
   dort testen, bevor sie live gehen.
 - Kein vollständiger Offline-Modus: Online-Spiele und Speichern im Konto brauchen eine

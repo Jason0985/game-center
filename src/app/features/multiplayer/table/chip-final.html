@@ -1,10 +1,12 @@
 @let top = winners();
-<section class="final" aria-labelledby="roulette-final-title">
+<section class="final" aria-labelledby="chip-final-title">
   <div class="banner">
     @if (solo()) {
       @if (me(); as m) {
-        <p class="kicker">Spiel beendet · {{ rounds() }} {{ rounds() === 1 ? 'Dreh' : 'Drehs' }}</p>
-        <h2 id="roulette-final-title">Dein Endstand</h2>
+        <p class="kicker">
+          Spiel beendet · {{ rounds() }} {{ roundLabel()[rounds() === 1 ? 0 : 1] }}
+        </p>
+        <h2 id="chip-final-title">Dein Endstand</h2>
         <p class="money">{{ formatMoney(m.balance) }}</p>
         <p class="sub" [attr.data-tone]="tone(m)">{{ delta(m) }} seit dem Start</p>
       }
@@ -14,8 +16,10 @@
           top[0].name.trim().charAt(0).toUpperCase() || '?'
         }}</span>
       }
-      <p class="kicker">Spiel beendet · {{ rounds() }} {{ rounds() === 1 ? 'Dreh' : 'Drehs' }}</p>
-      <h2 id="roulette-final-title">
+      <p class="kicker">
+        Spiel beendet · {{ rounds() }} {{ roundLabel()[rounds() === 1 ? 0 : 1] }}
+      </p>
+      <h2 id="chip-final-title">
         {{ top.length === 1 ? top[0].name + ' gewinnt!' : 'Gleichstand!' }}
       </h2>
       @if (top.length) {

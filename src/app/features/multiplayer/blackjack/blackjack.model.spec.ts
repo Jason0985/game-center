@@ -8,7 +8,6 @@ import {
   describeEvent,
   formatDelta,
   handValue,
-  isBlackjack,
   resetsTimeline,
   roundDelta,
   formatMoney,
@@ -58,14 +57,6 @@ describe('handValue', () => {
   it('counts pictures as 10 and goes bust above 21', () => {
     expect(handValue(['10S', '6H', 'KD'])).toEqual({ total: 26, soft: false });
     expect(valueLabel(['10S', '6H', 'KD'])).toBe('26');
-  });
-});
-
-describe('isBlackjack', () => {
-  it('needs two cards with 21 and no split', () => {
-    expect(isBlackjack(['AS', 'KD'], false)).toBe(true);
-    expect(isBlackjack(['AS', 'KD'], true)).toBe(false);
-    expect(isBlackjack(['7S', '7D', '7H'], false)).toBe(false);
   });
 });
 

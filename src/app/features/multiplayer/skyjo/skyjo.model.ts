@@ -135,8 +135,6 @@ export function skyjoRules(settings: SkyjoSettings): string[] {
   ];
 }
 
-export const SKYJO_RULES = skyjoRules(SKYJO_DEFAULT_SETTINGS);
-
 // Kartenfarben nach Wert (Kartendesign): Fläche und Schrift
 export function cardColors(value: number): { face: string; ink: string } {
   if (value < 0) return { face: '#3d44b0', ink: '#ffffff' };
@@ -160,9 +158,6 @@ export const openSum = (cards: readonly (number | null)[]): number =>
 // Verdeckt und nicht abgeräumt
 export const isHidden = (player: Pick<SkPlayer, 'cards' | 'cleared'>, cell: number): boolean =>
   player.cards[cell] === null && !player.cleared[columnOf(cell)];
-
-export const hiddenCount = (player: Pick<SkPlayer, 'cards' | 'cleared'>): number =>
-  player.cards.filter((_, cell) => isHidden(player, cell)).length;
 
 export interface SkRankedPlayer {
   player: SkPlayer;
