@@ -13,9 +13,7 @@
       <h2>1. Verantwortlicher</h2>
       <address>
         {{ info.name }}<br />
-        {{ info.street }}<br />
-        {{ info.city }}<br />
-        E-Mail: {{ info.email }}
+        E-Mail: <a [href]="'mailto:' + info.email">{{ info.email }}</a>
       </address>
 
       <h2>2. Überblick</h2>
@@ -172,9 +170,10 @@
       </ul>
       <p>
         Dein Konto kannst du selbst in den Einstellungen unter „Konto löschen“ endgültig löschen.
-        Für alle anderen Anliegen schreib mir an {{ info.email }}. Außerdem kannst du dich bei einer
-        Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), etwa bei der Behörde deines
-        Bundeslandes.
+        Für alle anderen Anliegen schreib mir an
+        <a [href]="'mailto:' + info.email">{{ info.email }}</a
+        >. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77
+        DSGVO), etwa bei der Behörde deines Bundeslandes.
       </p>
     </div>
 

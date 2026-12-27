@@ -10,16 +10,16 @@
     </header>
 
     <div class="ui-group legal-text">
-      <h2>Angaben gemäß § 5 DDG</h2>
+      <h2>Betreiber</h2>
       <address>
         {{ info.name }}<br />
-        {{ info.street }}<br />
-        {{ info.city }}<br />
         Deutschland
       </address>
 
       <h2>Kontakt</h2>
-      <p>E-Mail: {{ info.email }}</p>
+      <p>
+        E-Mail: <a [href]="'mailto:' + info.email">{{ info.email }}</a>
+      </p>
 
       <h2>Hinweis</h2>
       <p>

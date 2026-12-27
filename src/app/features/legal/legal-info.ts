@@ -1,12 +1,10 @@
-// Angaben für Impressum und Datenschutzerklärung. Vor dem Veröffentlichen die Platzhalter in
-// eckigen Klammern durch echte Angaben ersetzen (Impressumspflicht nach § 5 DDG).
+// Angaben für Impressum und Datenschutzerklärung. Bewusst ohne Anschrift (privates, nicht-
+// kommerzielles Projekt); mit Werbung oder Bezahlfunktionen wäre sie nach § 5 DDG Pflicht.
 export const LEGAL_INFO = {
-  name: '[Jason Brodt]',
-  street: '[Straße und Hausnummer]',
-  city: '[PLZ und Ort]',
-  email: '[E-Mail-Adresse]',
+  name: 'Jason Brodt',
+  email: 'noreply.gamecenter.app@gmail.com',
   // Supabase-Dashboard → Project Settings → General → Region
-  supabaseRegion: '[Region, z. B. Frankfurt (eu-central-1)]',
+  supabaseRegion: 'Irland (eu-west-1)',
   // Wer die Bestätigungs- und Passwort-Mails verschickt (eigener SMTP-Anbieter oder Supabase)
   mailProvider: 'Supabase über Gmail (Google Ireland Limited)',
   updated: 'Dezember 2026',
