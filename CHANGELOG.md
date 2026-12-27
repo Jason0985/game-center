@@ -24,6 +24,11 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.28.4 – 27. Dezember 2026
+
+- „Passwort vergessen?“ geht jetzt: Du bekommst einen Link per E-Mail und setzt damit ein neues
+  Passwort.
+
 ## 6.28.3 – 26. Dezember 2026
 
 - Profil: schlichter, mit breiten Zeilen statt Kacheln. Statistik, Chip-Rangliste und Einstellungen
@@ -44,6 +49,7 @@ hohen 5er-Nummern.
 >   Einstellungen, dann deine Freunde mit offenen Anfragen.
 > - „Freund entfernen“ steht jetzt im Direktvergleich, wenn du einen Freund antippst.
 > - Abmelden, Konto löschen und Rechtliches findest du in den Einstellungen.
+> - „Passwort vergessen?“ geht jetzt, mit einem Link per E-Mail.
 > - Kacheln und Knöpfe wirken ruhiger, ohne farbiges Leuchten.
 > - Durak sagt deutlich, wenn du beim Aufnehmen noch nachlegen oder den Angriff beenden musst.
 
