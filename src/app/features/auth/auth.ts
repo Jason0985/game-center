@@ -5,6 +5,8 @@ import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { AuthService } from '../../services/auth.service';
+import { EmailStatusService } from '../../services/email-status.service';
+import { ToastService } from '../../services/toast.service';
 import { AppErrorService } from '../../services/app-error.service';
 import { describeAuthError } from '../../services/supabase-errors';
 import { PASSWORD_RESET_ENABLED } from './auth-features';
@@ -22,6 +24,8 @@ export const RESET_SENT_MESSAGE =
   styleUrl: './auth.scss',
 })
 export class Auth {
+  private readonly emailStatus = inject(EmailStatusService);
+  private readonly toast = inject(ToastService);
   readonly passwordResetEnabled = inject(PASSWORD_RESET_ENABLED);
   // Direkt zum Formular „Passwort vergessen“ über /profile/auth?mode=forgot
   // Signals, weil die Meldungen erst nach einem await gesetzt werden (zoneless)
@@ -201,7 +205,24 @@ export class Auth {
     }
 
     this.reportGuestCleanup(guestCleanupFailed);
+    void this.sendConfirmation(values.email);
     await this.router.navigateByUrl('/profile');
+  }
+
+  // Klappt der Versand nicht, erinnert das Profil weiter und schickt den Link auf Wunsch neu
+  private async sendConfirmation(email: string): Promise<void> {
+    const result = await this.emailStatus.sendLink(email);
+    if (result.ok) {
+      this.toast.show(
+        {
+          tone: 'info',
+          icon: 'info',
+          title: 'Bestätige deine E-Mail',
+          message: 'Der Link ist da. Auch im Spam schauen.',
+        },
+        8000,
+      );
+    }
   }
 
   // Der alte Gast konnte nicht gelöscht werden und belegt noch seinen Lobby-Platz

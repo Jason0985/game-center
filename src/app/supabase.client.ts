@@ -11,4 +11,17 @@ export const OPENED_FROM_RECOVERY_LINK = new InjectionToken<boolean>('OPENED_FRO
   factory: () => openedFromRecoveryLink,
 });
 
+// Kam die Seite über den Link „E-Mail bestätigen“? Fehler: abgelaufen oder schon benutzt (den
+// Passwort-Link behandelt /profile/password selbst)
+const hash = globalThis.location?.hash ?? '';
+const emailLink = /(?:^#|&)type=magiclink(?:&|$)/.test(hash)
+  ? 'confirm'
+  : /(?:^#|&)error=/.test(hash) && !globalThis.location.pathname.endsWith('/profile/password')
+    ? 'error'
+    : null;
+export const OPENED_FROM_EMAIL_LINK = new InjectionToken<'confirm' | 'error' | null>(
+  'OPENED_FROM_EMAIL_LINK',
+  { providedIn: 'root', factory: () => emailLink },
+);
+
 export const supabase = createClient(environment.supabaseUrl, environment.supabaseKey);

@@ -24,6 +24,15 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.29 – 27. Dezember 2026
+
+- E-Mail bestätigen: Nach dem Registrieren bist du sofort angemeldet und bekommst einen Link per
+  E-Mail. Bis du ihn öffnest, erinnert dich dein Profil daran.
+- Vertippt? Die Adresse lässt sich beim Bestätigen gleich korrigieren. So kommt auch der Link für
+  ein neues Passwort sicher an.
+- In den Einstellungen unter „Konto“ siehst du deine E-Mail-Adresse und ob sie bestätigt ist.
+- Datenbank: `email_confirmations`, `my_email_status()` und die Edge Function `change-email`.
+
 ## 6.28.5 – 27. Dezember 2026
 
 - Impressum und Datenschutz: Kontakt-E-Mail ergänzt, Platzhalter entfernt.

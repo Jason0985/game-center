@@ -4,8 +4,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { Friends } from './friends/friends';
+import { EmailStatusService } from '../../services/email-status.service';
 import { ToastService } from '../../services/toast.service';
 import { Profile as UserProfile } from './profile.model';
+import { EmailConfirmDialog } from './email-confirm-dialog';
 import { ProfileEditDialog, ProfileEditDialogData } from './profile-edit-dialog';
 import { AvatarColorPipe, InitialsPipe } from '../../ui/avatar.pipes';
 import { ChipRankingTile } from '../multiplayer/table/chip-ranking';
@@ -24,6 +26,7 @@ export class Profile {
   private readonly dialog = inject(MatDialog);
   private readonly toastService = inject(ToastService);
   readonly session = inject(SessionService);
+  readonly emailStatus = inject(EmailStatusService);
   // Ohne Konto: nur Anmelden und Einstellungen
   readonly guestView = computed(() => this.session.initialized() && !this.session.isLoggedIn());
   // undefined = lädt noch, null = nicht geladen (Fehler)
@@ -43,6 +46,10 @@ export class Profile {
         }
       });
     });
+  }
+
+  confirmEmail(): void {
+    this.dialog.open(EmailConfirmDialog, { width: '400px' });
   }
 
   editDisplayName(): void {

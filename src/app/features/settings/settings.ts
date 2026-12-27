@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
 import { DECOR_OPTIONS, THEME_OPTIONS, ThemeService } from '../../services/theme.service';
+import { EmailStatusService } from '../../services/email-status.service';
 import { AuthService } from '../../services/auth.service';
 import { PushService } from '../../services/push.service';
 import { PwaService } from '../../services/pwa.service';
@@ -14,6 +15,7 @@ import { FeedbackService } from '../../services/feedback.service';
 import { version } from '../../../../package.json';
 import { displayVersion } from '../../version';
 import { BackLink } from '../../ui/back-link';
+import { EmailConfirmDialog } from '../profile/email-confirm-dialog';
 import { AccountDeleteDialog, AccountDeleteDialogData } from '../profile/account-delete-dialog';
 
 const LEGAL_LINKS = [
@@ -54,6 +56,7 @@ export class Settings {
   readonly version = displayVersion(version);
   readonly legalLinks = LEGAL_LINKS;
   readonly session = inject(SessionService);
+  readonly emailStatus = inject(EmailStatusService);
   private readonly authService = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
@@ -68,6 +71,10 @@ export class Settings {
       this.listed.set(null);
       if (userId) void this.loadListed(userId);
     });
+  }
+
+  confirmEmail(): void {
+    this.dialog.open(EmailConfirmDialog, { width: '400px' });
   }
 
   async logout(): Promise<void> {

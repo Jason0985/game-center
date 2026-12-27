@@ -63,6 +63,16 @@
               </span>
               <mat-icon class="profile-edit" aria-hidden="true">edit</mat-icon>
             </button>
+            @if (emailStatus.unconfirmed()) {
+              <button type="button" class="ui-row profile-email" (click)="confirmEmail()">
+                <mat-icon class="profile-email-icon" aria-hidden="true">mark_email_unread</mat-icon>
+                <span class="ui-row-text">
+                  <span class="ui-row-title">E-Mail noch nicht bestätigt</span>
+                  <span class="ui-row-sub">Tippe hier, um sie zu bestätigen</span>
+                </span>
+                <mat-icon class="ui-chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
           } @else {
             <div class="ui-row profile-identity" role="status" aria-label="Profil wird geladen">
               <span class="ui-skeleton ui-skeleton--circle profile-avatar"></span>
