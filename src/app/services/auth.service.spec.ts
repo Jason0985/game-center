@@ -3,6 +3,7 @@ import { AuthImplicitGrantRedirectError, AuthRetryableFetchError } from '@supaba
 import { vi } from 'vitest';
 import { supabase } from '../supabase.client';
 import { AuthService } from './auth.service';
+import { CaptchaService } from './captcha.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -46,7 +47,9 @@ describe('AuthService', () => {
     }) as never);
     withSession(null);
 
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [{ provide: CaptchaService, useValue: { token: async () => 'mensch' } }],
+    });
     service = TestBed.inject(AuthService);
   });
 
@@ -74,7 +77,11 @@ describe('AuthService', () => {
 
     await service.login('a@b.de', 'geheim123');
 
-    expect(signIn).toHaveBeenCalledWith({ email: 'a@b.de', password: 'geheim123' });
+    expect(signIn).toHaveBeenCalledWith({
+      email: 'a@b.de',
+      password: 'geheim123',
+      options: { captchaToken: 'mensch' },
+    });
     expect(rpc).not.toHaveBeenCalled();
   });
 
@@ -223,7 +230,20 @@ describe('AuthService', () => {
     expect(error).toBeNull();
     expect(reset).toHaveBeenCalledWith('a@b.de', {
       redirectTo: new URL('profile/password', document.baseURI).href,
+      captchaToken: 'mensch',
     });
+  });
+
+  it('sends the proof along when registering and joining as a guest', async () => {
+    const signUp = mockSignUp({ error: null, data: { session: {} } });
+    const guest = vi
+      .spyOn(supabase.auth, 'signInAnonymously')
+      .mockResolvedValue({ data: {}, error: null } as never);
+    await service.register('a@b.de', 'geheim123', 'anna', 'Anna');
+    await service.signInAsGuest('Gast');
+    const options = expect.objectContaining({ captchaToken: 'mensch' });
+    expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ options }));
+    expect(guest).toHaveBeenCalledWith({ options });
   });
 
   it('signs out other sessions after a new password was set', async () => {

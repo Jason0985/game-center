@@ -110,6 +110,9 @@ Für direkte Aufrufe tieferer Seiten legt der Deploy eine `404.html` an, die die
   `public._rate_limit()` in der Datenbank; neue teure Aufrufe dort anmelden.
 - `src/index.html` legt per Content-Security-Policy fest, welche Server die App ansprechen
   darf. Neue fremde Adressen dort eintragen; `index.spec.ts` prüft den Skript-Hash.
+- „Bist du ein Mensch?“ (Cloudflare Turnstile): Der öffentliche Websiteschlüssel steht in
+  `src/app/services/captcha.service.ts`, der geheime nur in Supabase. Reihenfolge: Schlüssel
+  veröffentlichen, dann in Supabase einschalten. Zum Abschalten andersherum.
 - Push braucht die Vault-Secrets `project_url` und `push_webhook_secret` sowie die
   Edge-Function-Secrets `PUSH_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
   (siehe Abschnitt Push im Core-Schema).
