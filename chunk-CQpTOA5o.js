@@ -1,0 +1,1 @@
+var e={name:`Jason Brodt`,email:`noreply.gamecenter.app@gmail.com`,supabaseRegion:`Irland (eu-west-1)`,mailProvider:`Supabase über Gmail (Google Ireland Limited)`,updated:`Dezember 2026`,repositoryUrl:`https://github.com/Jason0985/game-center`};export{e as t};
