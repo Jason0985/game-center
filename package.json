@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "version": "6.28.4",
+  "version": "6.28.5",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
