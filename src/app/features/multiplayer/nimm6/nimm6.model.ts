@@ -119,28 +119,6 @@ export const CARD_COLORS: Record<number, { face: string; deep: string; ink: stri
   7: { face: '#a6276a', deep: '#6e1645', ink: '#ffd34d' },
 };
 
-// Wohin eine Karte käme: Reihe mit dem höchsten Ende darunter. row null: kleiner als jedes
-// Reihenende (Reihe wählen); sixth: sie wäre dort die 6. Karte
-export function placementOf(
-  rows: readonly (readonly number[])[],
-  card: number,
-): { row: number | null; after: number | null; sixth: boolean } {
-  let row: number | null = null;
-  let after = -1;
-  rows.forEach((cards, i) => {
-    const last = cards.at(-1) ?? 0;
-    if (last < card && last > after) {
-      after = last;
-      row = i;
-    }
-  });
-  return {
-    row,
-    after: row === null ? null : after,
-    sixth: row !== null && rows[row].length >= 5,
-  };
-}
-
 // Ein Schritt beim Anlegen (Animation)
 export interface N6Step {
   seat: number;

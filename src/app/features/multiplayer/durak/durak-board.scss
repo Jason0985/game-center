@@ -4,7 +4,7 @@
 // Durak-Tisch (Platte in table/_arc-table.scss): Trumpf oben rechts, in der Mitte Stapel mit
 // Trumpf quer darunter, die Angriffe (je Paar Angriff und Abwehr schräg darüber) und die
 // abgelegten Karten. Lage der Mitte aus DURAK_CENTER. Weitere Teile: durak-board-own.scss
-// (Hand, Knöpfe, Hilfe), durak-board-places.scss (Mitspieler).
+// (Hand, Knöpfe, Hilfe), ../table/board-places.scss (Mitspieler).
 :host {
   // Rückseiten der Mitspieler-Fächer wie das Blatt: rot mit weißen Punkten und Rand
   --table-card-back:

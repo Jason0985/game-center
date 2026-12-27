@@ -2,7 +2,7 @@
 
 // Uno-Teil des Namensschilds (Grundlage in table/_seat-base.scss): Kartenanzahl mit
 // kleinen Rücken, Rückenfächer unter dem Schild, „UNO!“, Aussetzen-Token, Zieh-Chip.
-// Der Tisch setzt die Variablen je Layout und Spielerzahl (uno-board-places.scss).
+// Der Tisch setzt die Variablen je Layout und Spielerzahl (../table/board-places.scss).
 .hand {
   gap: 4px;
   color: var(--color-text);

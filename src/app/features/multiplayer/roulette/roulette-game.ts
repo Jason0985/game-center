@@ -6,7 +6,7 @@ import { openChipShare } from '../table/chip-share';
 import { GameMenuItem, GameStage } from '../table/game-stage';
 import { injectFinalDelay, injectTableGame, injectTableHistory } from '../table/table-game';
 import { RouletteBoard } from './roulette-board';
-import { RouletteFinal } from './roulette-final';
+import { ChipFinal } from '../table/chip-final';
 import { RouletteService } from './roulette.service';
 import {
   describeEvent,
@@ -25,7 +25,7 @@ const FINAL_DELAY_MS = 1500;
 // Server dreht, sobald alle am Tisch bereit sind; den Kessel animiert das Tableau.
 @Component({
   selector: 'app-roulette-game',
-  imports: [GameStage, RouletteBoard, RouletteFinal],
+  imports: [GameStage, RouletteBoard, ChipFinal],
   template: `
     <app-game-stage
       gameTitle="Roulette"
@@ -52,8 +52,9 @@ const FINAL_DELAY_MS = 1500;
     >
       @if (game(); as g) {
         @if (showFinal()) {
-          <app-roulette-final
+          <app-chip-final
             [game]="g"
+            [roundLabel]="['Dreh', 'Drehs']"
             [userId]="userId()"
             [isHost]="isHost()"
             [busy]="busy()"

@@ -1,19 +1,39 @@
 import { Component, computed, input, output } from '@angular/core';
-import { AVATAR_COLORS } from '../table/table.model';
-import { BjGame, BjPlayer, formatDelta, formatMoney } from './blackjack.model';
+import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
+import { AVATAR_COLORS } from './table.model';
 
-// Endstand: Rangliste nach Guthaben mit Gewinn/Verlust seit dem Start, Sieger oben
+interface ChipPlayer {
+  user_id: string;
+  seat: number;
+  state: 'active' | 'left';
+  name: string;
+  balance: number;
+  // null bei alten Spielen, dann zählt das Startgeld des Spiels
+  start_balance: number | null;
+  refilled: number;
+}
+
+export interface ChipGame {
+  seat_count: number;
+  round_no: number;
+  start_money?: number;
+  players: ChipPlayer[];
+}
+
+// Endstand der Chip-Spiele (Blackjack, Roulette): Rangliste nach Guthaben mit Gewinn/Verlust seit dem Start, Sieger oben
 // (Gleichstand teilt). Allein: „Dein Endstand“. Wie es weitergeht, entscheidet der Host.
 @Component({
-  selector: 'app-blackjack-final',
-  templateUrl: './blackjack-final.html',
-  styleUrl: './blackjack-final.scss',
+  selector: 'app-chip-final',
+  templateUrl: './chip-final.html',
+  styleUrl: './chip-final.scss',
 })
-export class BlackjackFinal {
-  readonly game = input.required<BjGame>();
+export class ChipFinal {
+  readonly game = input.required<ChipGame>();
   readonly userId = input.required<string>();
   readonly isHost = input(false);
   readonly busy = input(false);
+  // Ein- und Mehrzahl einer Runde: „Runde“/„Runden“, „Dreh“/„Drehs“
+  readonly roundLabel = input<readonly [string, string]>(['Runde', 'Runden']);
 
   readonly backToLobby = output<void>();
 
@@ -53,15 +73,17 @@ export class BlackjackFinal {
   );
 
   // Gewinn seit dem Start; Chips nach einem Bankrott zählen nicht als Gewinn
-  profit(player: BjPlayer): number {
-    return player.balance - (player.start_balance ?? this.game().start_money) - player.refilled;
+  profit(player: ChipPlayer): number {
+    return (
+      player.balance - (player.start_balance ?? this.game().start_money ?? 0) - player.refilled
+    );
   }
 
-  delta(player: BjPlayer): string {
+  delta(player: ChipPlayer): string {
     return formatDelta(this.profit(player));
   }
 
-  tone(player: BjPlayer): string {
+  tone(player: ChipPlayer): string {
     const delta = this.profit(player);
     return delta > 0 ? 'win' : delta < 0 ? 'lose' : 'muted';
   }

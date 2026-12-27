@@ -128,14 +128,6 @@ export function betNumbers(key: string): number[] | null {
   return null;
 }
 
-// Auszahlung inklusive Einsatz, wenn n fällt
-export function payoutFor(bets: RouletteBets, n: number): number {
-  return Object.entries(bets).reduce((sum, [key, amount]) => {
-    const numbers = betNumbers(key);
-    return numbers?.includes(n) ? sum + (amount * 36) / numbers.length : sum;
-  }, 0);
-}
-
 export const stakeOf = (bets: RouletteBets): number =>
   Object.values(bets).reduce((sum, amount) => sum + amount, 0);
 
@@ -234,10 +226,6 @@ export function betLabel(key: string): string {
   }
   return key;
 }
-
-// Gewinn seit dem Start; Chips nach einem Bankrott zählen nicht als Gewinn
-export const profitOf = (player: Pick<RoulettePlayer, 'balance' | 'start_balance' | 'refilled'>) =>
-  player.balance - player.start_balance - player.refilled;
 
 export function describeEvent(
   event: RouletteEvent,

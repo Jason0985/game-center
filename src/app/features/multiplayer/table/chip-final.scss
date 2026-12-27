@@ -1,7 +1,7 @@
-@use '../table/final-base';
+@use 'final-base';
 @use '../blackjack/blackjack-tones';
 
-// Blackjack-Spalten der Rangliste: Guthaben und Änderung seit dem Start
+// Chip-Spalten der Rangliste: Guthaben und Änderung seit dem Start
 .money {
   margin: 0;
   font-size: 40px;

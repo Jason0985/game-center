@@ -104,8 +104,6 @@ export interface BjGame {
 }
 
 export const BET_MIN = 1;
-export const START_MONEY_OPTIONS = [500, 1000, 2500, 5000, 10000] as const;
-export const START_MONEY_DEFAULT = 1000;
 // Setzzeit ab dem ersten Einsatz, Zugzeit (nur mit Mitspielern); danach handelt der Tisch
 export const BET_WINDOW_S = 20;
 export const TURN_S = 30;
@@ -168,10 +166,6 @@ export function valueLabel(cards: readonly BjCard[]): string {
   const { total, soft } = handValue(cards);
   return soft && total < 21 ? `${total - 10} / ${total}` : String(total);
 }
-
-// Zwei Karten mit 21, nicht nach dem Teilen
-export const isBlackjack = (cards: readonly BjCard[], split: boolean): boolean =>
-  !split && cards.length === 2 && handValue(cards).total === 21;
 
 export const canDouble = (hand: BjHand, balance: number): boolean =>
   hand.state === 'playing' && hand.cards.length === 2 && balance >= hand.bet;

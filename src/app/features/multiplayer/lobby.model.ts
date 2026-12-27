@@ -335,9 +335,6 @@ const GAMES_WITH_SETTINGS = ['flip-7', 'skip-bo', 'uno', 'durak', 'skyjo', 'impo
 export const hasGameSettings = (gameKey: string | null | undefined): boolean =>
   GAMES_WITH_SETTINGS.includes(gameKey ?? '');
 
-export const gameName = (gameKey: string | null | undefined): string | null =>
-  gameOf(gameKey)?.name ?? null;
-
 // Warum der Host (noch) nicht starten kann, unabhängig von der Bereitschaft; null = Spiel passt
 export function startBlocker(
   gameKey: string | null | undefined,

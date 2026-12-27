@@ -3,7 +3,6 @@ import {
   cardText,
   describeEvent,
   formatPoints,
-  hiddenCount,
   isHidden,
   openSum,
   rankPlayers,
@@ -50,7 +49,6 @@ describe('skyjo model', () => {
     expect(openSum(p.cards)).toBe(23);
     expect(isHidden(p, 1)).toBe(false);
     expect(isHidden(p, 2)).toBe(true);
-    expect(hiddenCount(p)).toBe(3);
   });
 
   it('ranks the fewest points first, ties share a place, leavers last', () => {

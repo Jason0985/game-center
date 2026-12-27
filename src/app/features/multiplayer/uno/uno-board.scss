@@ -3,7 +3,7 @@
 
 // Uno-Tisch (Platte in table/_arc-table.scss): Mitte mit Spielrichtung, Ziehstapel,
 // Ablage und Farbe; die Lage der Mitte kommt aus UNO_POINTER. Weitere Teile:
-// uno-board-own.scss (eigene Hand, Uno-Knopf), uno-board-places.scss (Mitspieler).
+// uno-board-own.scss (eigene Hand, Uno-Knopf), ../table/board-places.scss (Mitspieler).
 :host {
   // Karte fliegt 320 ms, erst dann dreht der Zeiger und der Platz leuchtet
   --pointer-delay: 320ms;

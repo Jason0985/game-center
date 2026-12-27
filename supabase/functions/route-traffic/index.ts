@@ -19,6 +19,8 @@
 //   rapla  { url }                      Stundenplan dieser und nächster Woche (angemeldet)
 // Deploy ohne JWT-Prüfung (verify_jwt = false), die Funktion prüft selbst.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { bearerToken, jsonResponse, rejectNonPost } from '../_shared/http.ts';
+import { withinLimit } from '../_shared/rate-limit.ts';
 import { isAllowedRaplaUrl, parseRaplaWeek, weekUrl } from '../rapla-lectures/rapla-parser.ts';
 import {
   type AutobahnItem,
@@ -65,6 +67,10 @@ const TOMTOM = 'https://api.tomtom.com';
 const AUTOBAHN = 'https://verkehr.autobahn.de/o/autobahn';
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_ROUTES = 5;
+// Aufrufe je Konto und Tag: Das kostenlose TomTom-Kontingent gilt für alle zusammen.
+// Die Ortssuche fragt schon beim Tippen, daher eigens gezählt.
+const MAX_SEARCHES_PER_DAY = 400;
+const MAX_CHECKS_PER_DAY = 200;
 const SENDER = 'Routen-Check';
 // Live-Verkehr per TomTom: tagsüber alle 30 Min., nachts alle 2 Std. (Richtungen abwechselnd);
 // Push ab 10 Min. Verzögerung, danach erst wieder, wenn sie um weitere 10 Min. wächst
@@ -73,19 +79,6 @@ const TOMTOM_NIGHT_MIN = 120;
 const LIVE_DELAY_MIN = 10;
 // Einzelner Stau laut TomTom (auch abseits der Autobahn): Push ab so viel Verzögerung
 const LIVE_JAM_MIN = 5;
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
 
 class UserError extends Error {
   constructor(
@@ -865,8 +858,8 @@ async function cronRoute(
 // ---------------------------------------------------------------- Einstieg
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (request.method !== 'POST') return jsonResponse({ error: 'Nur POST ist erlaubt.' }, 405);
+  const rejected = rejectNonPost(request);
+  if (rejected) return rejected;
 
   const db = createClient(
     Deno.env.get('SUPABASE_URL')!,
@@ -884,10 +877,20 @@ Deno.serve(async (request) => {
       return jsonResponse(await cron(db));
     }
 
-    const token = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
-    const { data } = await db.auth.getUser(token);
-    if (!data.user) return jsonResponse({ error: 'Bitte melde dich an.' }, 401);
+    // Gäste zählen nicht: anonym anmelden kann sich jeder mit dem Publishable Key
+    const { data } = await db.auth.getUser(bearerToken(request));
+    if (!data.user || data.user.is_anonymous) {
+      return jsonResponse({ error: 'Bitte melde dich an.' }, 401);
+    }
     const userId = data.user.id;
+    const search = body.action === 'search';
+    const max = search ? MAX_SEARCHES_PER_DAY : MAX_CHECKS_PER_DAY;
+    if (!(await withinLimit(db, userId, search ? 'route-search' : 'route', max, '1 day'))) {
+      return jsonResponse(
+        { error: 'Heute hast du den Routen-Check schon sehr oft benutzt. Morgen geht es weiter.' },
+        429,
+      );
+    }
 
     switch (body.action) {
       case 'search': {

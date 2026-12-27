@@ -61,6 +61,7 @@ import { SchiffeGameView } from '../schiffe/schiffe-game';
 import { MenschGameView } from '../mensch/mensch-game';
 import { ImposterGameView } from '../imposter/imposter-game';
 import { WerwolfGameView } from '../werwolf/werwolf-game';
+import { GameLoadError } from './game-load-error';
 import { DurakGameView } from '../durak/durak-game';
 import { RouletteGameView } from '../roulette/roulette-game';
 import { openChipRanking } from '../table/chip-ranking';
@@ -94,6 +95,7 @@ import { PlayerCardTrigger } from '../table/player-card';
     InitialsPipe,
     AvatarColorPipe,
     PlayerCardTrigger,
+    GameLoadError,
   ],
   // Chat gilt für Warte-Lobby und Spieltisch (Chat-Sheet im Spiel), Reaktionen fürs Spiel
   providers: [LobbyChatStore, GameReactions],
