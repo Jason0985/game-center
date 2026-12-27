@@ -24,6 +24,10 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.28.5 – 27. Dezember 2026
+
+- Impressum und Datenschutz: Kontakt-E-Mail ergänzt, Platzhalter entfernt.
+
 ## 6.28.4 – 27. Dezember 2026
 
 - „Passwort vergessen?“ geht jetzt: Du bekommst einen Link per E-Mail und setzt damit ein neues
