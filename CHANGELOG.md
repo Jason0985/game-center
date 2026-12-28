@@ -24,6 +24,13 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.29.3 – 28. Dezember 2026
+
+- Neue Vorschaubilder beim Installieren der App: Lobby, Uno, Roulette, Kniffel und mehr.
+- Datenschutzerklärung ergänzt: Routen-Check, und das Auslesen der Rennergebnisse läuft über
+  Google.
+- „So funktioniert's“ erklärt jetzt auch Chips und Wizard.
+
 ## 6.29.2 – 27. Dezember 2026
 
 - Vorbereitet: Eine kurze Sicherheitsprüfung hält bald automatische Anmeldungen und
