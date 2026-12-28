@@ -1,7 +1,7 @@
 {
   "name": "Game Center",
   "short_name": "Game Center",
-  "description": "Spieleabende mit Freunden: Uno, Skip-Bo und Flip 7 online spielen, Ranglisten führen und praktische Werkzeuge wie Ankunftsplaner und F1-Strategie.",
+  "description": "Spieleabende mit Freunden: 13 Online-Spiele wie Uno, Kniffel, Roulette und Schiffe versenken, Punkte zählen am Tisch und praktische Werkzeuge wie Ankunftsplaner und Routen-Check.",
   "lang": "de",
   "categories": ["games", "entertainment"],
   "theme_color": "#111528",
@@ -118,14 +118,42 @@
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Startseite mit Schnellstart und Statistik"
+      "label": "Startseite: online spielen, am Tisch, Rangliste, Werkzeuge"
     },
     {
-      "src": "screenshots/phone-multiplayer.png",
+      "src": "screenshots/phone-lobby.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Online spielen: mit Lobby-Code beitreten"
+      "label": "Lobby mit Freunden: Spiel wählen und starten"
+    },
+    {
+      "src": "screenshots/phone-uno.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Uno online spielen"
+    },
+    {
+      "src": "screenshots/phone-roulette.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Roulette um Chips"
+    },
+    {
+      "src": "screenshots/phone-kniffel.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Kniffel mit Punkteblatt"
+    },
+    {
+      "src": "screenshots/phone-schiffe.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Schiffe versenken zu zweit"
     },
     {
       "src": "screenshots/phone-collection.png",
@@ -142,25 +170,25 @@
       "label": "Ankunftsplaner: wann klingelt der Wecker?"
     },
     {
-      "src": "screenshots/phone-f1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "F1-Strategie mit Boxenstopp-Plan"
-    },
-    {
       "src": "screenshots/wide-home.png",
-      "sizes": "1280x800",
+      "sizes": "1920x1200",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Startseite am Laptop"
     },
     {
-      "src": "screenshots/wide-collection.png",
-      "sizes": "1280x800",
+      "src": "screenshots/wide-uno.png",
+      "sizes": "1920x1200",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Sammlung am Laptop"
+      "label": "Uno am Laptop"
+    },
+    {
+      "src": "screenshots/wide-lobby.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Lobby am Laptop"
     }
   ]
 }
