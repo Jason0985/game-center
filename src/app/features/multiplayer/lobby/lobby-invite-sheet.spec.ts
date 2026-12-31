@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { vi } from 'vitest';
@@ -48,6 +49,8 @@ describe('LobbyInviteSheet', () => {
             userId: 'host',
             code: 'ABC234',
             memberIds: ['host', 'ben'],
+            lobby: signal(null),
+            changed: vi.fn(),
           } satisfies LobbyInviteSheetData,
         },
         { provide: MatBottomSheetRef, useValue: { dismiss: vi.fn() } },
@@ -74,6 +77,15 @@ describe('LobbyInviteSheet', () => {
         ? button.getAttribute('aria-label')
         : (row as HTMLElement).querySelector('.row-state')?.textContent?.trim();
     });
+
+  it('switches between friends and bots', () => {
+    const panel = fixture.nativeElement.querySelector('.invite-panel') as HTMLElement;
+    const bots = fixture.nativeElement.querySelector('app-bot-picker') as HTMLElement;
+    expect([panel.hidden, bots.hidden]).toEqual([false, true]);
+    component.tab.set('bots');
+    fixture.detectChanges();
+    expect([panel.hidden, bots.hidden]).toEqual([true, false]);
+  });
 
   it('lists accepted friends with their invite state', () => {
     expect(buttonLabels()).toEqual(['Anna einladen', 'In der Lobby', 'Carl einladen']);

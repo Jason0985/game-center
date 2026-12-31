@@ -4,6 +4,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { vi } from 'vitest';
 import { FriendsService, PersonInfo } from '../../../services/friends.service';
 import { SessionService } from '../../../services/session.service';
+import { rememberBots } from '../bots/bots';
 import { PlayerCardTrigger, PlayerRef } from './player-card';
 
 @Component({
@@ -50,6 +51,20 @@ describe('Profilbild antippen', () => {
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, tap: (id: string) => element.querySelector<HTMLElement>(`#${id}`)!.click() };
   }
+
+  it('erklärt Bots, statt eine Anfrage anzubieten', async () => {
+    rememberBots([{ id: 'pixel', bot_level: 'schwer' }]);
+    const { fixture, tap } = render();
+    friends.getPerson.mockClear();
+    fixture.componentInstance.player.set({ user_id: 'pixel', name: 'Pixel' });
+    fixture.detectChanges();
+    const face = (fixture.nativeElement as HTMLElement).querySelector('#bild');
+    expect(face?.getAttribute('data-bot')).toBe('schwer');
+    tap('bild');
+    await vi.waitFor(() => expect(card()?.textContent).toContain('Bot · Schwer'));
+    expect(card()?.textContent).not.toContain('Freund');
+    expect(friends.getPerson).not.toHaveBeenCalled();
+  });
 
   it('fügt jemanden als Freund hinzu', async () => {
     const { tap } = render();

@@ -2,9 +2,13 @@
 <section class="final" aria-labelledby="durak-final-title">
   <div class="banner">
     @if (d) {
-      <span class="avatar avatar--durak" [style.background]="durakColor()" aria-hidden="true">{{
-        d.name.trim().charAt(0).toUpperCase() || '?'
-      }}</span>
+      <span
+        class="avatar avatar--durak"
+        [appBotFace]="d.user_id"
+        [style.background]="durakColor()"
+        aria-hidden="true"
+        >{{ d.name.trim().charAt(0).toUpperCase() || '?' }}</span
+      >
     }
     <p class="kicker">Runde {{ game().round_no }} beendet</p>
     <h2 id="durak-final-title">

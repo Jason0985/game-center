@@ -25,6 +25,7 @@ const HELP_TOPICS: HelpTopic[] = [
       'Mit Konto eröffnest du eine Lobby und lädst Freunde ein – oder teilst Code bzw. Link.',
       'Ohne Konto trittst du mit dem Code als Gast bei.',
       'Der Host wählt das Spiel und stellt es über „Einstellungen“ ein. Sobald alle bereit sind, kann er starten.',
+      'Allein oder zu wenige? Tippe als Host in der Lobby auf „Hinzufügen“ → „Bots“ und wähle, wie stark sie spielen. Runden allein gegen Bots zählen nicht für deine Statistik.',
       'Jeder spielt am eigenen Handy, alles läuft live – mit Chat und Reaktionen.',
       'Blackjack und Roulette spielst du um Chips. Mit Konto stehst du damit in der Chip-Rangliste und kannst Freunden welche schenken.',
       'Bei Imposter und Werwölfe ist die App der Erzähler: Geheimes sieht nur, wer es sehen darf.',

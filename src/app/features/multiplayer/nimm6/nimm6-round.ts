@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS } from '../table/table.model';
 import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
 
@@ -6,6 +7,7 @@ import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
 // Runde startet per Knopf (jeder am Tisch) oder nach der Uhr im Container.
 @Component({
   selector: 'app-nimm6-round',
+  imports: [BotFace],
   template: `
     @let g = game();
     <section class="results" aria-labelledby="n6-round-title">
@@ -40,9 +42,13 @@ import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
           @for (row of rows(); track row.player.user_id) {
             <li [class.mine]="row.mine" [class.gone]="row.rank === null">
               <span class="rank" [class.first]="row.rank === 1">{{ row.rank ?? '–' }}</span>
-              <span class="avatar" [style.background]="row.color" aria-hidden="true">{{
-                row.initial
-              }}</span>
+              <span
+                class="avatar"
+                [appBotFace]="row.player.user_id"
+                [style.background]="row.color"
+                aria-hidden="true"
+                >{{ row.initial }}</span
+              >
               <span class="who">
                 <span class="name">{{ row.mine ? 'Du' : row.player.name }}</span>
                 <span class="bar" aria-hidden="true">

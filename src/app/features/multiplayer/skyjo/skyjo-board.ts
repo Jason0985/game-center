@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { NgTemplateOutlet } from '@angular/common';
 import { flyFrom, reducedMotion } from '../table/table-motion';
 import {
@@ -64,7 +65,7 @@ interface Clearing {
 // die Ablage.
 @Component({
   selector: 'app-skyjo-board',
-  imports: [NgTemplateOutlet, TableTop, SkyjoCardView, SkyjoSeat],
+  imports: [BotFace, NgTemplateOutlet, TableTop, SkyjoCardView, SkyjoSeat],
   templateUrl: './skyjo-board.html',
   styleUrls: ['./skyjo-board.scss', './skyjo-board-own.scss', './skyjo-board-flat.scss'],
   host: {
@@ -340,6 +341,7 @@ export class SkyjoBoard {
       .sort((a, b) => a.score - b.score || a.seat - b.seat)
       .map((player) => ({
         seat: player.seat,
+        userId: player.user_id,
         name: player.seat === this.mySeat() ? 'Du' : player.name,
         initial: (player.name.trim().charAt(0) || '?').toUpperCase(),
         color: AVATAR_COLORS[player.seat % AVATAR_COLORS.length],

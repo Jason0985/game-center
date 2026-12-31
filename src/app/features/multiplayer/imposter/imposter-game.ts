@@ -11,13 +11,14 @@ import {
   ImpGame,
   ImpPlayer,
 } from './imposter.model';
+import { BotFace } from '../bots/bots';
 import { PlayerCardTrigger } from '../table/player-card';
 
 // Imposter: Karte ansehen, reihum Hinweise, abstimmen, raten. Lädt über imposter_load und
 // hält das Spiel per Realtime aktuell. Der Host kann nach IMPOSTER_SKIP_AFTER_S überspringen.
 @Component({
   selector: 'app-imposter-game',
-  imports: [GameStage, InitialsPipe, AvatarColorPipe, PlayerCardTrigger],
+  imports: [GameStage, InitialsPipe, AvatarColorPipe, BotFace, PlayerCardTrigger],
   templateUrl: './imposter-game.html',
   styleUrl: '../social/social-board.scss',
 })

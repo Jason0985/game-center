@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { formatDelta, formatMoney } from '../blackjack/blackjack.model';
 import { AVATAR_COLORS } from './table.model';
 
@@ -24,6 +25,7 @@ export interface ChipGame {
 // (Gleichstand teilt). Allein: „Dein Endstand“. Wie es weitergeht, entscheidet der Host.
 @Component({
   selector: 'app-chip-final',
+  imports: [BotFace],
   templateUrl: './chip-final.html',
   styleUrl: './chip-final.scss',
 })

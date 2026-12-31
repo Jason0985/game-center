@@ -19,6 +19,7 @@ import { SessionService } from '../../../services/session.service';
 import { ActionResult } from '../../../services/supabase-errors';
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 import { openFriendCompare } from '../../profile/friend-compare-sheet';
+import { botLevelLabel, botLevelOf } from '../bots/bots';
 
 export interface PlayerRef {
   user_id: string;
@@ -39,13 +40,18 @@ const PLAYER_CARD_DATA = new InjectionToken<PlayerCardData>('PLAYER_CARD_DATA');
   template: `
     @let who = person();
     <div class="head">
-      <span class="avatar" [style.--avatar]="who?.profile?.username ?? name | avatarColor">{{
-        name | initials
-      }}</span>
+      <span
+        class="avatar"
+        [attr.data-bot]="bot"
+        [style.--avatar]="who?.profile?.username ?? name | avatarColor"
+        >{{ name | initials }}</span
+      >
       <span class="who">
         <strong>{{ name }}</strong>
         <span>
-          @if (who) {
+          @if (bot) {
+            Bot · {{ botLabel(bot) }}
+          } @else if (who) {
             {{ who.profile.is_guest ? 'Gast' : '@' + who.profile.username }}
           } @else if (!failed()) {
             <span class="ui-skeleton line" aria-label="Wird geladen"></span>
@@ -53,7 +59,9 @@ const PLAYER_CARD_DATA = new InjectionToken<PlayerCardData>('PLAYER_CARD_DATA');
         </span>
       </span>
     </div>
-    @if (who) {
+    @if (bot) {
+      <p>Computergegner. Sieht nur, was du an diesem Platz auch sehen würdest.</p>
+    } @else if (who) {
       @if (who.profile.is_guest) {
         <p>Gäste kann man nicht als Freund hinzufügen.</p>
       } @else if (!who.relation) {
@@ -183,13 +191,15 @@ export class PlayerCard {
   private readonly session = inject(SessionService);
   private readonly sheet = inject(MatBottomSheet);
   readonly name = this.data.player.name;
+  readonly bot = botLevelOf(this.data.player.user_id);
+  readonly botLabel = botLevelLabel;
   readonly person = signal<PersonInfo | null>(null);
   readonly failed = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
   constructor() {
-    void this.load();
+    if (!this.bot) void this.load();
   }
 
   add(): Promise<void> {
@@ -232,13 +242,14 @@ export class PlayerCard {
   }
 }
 
-// Macht ein Profilbild antippbar. Beim eigenen Bild und für Gäste passiert nichts. Liegt das
+// Macht ein Profilbild antippbar, Bots bekommen dort ihr Robotergesicht (data-bot). Beim eigenen Bild und für Gäste passiert nichts. Liegt das
 // Bild in einem Knopf (Ziel wählen, abstimmen), gehört der Tipp dem Knopf, außer mit cardInButton.
 @Directive({
   selector: '[appPlayerCard]',
   host: {
     '[class.ui-hit]': 'active()',
     '[class.player-card-trigger]': 'active()',
+    '[attr.data-bot]': 'bot()',
     '[attr.role]': "focusable() ? 'button' : null",
     '[attr.tabindex]': 'focusable() ? 0 : null',
     '[attr.aria-label]': "focusable() ? 'Profil von ' + appPlayerCard()!.name : null",
@@ -263,6 +274,7 @@ export class PlayerCardTrigger implements OnInit, OnDestroy {
     const player = this.appPlayerCard();
     return !!me && !!player && player.user_id !== me && (!this.inButton() || this.cardInButton());
   });
+  readonly bot = computed(() => botLevelOf(this.appPlayerCard()?.user_id));
   readonly focusable = computed(() => this.active() && !this.inButton());
 
   ngOnInit(): void {

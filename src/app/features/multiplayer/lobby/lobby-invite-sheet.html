@@ -1,132 +1,146 @@
 <div class="sheet-grip" aria-hidden="true"></div>
 <div class="sheet-head">
-  <h2>Leute einladen</h2>
+  <h2>Spieler hinzufügen</h2>
   <button type="button" class="ui-close" aria-label="Schließen" (click)="sheet.dismiss()">
     <span class="material-symbols-rounded" aria-hidden="true">close</span>
   </button>
 </div>
 
-<div class="actions">
-  @if (canShare) {
-    <button type="button" class="action" aria-label="Link teilen" (click)="share()">
-      <span class="action-icon" style="--tile: var(--tile-pink)">
-        <mat-icon aria-hidden="true">{{ shareIcon }}</mat-icon>
-      </span>
-      <span class="action-label" aria-hidden="true">Teilen</span>
-    </button>
-  }
-  <button type="button" class="action" aria-label="Link kopieren" (click)="copyLink()">
-    <span class="action-icon" style="--tile: var(--tile-blue)">
-      <mat-icon aria-hidden="true">link</mat-icon>
-    </span>
-    <span class="action-label" aria-hidden="true">Link</span>
+<div class="ui-segmented tabs" role="group" aria-label="Wer mitspielen soll">
+  <button type="button" [attr.aria-pressed]="tab() === 'freunde'" (click)="tab.set('freunde')">
+    Freunde
   </button>
-  <button type="button" class="action" aria-label="Code kopieren" (click)="copyCode()">
-    <span class="action-icon" style="--tile: var(--tile-gray)">
-      <mat-icon aria-hidden="true">content_copy</mat-icon>
-    </span>
-    <span class="action-label" aria-hidden="true">Code</span>
-  </button>
-  <button
-    type="button"
-    class="action"
-    [class.action--on]="showQr()"
-    [attr.aria-pressed]="showQr()"
-    (click)="toggleQr()"
-  >
-    <span class="action-icon" style="--tile: var(--tile-green)">
-      <mat-icon aria-hidden="true">qr_code_2</mat-icon>
-    </span>
-    <span class="action-label">QR-Code</span>
+  <button type="button" [attr.aria-pressed]="tab() === 'bots'" (click)="tab.set('bots')">
+    Bots
   </button>
 </div>
 
-@if (qr(); as code) {
-  <figure class="qr">
-    <svg
-      class="qr-image"
-      [attr.viewBox]="'0 0 ' + code.size + ' ' + code.size"
-      shape-rendering="crispEdges"
-      role="img"
-      [attr.aria-label]="'QR-Code für die Lobby ' + this.code"
+<!-- Beide bleiben bestehen: So geht beim Umschalten keine Suche und kein laufender Aufruf verloren -->
+<app-bot-picker [hidden]="tab() !== 'bots'" />
+
+<div class="invite-panel" [hidden]="tab() !== 'freunde'">
+  <div class="actions">
+    @if (canShare) {
+      <button type="button" class="action" aria-label="Link teilen" (click)="share()">
+        <span class="action-icon" style="--tile: var(--tile-pink)">
+          <mat-icon aria-hidden="true">{{ shareIcon }}</mat-icon>
+        </span>
+        <span class="action-label" aria-hidden="true">Teilen</span>
+      </button>
+    }
+    <button type="button" class="action" aria-label="Link kopieren" (click)="copyLink()">
+      <span class="action-icon" style="--tile: var(--tile-blue)">
+        <mat-icon aria-hidden="true">link</mat-icon>
+      </span>
+      <span class="action-label" aria-hidden="true">Link</span>
+    </button>
+    <button type="button" class="action" aria-label="Code kopieren" (click)="copyCode()">
+      <span class="action-icon" style="--tile: var(--tile-gray)">
+        <mat-icon aria-hidden="true">content_copy</mat-icon>
+      </span>
+      <span class="action-label" aria-hidden="true">Code</span>
+    </button>
+    <button
+      type="button"
+      class="action"
+      [class.action--on]="showQr()"
+      [attr.aria-pressed]="showQr()"
+      (click)="toggleQr()"
     >
-      <rect [attr.width]="code.size" [attr.height]="code.size" fill="#fff" />
-      <path [attr.d]="code.d" fill="#111" />
-    </svg>
-    <figcaption>
-      <span class="qr-code">{{ this.code }}</span>
-      Mit der Handykamera scannen – der Link führt direkt in diese Lobby.
-    </figcaption>
-  </figure>
-}
+      <span class="action-icon" style="--tile: var(--tile-green)">
+        <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+      </span>
+      <span class="action-label">QR-Code</span>
+    </button>
+  </div>
 
-<!-- Titel und Suche bleiben stehen, nur die Liste scrollt -->
-<div class="friends">
-  <h3 class="friends-title">
-    <span>Freunde</span>
-    @if (friends().length) {
-      <span class="friends-count">{{ friends().length }} Freunde</span>
-    }
-  </h3>
-  <label class="search">
-    <mat-icon aria-hidden="true">search</mat-icon>
-    <input
-      type="search"
-      placeholder="Freunde suchen"
-      aria-label="Freunde suchen"
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-    />
-  </label>
+  @if (qr(); as code) {
+    <figure class="qr">
+      <svg
+        class="qr-image"
+        [attr.viewBox]="'0 0 ' + code.size + ' ' + code.size"
+        shape-rendering="crispEdges"
+        role="img"
+        [attr.aria-label]="'QR-Code für die Lobby ' + this.code"
+      >
+        <rect [attr.width]="code.size" [attr.height]="code.size" fill="#fff" />
+        <path [attr.d]="code.d" fill="#111" />
+      </svg>
+      <figcaption>
+        <span class="qr-code">{{ this.code }}</span>
+        Mit der Handykamera scannen – der Link führt direkt in diese Lobby.
+      </figcaption>
+    </figure>
+  }
 
-  <div class="friends-list" aria-live="polite">
-    @if (loading()) {
-      <p class="message">Freunde werden geladen …</p>
-    } @else if (!rows().length && !errorMessage()) {
-      <p class="message">
-        {{ search().trim() ? 'Keine Freunde gefunden.' : 'Du hast noch keine Freunde.' }}
-      </p>
-    } @else {
-      <ul class="rows">
-        @for (row of rows(); track row.profile.id) {
-          <li class="row">
-            <span
-              class="ui-avatar-initials"
-              [style.--avatar]="row.profile.username | avatarColor"
-              aria-hidden="true"
-              >{{ row.name | initials }}</span
-            >
-            <span class="row-text">
-              <span class="row-name">{{ row.name }}</span>
-              <span class="row-sub">&#64;{{ row.profile.username }}</span>
-            </span>
-            @switch (row.state) {
-              @case ('member') {
-                <span class="row-state">In der Lobby</span>
+  <!-- Titel und Suche bleiben stehen, nur die Liste scrollt -->
+  <div class="friends">
+    <h3 class="friends-title">
+      <span>Freunde</span>
+      @if (friends().length) {
+        <span class="friends-count">{{ friends().length }} Freunde</span>
+      }
+    </h3>
+    <label class="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        placeholder="Freunde suchen"
+        aria-label="Freunde suchen"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </label>
+
+    <div class="friends-list" aria-live="polite">
+      @if (loading()) {
+        <p class="message">Freunde werden geladen …</p>
+      } @else if (!rows().length && !errorMessage()) {
+        <p class="message">
+          {{ search().trim() ? 'Keine Freunde gefunden.' : 'Du hast noch keine Freunde.' }}
+        </p>
+      } @else {
+        <ul class="rows">
+          @for (row of rows(); track row.profile.id) {
+            <li class="row">
+              <span
+                class="ui-avatar-initials"
+                [style.--avatar]="row.profile.username | avatarColor"
+                aria-hidden="true"
+                >{{ row.name | initials }}</span
+              >
+              <span class="row-text">
+                <span class="row-name">{{ row.name }}</span>
+                <span class="row-sub">&#64;{{ row.profile.username }}</span>
+              </span>
+              @switch (row.state) {
+                @case ('member') {
+                  <span class="row-state">In der Lobby</span>
+                }
+                @case ('invited') {
+                  <span class="row-state row-state--invited">
+                    <mat-icon aria-hidden="true">check</mat-icon>Eingeladen
+                  </span>
+                }
+                @default {
+                  <button
+                    type="button"
+                    class="invite"
+                    [disabled]="row.pending"
+                    [attr.aria-label]="row.name + ' einladen'"
+                    (click)="invite(row)"
+                  >
+                    Einladen
+                  </button>
+                }
               }
-              @case ('invited') {
-                <span class="row-state row-state--invited">
-                  <mat-icon aria-hidden="true">check</mat-icon>Eingeladen
-                </span>
-              }
-              @default {
-                <button
-                  type="button"
-                  class="invite"
-                  [disabled]="row.pending"
-                  [attr.aria-label]="row.name + ' einladen'"
-                  (click)="invite(row)"
-                >
-                  Einladen
-                </button>
-              }
-            }
-          </li>
-        }
-      </ul>
-    }
-    @if (errorMessage()) {
-      <p class="error" role="alert">{{ errorMessage() }}</p>
-    }
+            </li>
+          }
+        </ul>
+      }
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+    </div>
   </div>
 </div>

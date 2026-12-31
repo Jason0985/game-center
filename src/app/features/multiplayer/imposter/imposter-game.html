@@ -134,9 +134,12 @@
                       [disabled]="busy()"
                       (click)="vote(g, player.seat)"
                     >
-                      <span class="avatar" [style.background]="player.name | avatarColor">{{
-                        player.name | initials
-                      }}</span>
+                      <span
+                        class="avatar"
+                        [appBotFace]="player.user_id"
+                        [style.background]="player.name | avatarColor"
+                        >{{ player.name | initials }}</span
+                      >
                       {{ player.name }}
                     </button>
                   }

@@ -1,0 +1,211 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.table,
+.levels {
+  flex: none;
+  margin: 0;
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 12px 14px;
+}
+
+.seats {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+// Acht Plätze passen auch auf schmale Handys in eine Reihe
+.seat {
+  flex: 0 1 38px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+
+.seat--bot {
+  animation: bot-in 420ms var(--ease-spring) both;
+}
+
+.seat--free {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 50%;
+}
+
+@keyframes bot-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    translate: 0 14px;
+  }
+}
+
+.note,
+.footer {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.footer {
+  padding: 0 4px;
+}
+
+.levels {
+  padding: 0;
+  list-style: none;
+}
+
+.level {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+}
+
+.level + .level::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 80px;
+  height: 1px;
+  background: var(--color-border);
+  content: '';
+  transform: scaleY(0.5);
+  transform-origin: top;
+}
+
+// Sitzt von der Stärke noch keiner am Tisch, tritt das Gesicht zurück
+.face {
+  width: 52px;
+  height: 52px;
+  opacity: 0.6;
+  scale: 0.92;
+  transition:
+    opacity 280ms var(--ease-ios),
+    scale 420ms var(--ease-spring);
+}
+
+.face--on {
+  opacity: 1;
+  scale: 1;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.text strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.text span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.stepper button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 200ms var(--ease-ios),
+    scale 340ms var(--ease-spring);
+}
+
+.stepper button:active:not(:disabled) {
+  scale: 0.88;
+  transition-duration: 90ms;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper button:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.stepper .material-symbols-rounded {
+  font-size: 22px;
+}
+
+.stepper output {
+  width: 36px;
+  font-family: var(--font-rounded);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 359px) {
+  .level {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .level + .level::before {
+    left: 60px;
+  }
+
+  .face {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stepper output {
+    width: 30px;
+  }
+}

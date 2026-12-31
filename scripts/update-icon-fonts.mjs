@@ -72,6 +72,7 @@ const ROUNDED_SYMBOLS = [
   'psychology',
   'redeem',
   'refresh',
+  'remove',
   'replay',
   'science',
   'send',

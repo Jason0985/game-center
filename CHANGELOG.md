@@ -24,6 +24,19 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.30 – 1. Januar 2027
+
+- Neu: Bots! Tippe in deiner Lobby auf „Hinzufügen“ und dann auf „Bots“. So kannst du alle 13
+  Online-Spiele auch allein spielen oder eine Runde auffüllen.
+- Drei Stärken: Leicht macht noch Fehler, Mittel spielt solide mit, Schwer plant und zählt mit. Du
+  kannst mehrere Bots mischen und ihre Stärke in der Lobby jederzeit ändern.
+- Am Tisch erkennst du sie am Robotergesicht, die Farbe zeigt die Stärke. Auf deine Reaktionen
+  antworten sie manchmal.
+- Fair: Bots sehen nur ihre eigenen Karten. Runden allein gegen Bots zählen nicht für die Statistik.
+- Will ein Freund in eine volle Lobby, macht ein Bot für ihn Platz.
+- Datenbank: Bots (`profiles.bot_level`, `add_lobby_bots`, `bot_view`, `bot_act`) und die Edge
+  Function `bot-move`.
+
 ## 6.29.3 – 28. Dezember 2026
 
 - Neue Vorschaubilder beim Installieren der App: Lobby, Uno, Roulette, Kniffel und mehr.

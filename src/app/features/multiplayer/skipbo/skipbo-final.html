@@ -1,9 +1,13 @@
 <section class="final" aria-labelledby="skipbo-final-title">
   <div class="banner">
     @if (winner(); as w) {
-      <span class="avatar" [style.background]="winnerColor()" aria-hidden="true">{{
-        w.name.trim().charAt(0).toUpperCase() || '?'
-      }}</span>
+      <span
+        class="avatar"
+        [appBotFace]="w.user_id"
+        [style.background]="winnerColor()"
+        aria-hidden="true"
+        >{{ w.name.trim().charAt(0).toUpperCase() || '?' }}</span
+      >
     }
     <p class="kicker">Spiel beendet</p>
     <h2 id="skipbo-final-title">{{ winner() ? winner()!.name + ' gewinnt!' : 'Endstand' }}</h2>

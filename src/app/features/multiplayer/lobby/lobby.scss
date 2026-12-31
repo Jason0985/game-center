@@ -154,6 +154,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lobby-level-face {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0 -3px;
+}
+
 .lobby-code-row {
   min-height: 56px;
 }
@@ -333,6 +340,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   gap: 10px;
+}
+
+.lobby-buttons--single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .lobby-ready {

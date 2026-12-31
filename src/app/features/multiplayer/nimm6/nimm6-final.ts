@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS } from '../table/table.model';
 import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
 
@@ -6,6 +7,7 @@ import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
 // eigenen Werte. Zurück in die Warte-Lobby entscheidet der Host.
 @Component({
   selector: 'app-nimm6-final',
+  imports: [BotFace],
   template: `
     @let g = game();
     <section class="results" aria-labelledby="n6-final-title">
@@ -18,9 +20,13 @@ import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
       <div class="podium">
         @for (p of podium(); track p.player.user_id) {
           <div class="step" [class.first]="p.rank === 1">
-            <span class="avatar" [style.background]="p.color" aria-hidden="true">{{
-              p.initial
-            }}</span>
+            <span
+              class="avatar"
+              [appBotFace]="p.player.user_id"
+              [style.background]="p.color"
+              aria-hidden="true"
+              >{{ p.initial }}</span
+            >
             <span class="step-name">{{ p.mine ? 'Du' : p.player.name }}</span>
             <div class="block" [style.height.px]="p.height">
               <span class="step-rank">{{ p.rank }}</span>
@@ -38,9 +44,13 @@ import { BULL_PATH, N6Game, rankPlayers } from './nimm6.model';
           @for (p of rest(); track p.player.user_id) {
             <li [class.mine]="p.mine">
               <span class="rank">{{ p.rank ?? '–' }}</span>
-              <span class="avatar avatar--small" [style.background]="p.color" aria-hidden="true">{{
-                p.initial
-              }}</span>
+              <span
+                class="avatar avatar--small"
+                [appBotFace]="p.player.user_id"
+                [style.background]="p.color"
+                aria-hidden="true"
+                >{{ p.initial }}</span
+              >
               <span class="name grow">{{ p.mine ? 'Du' : p.player.name }}</span>
               @if (p.rank === null) {
                 <span class="tag">verlassen</span>

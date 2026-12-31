@@ -2,9 +2,13 @@
 <section class="final" aria-labelledby="uno-final-title">
   <div class="banner">
     @if (w) {
-      <span class="avatar" [style.background]="winnerColor()" aria-hidden="true">{{
-        w.name.trim().charAt(0).toUpperCase() || '?'
-      }}</span>
+      <span
+        class="avatar"
+        [appBotFace]="w.user_id"
+        [style.background]="winnerColor()"
+        aria-hidden="true"
+        >{{ w.name.trim().charAt(0).toUpperCase() || '?' }}</span
+      >
     }
     <p class="kicker">Runde {{ game().round_no }} beendet</p>
     <h2 id="uno-final-title">{{ w ? w.name + ' gewinnt!' : 'Endstand' }}</h2>

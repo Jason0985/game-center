@@ -13,6 +13,22 @@
   letter-spacing: normal;
 }
 
+.tabs {
+  flex: none;
+}
+
+.invite-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.invite-panel[hidden] {
+  display: none;
+}
+
 .actions {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
