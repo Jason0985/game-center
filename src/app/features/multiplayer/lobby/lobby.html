@@ -360,10 +360,10 @@
                 <button
                   type="button"
                   class="ui-pill-btn ui-pill-btn--filled ui-hit"
-                  [disabled]="busy() || members().length >= maxMembers"
+                  [disabled]="busy() || (members().length >= maxMembers && !bots().length)"
                   (click)="openInvite()"
                 >
-                  <mat-icon aria-hidden="true">person_add</mat-icon>Einladen
+                  <mat-icon aria-hidden="true">add</mat-icon>Hinzufügen
                 </button>
               }
             </div>
@@ -373,7 +373,10 @@
                 @let memberWins = wins()[member.user_id] ?? 0;
                 @let host = member.user_id === current.host_user_id;
                 <li class="ui-row lobby-member">
-                  <span class="lobby-avatar" [class.lobby-avatar--waiting]="!member.ready">
+                  <span
+                    class="lobby-avatar"
+                    [class.lobby-avatar--waiting]="!member.ready && !onlyBots()"
+                  >
                     <span
                       class="ui-avatar-initials"
                       [style.--avatar]="member.profile?.username ?? member.name | avatarColor"
@@ -394,14 +397,20 @@
                       }
                     </span>
                     <span class="ui-row-sub">
-                      @if (host) {
-                        Host ·
-                      } @else if (member.profile?.is_guest) {
-                        Gast ·
+                      @if (member.profile?.bot_level; as level) {
+                        Bot · {{ botLabel(level) }}
+                      } @else if (onlyBots()) {
+                        Host
+                      } @else {
+                        @if (host) {
+                          Host ·
+                        } @else if (member.profile?.is_guest) {
+                          Gast ·
+                        }
+                        <span [class.lobby-is-ready]="member.ready">{{
+                          member.ready ? 'Bereit' : 'Wartet noch'
+                        }}</span>
                       }
-                      <span [class.lobby-is-ready]="member.ready">{{
-                        member.ready ? 'Bereit' : 'Wartet noch'
-                      }}</span>
                     </span>
                   </span>
                   @if (leaderWins()) {
@@ -457,20 +466,22 @@
               @if (!canStart() && status(); as hint) {
                 <p class="lobby-status" aria-live="polite">{{ hint }}</p>
               }
-              <div class="lobby-buttons">
-                <button
-                  type="button"
-                  class="lobby-ready"
-                  [class.lobby-ready--on]="me()?.ready"
-                  [attr.aria-pressed]="!!me()?.ready"
-                  [disabled]="busy()"
-                  (click)="toggleReady()"
-                >
-                  <mat-icon aria-hidden="true">{{
-                    me()?.ready ? 'check_circle' : 'radio_button_unchecked'
-                  }}</mat-icon>
-                  {{ me()?.ready ? 'Bereit' : 'Bereit?' }}
-                </button>
+              <div class="lobby-buttons" [class.lobby-buttons--single]="onlyBots()">
+                @if (!onlyBots()) {
+                  <button
+                    type="button"
+                    class="lobby-ready"
+                    [class.lobby-ready--on]="me()?.ready"
+                    [attr.aria-pressed]="!!me()?.ready"
+                    [disabled]="busy()"
+                    (click)="toggleReady()"
+                  >
+                    <mat-icon aria-hidden="true">{{
+                      me()?.ready ? 'check_circle' : 'radio_button_unchecked'
+                    }}</mat-icon>
+                    {{ me()?.ready ? 'Bereit' : 'Bereit?' }}
+                  </button>
+                }
                 <button
                   type="button"
                   class="ui-btn lobby-start"
@@ -503,7 +514,30 @@
 
       <mat-menu #memberMenu="matMenu" class="game-menu" xPosition="before">
         <ng-template matMenuContent let-member="member">
-          @if (!member.profile?.is_guest) {
+          @if (member.profile?.bot_level; as current) {
+            @for (level of botLevels; track level.key) {
+              <button
+                mat-menu-item
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="level.key === current"
+                (click)="setBotLevel(member, level.key)"
+              >
+                <span
+                  class="ui-avatar-initials lobby-level-face"
+                  [attr.data-bot]="level.key"
+                  [style.--avatar]="level.tile"
+                  aria-hidden="true"
+                ></span>
+                <span class="game-menu-text">{{ level.label }}</span>
+                @if (level.key === current) {
+                  <span class="material-symbols-rounded game-menu-check" aria-hidden="true"
+                    >check</span
+                  >
+                }
+              </button>
+            }
+          } @else if (!member.profile?.is_guest) {
             <button mat-menu-item type="button" (click)="transferHost(member)">
               <span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span>
               <span class="game-menu-text">Zum Host machen</span>

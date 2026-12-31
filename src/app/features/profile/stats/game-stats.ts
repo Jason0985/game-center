@@ -134,6 +134,8 @@ export class GameResultsService {
       .from('game_results')
       .select('game_id, round_no, game_key, placement, player_count, won, score, finished_at')
       .eq('user_id', userId)
+      // Allein gegen Bots zählt nicht mit
+      .eq('vs_bots', false)
       .order('finished_at', { ascending: false })
       // ponytail: alles auf einmal laden, bei sehr vielen Spielen in der DB zusammenfassen
       .limit(limit);

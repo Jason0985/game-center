@@ -70,6 +70,7 @@ describe('Lobby', () => {
     subscribeToChanges: ReturnType<typeof vi.fn>;
     setReady: ReturnType<typeof vi.fn>;
     kick: ReturnType<typeof vi.fn>;
+    setBotLevel: ReturnType<typeof vi.fn>;
     transferHost: ReturnType<typeof vi.fn>;
     leave: ReturnType<typeof vi.fn>;
     start: ReturnType<typeof vi.fn>;
@@ -121,6 +122,7 @@ describe('Lobby', () => {
       subscribeToChanges: vi.fn().mockReturnValue(() => {}),
       setReady: vi.fn().mockResolvedValue({ ok: true }),
       kick: vi.fn().mockResolvedValue({ ok: true }),
+      setBotLevel: vi.fn().mockResolvedValue({ ok: true }),
       transferHost: vi.fn().mockResolvedValue({ ok: true }),
       leave: vi.fn().mockResolvedValue({ ok: true }),
       start: vi.fn().mockResolvedValue({ ok: true }),
@@ -339,6 +341,48 @@ describe('Lobby', () => {
     expect(flip7.load).not.toHaveBeenCalled();
   });
 
+  describe('mit Bots', () => {
+    const bot = (id: string, level: 'leicht' | 'schwer'): LobbyMember => {
+      const { profile, ...rest } = member(id, true);
+      return { ...rest, profile: { ...profile!, is_guest: true, bot_level: level } };
+    };
+
+    it('starts alone against bots without a separate „Bereit“', async () => {
+      await render('host', lobbyDetail({ members: [member('host'), bot('Pixel', 'schwer')] }));
+
+      expect(text()).toContain('Bot · Schwer');
+      expect(text()).not.toContain('Bereit?');
+      expect(component.canStart()).toBe(true);
+
+      await component.start();
+      expect(lobbyService.setReady).toHaveBeenCalledWith('lobby-1', true);
+      expect(lobbyService.start).toHaveBeenCalledWith('lobby-1');
+    });
+
+    it('still waits for other people', async () => {
+      await render(
+        'host',
+        lobbyDetail({ members: [member('host', true), member('guest'), bot('Pixel', 'leicht')] }),
+      );
+      expect(component.canStart()).toBe(false);
+      expect(text()).toContain('guest ist noch nicht bereit');
+    });
+
+    it('changes the level and removes a bot without asking', async () => {
+      const pixel = bot('Pixel', 'leicht');
+      await render('host', lobbyDetail({ members: [member('host'), pixel] }));
+
+      await component.setBotLevel(pixel, 'leicht');
+      expect(lobbyService.setBotLevel).not.toHaveBeenCalled();
+      await component.setBotLevel(pixel, 'schwer');
+      expect(lobbyService.setBotLevel).toHaveBeenCalledWith('lobby-1', 'Pixel', 'schwer');
+
+      await component.kick(pixel);
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(lobbyService.kick).toHaveBeenCalledWith('lobby-1', 'Pixel');
+    });
+  });
+
   it('opens game and invite sheets for the host only', async () => {
     await render('host', lobbyDetail({ code: 'ABC234' }));
     const button = (label: string): HTMLButtonElement =>
@@ -351,7 +395,7 @@ describe('Lobby', () => {
       LobbyGameSheet,
       expect.objectContaining({ data: expect.objectContaining({ lobbyId: 'lobby-1' }) }),
     );
-    button('Einladen').click();
+    button('Hinzufügen').click();
     expect(bottomSheet.open).toHaveBeenLastCalledWith(
       LobbyInviteSheet,
       expect.objectContaining({
@@ -362,7 +406,7 @@ describe('Lobby', () => {
     fixture.destroy();
     await render('guest');
     expect(text()).not.toContain('Spiel wechseln');
-    expect(text()).not.toContain('Einladen');
+    expect(text()).not.toContain('Hinzufügen');
   });
 
   it('puts the chat with unread messages into the app header instead of the page', async () => {

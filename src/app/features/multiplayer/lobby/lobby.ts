@@ -43,6 +43,8 @@ import {
 } from '../lobby.model';
 import { formatMoney } from '../blackjack/blackjack.model';
 import { ImpSettings } from '../imposter/imposter.model';
+import { BOT_LEVELS, BotLevel, botLevelLabel } from '../bots/bots';
+import { injectBotDriver } from '../bots/bot-driver';
 import { RulesDialog, RulesDialogData } from '../table/rules-dialog';
 import { LobbyInviteSheet, LobbyInviteSheetData } from './lobby-invite-sheet';
 import { LobbyGameSheet, LobbyGameSheetData } from './lobby-game-sheet';
@@ -156,6 +158,14 @@ export class Lobby {
       this.members().find((member) => member.user_id === this.lobby()?.host_user_id)?.name ?? '',
   );
   readonly me = computed(() => this.members().find((member) => member.user_id === this.userId()));
+  // Computergegner: Sie sind immer bereit und ziehen über die Edge Function
+  readonly bots = computed(() => this.members().filter((member) => member.profile?.bot_level));
+  readonly botLevels = BOT_LEVELS;
+  readonly botLabel = botLevelLabel;
+  // Allein mit Bots: Dann muss man sich nicht erst selbst bereit melden
+  readonly onlyBots = computed(
+    () => this.bots().length > 0 && this.bots().length === this.members().length - 1,
+  );
   // Auf wen es noch ankommt, für den Host
   private readonly waitingFor = computed(() => {
     const others = this.members().filter((m) => !m.ready && m.user_id !== this.userId());
@@ -167,7 +177,9 @@ export class Lobby {
   readonly startBlocker = computed(() =>
     startBlocker(this.lobby()?.game_key, this.members().length),
   );
-  readonly canStart = computed(() => canStartLobby(this.members()) && !this.startBlocker());
+  readonly canStart = computed(
+    () => (this.onlyBots() || canStartLobby(this.members())) && !this.startBlocker(),
+  );
   // Eine Zeile über den Knöpfen: was dem Start noch fehlt; unter der Mindestzahl des
   // Spiels (allein in der Lobby) keine
   readonly status = computed(() => {
@@ -256,6 +268,13 @@ export class Lobby {
       now: this.now,
       refilled: () => void this.loadChips(),
     });
+    injectBotDriver(
+      this.lobbyId,
+      computed(() =>
+        this.started() && this.bots().length ? (this.lobby()?.game_key ?? null) : null,
+      ),
+      this.isHost,
+    );
     effect((onCleanup) => {
       if (!this.userId()) {
         return;
@@ -276,6 +295,7 @@ export class Lobby {
       untracked(() => {
         this.chat.start(this.lobbyId, userId);
         this.reactions.start(this.lobbyId, userId);
+        this.reactions.bots = this.bots().map((bot) => bot.user_id);
         this.chat.names.update((names) => ({
           ...names,
           ...Object.fromEntries(members.map((member) => [member.user_id, member.name])),
@@ -403,7 +423,18 @@ export class Lobby {
   async start(): Promise<void> {
     if (!this.canStart()) return;
 
-    await this.run(() => this.lobbyService.start(this.lobbyId));
+    await this.run(async () => {
+      if (this.onlyBots() && !this.me()?.ready) {
+        const ready = await this.lobbyService.setReady(this.lobbyId, true);
+        if (!ready.ok) return ready;
+      }
+      return this.lobbyService.start(this.lobbyId);
+    });
+  }
+
+  async setBotLevel(bot: LobbyMember, level: BotLevel): Promise<void> {
+    if (bot.profile?.bot_level === level) return;
+    await this.run(() => this.lobbyService.setBotLevel(this.lobbyId, bot.user_id, level));
   }
 
   // Nach Änderungen aus Spiel oder Spielauswahl sofort neu laden, nicht erst per Realtime
@@ -422,10 +453,16 @@ export class Lobby {
         userId,
         code,
         memberIds: this.members().map((member) => member.user_id),
+        lobby: this.lobby,
+        changed: (lobby) => {
+          // Neuer als alles, was gerade noch lädt
+          this.loadSequence++;
+          this.lobby.set(lobby);
+        },
       },
       panelClass: 'app-sheet-panel',
       backdropClass: 'app-sheet-backdrop',
-      ariaLabel: 'Leute einladen',
+      ariaLabel: 'Spieler hinzufügen',
       autoFocus: 'dialog',
     });
   }
@@ -473,7 +510,7 @@ export class Lobby {
   // Die Einstellungen gehen per Adresse mit, lokal gibt es keine Ranking-Punkte.
   async playLocal(settings?: ImpSettings): Promise<void> {
     if (this.busy()) return;
-    const others = this.members().length - 1;
+    const others = this.members().length - 1 - this.bots().length;
     const confirmed = await this.confirm({
       title: 'Lokal spielen?',
       message:
@@ -512,6 +549,10 @@ export class Lobby {
   }
 
   async kick(member: LobbyMember): Promise<void> {
+    if (member.profile?.bot_level) {
+      await this.run(() => this.lobbyService.kick(this.lobbyId, member.user_id));
+      return;
+    }
     const confirmed = await this.confirm({
       title: 'Spieler entfernen?',
       message: `${member.name} wird aus der Lobby entfernt. Mit dem Code kann ${member.name} erneut beitreten.`,
@@ -543,12 +584,13 @@ export class Lobby {
   async leave(gameOver = false): Promise<void> {
     if (this.busy()) return;
     const winner = this.isHost() ? this.winnerLine() : undefined;
+    const everyone = this.onlyBots()
+      ? 'Damit ist die Runde gegen die Bots vorbei.'
+      : 'Alle Spieler werden entfernt.';
     const confirmation: ConfirmationDialogData | null = this.isHost()
       ? {
           title: 'Lobby schließen?',
-          message: winner
-            ? `Alle Spieler werden entfernt. ${winner}.`
-            : 'Alle Spieler werden entfernt.',
+          message: winner ? `${everyone} ${winner}.` : everyone,
           confirmLabel: 'Schließen',
         }
       : this.started()

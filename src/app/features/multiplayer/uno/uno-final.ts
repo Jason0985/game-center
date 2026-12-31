@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS, cardCount } from '../table/table.model';
 import { rankPlayers, UnoGame } from './uno.model';
 
@@ -6,6 +7,7 @@ import { rankPlayers, UnoGame } from './uno.model';
 // Wie es weitergeht, entscheidet der Host.
 @Component({
   selector: 'app-uno-final',
+  imports: [BotFace],
   templateUrl: './uno-final.html',
   styleUrl: './uno-final.scss',
 })

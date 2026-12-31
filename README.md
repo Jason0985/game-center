@@ -43,6 +43,11 @@ Postgres mit RLS, Realtime, Edge Functions), ausgeliefert wird über GitHub Page
   beitreten. Bei offenen Lobbys kann man den Host anfragen, der lässt einen dann rein.
 - Der Host wählt das Spiel und stellt es über „Einstellungen“ ein, die anderen können Spiele
   vorschlagen. Lobby-Chat mit Lesebestätigungen, Reaktionen im Spiel.
+- **Bots:** Der Host setzt über „Hinzufügen“ → „Bots“ Computergegner in drei Stärken dazu, auch
+  mehrere und für alle 13 Spiele. Sie sehen nur, was ein Mensch an ihrem Platz auch sähe, und
+  machen Platz, wenn jemand einer vollen Lobby beitritt. Gerechnet wird in der Edge Function
+  `bot-move`, angestoßen vom Handy des Hosts (`multiplayer/bots/bot-driver.ts`). Runden mit
+  weniger als zwei Menschen zählen nicht für die Statistik (`game_results.vs_bots`).
 - **Chips:** Blackjack und Roulette laufen über ein gemeinsames Guthaben im Konto, mit
   Chip-Rangliste, Verschenken und Bitten um Chips. Wer bei 0 ist, bekommt um 0 Uhr 500 neue.
 - Die Spieltische passen sich an Handy, iPad und PC an; die Kartenspiele haben am Handy ein eigenes
@@ -142,7 +147,7 @@ Für direkte Aufrufe tieferer Seiten legt der Deploy eine `404.html` an, die die
 - Datenbankänderungen zuerst im Live-Projekt einspielen, dann das Frontend veröffentlichen,
   das sie braucht.
 - Edge Functions in `supabase/functions`: `send-push`, `delete-account`, `change-email`, `route-traffic`,
-  `train-connections`, `rapla-lectures`, `race-result-ocr`. Gemeinsames liegt in `_shared`
+  `train-connections`, `rapla-lectures`, `race-result-ocr`, `bot-move`. Gemeinsames liegt in `_shared`
   und muss beim Deploy mitgeschickt werden. Der Quelltext von `race-result-ocr` ist absichtlich
   nicht im Repository (siehe `.gitignore`), nur seine Beispiele.
 - Grenzen je Konto (Mitteilungen, Lobbys, Routen-Check, Zugsuche …) zählt

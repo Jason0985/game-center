@@ -1,4 +1,5 @@
 import { Profile } from '../profile/profile.model';
+import { BotLevel } from './bots/bots';
 import { UNO_DEFAULT_SETTINGS, UNO_HOUSE_RULES, UNO_RULES, UnoSettings } from './uno/uno.model';
 import { FLIP7_DEFAULT_TARGET, FLIP7_RULES } from './flip7/flip7.model';
 import { SKIPBO_RULES } from './skipbo/skipbo.model';
@@ -56,7 +57,10 @@ export const isChipGame = (gameKey: string | null | undefined): boolean =>
 export const LOBBY_MAX_MEMBERS = 8;
 
 // Nur die Profilfelder, die die Lobby anzeigt
-export type LobbyProfile = Pick<Profile, 'id' | 'username' | 'display_name' | 'is_guest'>;
+export type LobbyProfile = Pick<Profile, 'id' | 'username' | 'display_name' | 'is_guest'> & {
+  // Nur Bots: Spielstärke
+  bot_level?: BotLevel | null;
+};
 
 export interface LobbySummary {
   id: string;

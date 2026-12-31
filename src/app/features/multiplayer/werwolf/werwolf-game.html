@@ -85,9 +85,12 @@
                           [disabled]="busy()"
                           (click)="night(g, player.seat)"
                         >
-                          <span class="avatar" [style.background]="player.name | avatarColor">{{
-                            player.name | initials
-                          }}</span>
+                          <span
+                            class="avatar"
+                            [appBotFace]="player.user_id"
+                            [style.background]="player.name | avatarColor"
+                            >{{ player.name | initials }}</span
+                          >
                           {{ player.name }}
                           @if (votesFor().get(player.seat); as n) {
                             <span class="votes">{{ n }} 🐺</span>
@@ -117,9 +120,12 @@
                           [disabled]="busy()"
                           (click)="night(g, player.seat)"
                         >
-                          <span class="avatar" [style.background]="player.name | avatarColor">{{
-                            player.name | initials
-                          }}</span>
+                          <span
+                            class="avatar"
+                            [appBotFace]="player.user_id"
+                            [style.background]="player.name | avatarColor"
+                            >{{ player.name | initials }}</span
+                          >
                           {{ player.name }}
                         </button>
                       }
@@ -222,9 +228,12 @@
                         [disabled]="busy()"
                         (click)="vote(g, player.seat)"
                       >
-                        <span class="avatar" [style.background]="player.name | avatarColor">{{
-                          player.name | initials
-                        }}</span>
+                        <span
+                          class="avatar"
+                          [appBotFace]="player.user_id"
+                          [style.background]="player.name | avatarColor"
+                          >{{ player.name | initials }}</span
+                        >
                         {{ player.name }}
                         @if (votesFor().get(player.seat); as n) {
                           <span class="votes">{{ n }}</span>
@@ -268,9 +277,12 @@
                       [disabled]="busy()"
                       (click)="shoot(g, player.seat)"
                     >
-                      <span class="avatar" [style.background]="player.name | avatarColor">{{
-                        player.name | initials
-                      }}</span>
+                      <span
+                        class="avatar"
+                        [appBotFace]="player.user_id"
+                        [style.background]="player.name | avatarColor"
+                        >{{ player.name | initials }}</span
+                      >
                       {{ player.name }}
                     </button>
                   }

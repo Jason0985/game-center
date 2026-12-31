@@ -237,9 +237,13 @@
     <div class="score-list">
       @for (s of scores(); track s.seat) {
         <div class="score-row">
-          <span class="score-avatar" [style.background]="s.color" aria-hidden="true">{{
-            s.initial
-          }}</span>
+          <span
+            class="score-avatar"
+            [appBotFace]="s.userId"
+            [style.background]="s.color"
+            aria-hidden="true"
+            >{{ s.initial }}</span
+          >
           <span class="score-name">{{ s.name }}</span>
           @if (layout() === 'laptop') {
             <span class="score-bar" aria-hidden="true"

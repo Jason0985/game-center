@@ -15,6 +15,7 @@ import {
   LobbyStatus,
   LobbySummary,
 } from './lobby.model';
+import { BotLevel, rememberBots } from './bots/bots';
 import { watchTables } from './realtime-watch';
 
 export type LobbyResult<T> = { ok: true; value: T } | { ok: false; message: string };
@@ -234,6 +235,24 @@ export class MultiplayerLobbyService {
     return error ? lobbyFailure('Spieler konnte nicht entfernt werden.', error) : { ok: true };
   }
 
+  async addBots(lobbyId: string, level: BotLevel, count: number): Promise<ActionResult> {
+    const { error } = await supabase.rpc('add_lobby_bots', {
+      p_lobby_id: lobbyId,
+      p_level: level,
+      p_count: count,
+    });
+    return error ? lobbyFailure('Bots konnten nicht dazukommen.', error) : { ok: true };
+  }
+
+  async setBotLevel(lobbyId: string, userId: string, level: BotLevel): Promise<ActionResult> {
+    const { error } = await supabase.rpc('set_lobby_bot_level', {
+      p_lobby_id: lobbyId,
+      p_user_id: userId,
+      p_level: level,
+    });
+    return error ? lobbyFailure('Stärke konnte nicht geändert werden.', error) : { ok: true };
+  }
+
   // Nur in der Warte-Lobby und nur an Spieler mit Konto (Gäste können nicht hosten)
   async transferHost(lobbyId: string, userId: string): Promise<ActionResult> {
     const { error } = await supabase.rpc('transfer_lobby_host', {
@@ -354,13 +373,14 @@ export class MultiplayerLobbyService {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, display_name, is_guest')
+      .select('id, username, display_name, is_guest, bot_level')
       .in('id', uniqueIds);
     if (error) {
       console.error('Profile konnten nicht geladen werden.', error);
       return null;
     }
 
+    rememberBots(data as LobbyProfile[]);
     return new Map((data as LobbyProfile[]).map((profile) => [profile.id, profile]));
   }
 }

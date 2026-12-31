@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS } from '../table/table.model';
 import { SkyjoCardView } from './skyjo-card';
 import { columnOf, formatPoints, rankPlayers, SkGame } from './skyjo.model';
@@ -9,7 +10,7 @@ import { columnOf, formatPoints, rankPlayers, SkGame } from './skyjo.model';
 // geht es zum Endstand.
 @Component({
   selector: 'app-skyjo-round',
-  imports: [SkyjoCardView],
+  imports: [BotFace, SkyjoCardView],
   template: `
     @let g = game();
     <section class="results" aria-labelledby="sk-round-title">
@@ -23,9 +24,13 @@ import { columnOf, formatPoints, rankPlayers, SkGame } from './skyjo.model';
           <li class="round-card" [class.mine]="row.mine" [class.gone]="row.rank === null">
             <div class="round-head">
               <span class="rank" [class.first]="row.rank === 1">{{ row.rank ?? '–' }}</span>
-              <span class="avatar" [style.background]="row.color" aria-hidden="true">{{
-                row.initial
-              }}</span>
+              <span
+                class="avatar"
+                [appBotFace]="row.player.user_id"
+                [style.background]="row.color"
+                aria-hidden="true"
+                >{{ row.initial }}</span
+              >
               <span class="name">{{ row.mine ? 'Du' : row.player.name }}</span>
               @if (row.ender) {
                 <span class="chip chip--gold">

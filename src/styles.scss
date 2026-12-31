@@ -1421,6 +1421,36 @@ button.ui-row:active {
   text-transform: uppercase;
 }
 
+// Computergegner: Robotergesicht statt der Initialen, je Stärke eigener Blick und eigene Farbe.
+// !important, weil viele Avatare ihre Farbe als Inline-Stil (background) bekommen.
+[data-bot='leicht'] {
+  --bot-tile: var(--tile-green);
+  --bot-face: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3e%3cg fill='%23fff'%3e%3ccircle cx='20' cy='5.6' r='2.7'/%3e%3cpath d='M19 7h2v5h-2z'/%3e%3crect x='2.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='32.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='6' y='11' width='28' height='22.5' rx='8.5'/%3e%3c/g%3e%3cg fill='%2320223a'%3e%3ccircle cx='14.4' cy='20.6' r='3'/%3e%3ccircle cx='25.6' cy='20.6' r='3'/%3e%3c/g%3e%3cpath d='M14.8 26.4q5.2 4.4 10.4 0' fill='none' stroke='%2320223a' stroke-width='2.3' stroke-linecap='round'/%3e%3c/svg%3e");
+}
+
+[data-bot='mittel'] {
+  --bot-tile: var(--tile-blue);
+  --bot-face: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3e%3cg fill='%23fff'%3e%3ccircle cx='20' cy='5.6' r='2.7'/%3e%3cpath d='M19 7h2v5h-2z'/%3e%3crect x='2.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='32.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='6' y='11' width='28' height='22.5' rx='8.5'/%3e%3c/g%3e%3cg fill='%2320223a'%3e%3crect x='12' y='17.4' width='4.8' height='6.6' rx='2.2'/%3e%3crect x='23.2' y='17.4' width='4.8' height='6.6' rx='2.2'/%3e%3crect x='15' y='27.2' width='10' height='2.4' rx='1.2'/%3e%3c/g%3e%3c/svg%3e");
+}
+
+[data-bot='schwer'] {
+  --bot-tile: var(--tile-red);
+  --bot-face: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3e%3cg fill='%23fff'%3e%3ccircle cx='20' cy='5.6' r='2.7'/%3e%3cpath d='M19 7h2v5h-2z'/%3e%3crect x='2.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='32.8' y='18' width='4.4' height='9' rx='2.2'/%3e%3crect x='6' y='11' width='28' height='22.5' rx='8.5'/%3e%3c/g%3e%3cg fill='%2320223a'%3e%3cpath d='M10.8 17.2l7.6 3.1c-.2 2.6-1.8 4-3.9 4-2.5 0-4.2-2.2-3.7-7.1z'/%3e%3cpath d='M29.2 17.2l-7.6 3.1c.2 2.6 1.8 4 3.9 4 2.5 0 4.2-2.2 3.7-7.1z'/%3e%3c/g%3e%3cpath d='M15 28.8q5.6.8 10-2' fill='none' stroke='%2320223a' stroke-width='2.3' stroke-linecap='round'/%3e%3c/svg%3e");
+}
+
+:is(.avatar, .score-avatar, .dot, .ui-avatar-initials)[data-bot] {
+  background-image: var(--bot-face) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 78% !important;
+  color: transparent !important;
+}
+
+// Beim Roulette (.dot) zeigt die Farbe, wem welche Chips gehören: Sie bleibt
+:is(.avatar, .score-avatar, .ui-avatar-initials)[data-bot] {
+  background-color: var(--bot-tile) !important;
+}
+
 .ui-icon-button {
   position: relative;
   display: grid;

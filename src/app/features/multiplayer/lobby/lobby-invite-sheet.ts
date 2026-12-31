@@ -10,9 +10,9 @@ import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
 import { Profile } from '../../profile/profile.model';
 import { MultiplayerLobbyService } from '../multiplayer-lobby.service';
 import { displayNameOf } from '../lobby.model';
+import { BotPicker, BotPickerData } from '../bots/bot-picker';
 
-export interface LobbyInviteSheetData {
-  lobbyId: string;
+export interface LobbyInviteSheetData extends BotPickerData {
   userId: string;
   code: string;
   memberIds: string[];
@@ -28,10 +28,11 @@ export interface InviteRow {
   pending: boolean;
 }
 
-// Einladen für den Host: Link teilen/kopieren, Code kopieren oder Freunde direkt einladen
+// Spieler hinzufügen, für den Host. Freunde: Link teilen/kopieren, Code kopieren oder direkt
+// einladen. Bots: Computergegner je Stärke.
 @Component({
   selector: 'app-lobby-invite-sheet',
-  imports: [MatIconModule, InitialsPipe, AvatarColorPipe],
+  imports: [MatIconModule, InitialsPipe, AvatarColorPipe, BotPicker],
   templateUrl: './lobby-invite-sheet.html',
   styleUrl: './lobby-invite-sheet.scss',
 })
@@ -43,6 +44,7 @@ export class LobbyInviteSheet {
   private readonly data = inject<LobbyInviteSheetData>(MAT_BOTTOM_SHEET_DATA);
   readonly sheet = inject(MatBottomSheetRef);
 
+  readonly tab = signal<'freunde' | 'bots'>('freunde');
   readonly search = signal('');
   readonly loading = signal(true);
   readonly errorMessage = signal('');

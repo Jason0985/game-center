@@ -1,10 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS } from '../table/table.model';
 import { rankPlayers, SkipboGame } from './skipbo.model';
 
 // Endstand nach verbleibenden Spielstapel-Karten. Wie es weitergeht, entscheidet der Host.
 @Component({
   selector: 'app-skipbo-final',
+  imports: [BotFace],
   templateUrl: './skipbo-final.html',
   styleUrl: './skipbo-final.scss',
 })

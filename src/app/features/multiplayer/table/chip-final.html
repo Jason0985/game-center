@@ -12,9 +12,13 @@
       }
     } @else {
       @if (top.length === 1) {
-        <span class="avatar" [style.background]="winnerColor()" aria-hidden="true">{{
-          top[0].name.trim().charAt(0).toUpperCase() || '?'
-        }}</span>
+        <span
+          class="avatar"
+          [appBotFace]="top[0].user_id"
+          [style.background]="winnerColor()"
+          aria-hidden="true"
+          >{{ top[0].name.trim().charAt(0).toUpperCase() || '?' }}</span
+        >
       }
       <p class="kicker">
         Spiel beendet · {{ rounds() }} {{ roundLabel()[rounds() === 1 ? 0 : 1] }}

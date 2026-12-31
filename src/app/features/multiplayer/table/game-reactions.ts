@@ -16,6 +16,18 @@ import { LobbyChatStore } from '../lobby/lobby-chat.store';
 // Die typischen Reaktionen am Spieltisch
 export const REACTIONS = ['👍', '😂', '😮', '😡', '😭', '🎉', '🔥', '👏'] as const;
 
+// Womit ein Bot auf die Reaktion eines Menschen antwortet
+const BOT_REPLIES: Record<string, readonly string[]> = {
+  '👍': ['👍', '🔥'],
+  '😂': ['😂'],
+  '😮': ['😮', '😂'],
+  '😡': ['😂', '😮'],
+  '😭': ['👏', '😂'],
+  '🎉': ['🎉', '👏'],
+  '🔥': ['🔥', '👍'],
+  '👏': ['👍', '🎉'],
+};
+
 // Wie lange eine Reaktion zu sehen ist bzw. wie oft man reagieren kann (ms)
 const SHOW_MS = 3200;
 const COOLDOWN_MS = 900;
@@ -32,6 +44,8 @@ export interface GameReaction {
 export class GameReactions {
   readonly active = signal<GameReaction[]>([]);
   readonly userId = signal<string | null>(null);
+  // Bots am Tisch: Einer antwortet manchmal
+  bots: readonly string[] = [];
 
   private channel: RealtimeChannel | null = null;
   private topic: string | null = null;
@@ -64,8 +78,28 @@ export class GameReactions {
     const now = Date.now();
     if (!this.channel || !userId || now - this.lastSent < COOLDOWN_MS) return false;
     this.lastSent = now;
-    void this.channel.send({ type: 'broadcast', event: 'reaction', payload: { userId, emoji } });
+    this.broadcast(userId, emoji);
+    this.answerAsBot(emoji);
     return true;
+  }
+
+  private broadcast(userId: string, emoji: string): void {
+    const payload = { userId, emoji };
+    void this.channel?.send({ type: 'broadcast', event: 'reaction', payload });
+  }
+
+  private answerAsBot(emoji: string): void {
+    const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
+    if (!this.bots.length || Math.random() < 0.4) return;
+    const bot = pick(this.bots);
+    const timer = setTimeout(
+      () => {
+        this.timers.delete(timer);
+        this.broadcast(bot, pick(BOT_REPLIES[emoji] ?? REACTIONS));
+      },
+      900 + Math.random() * 1400,
+    );
+    this.timers.add(timer);
   }
 
   private show(payload: unknown): void {

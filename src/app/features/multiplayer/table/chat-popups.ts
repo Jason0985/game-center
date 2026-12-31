@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { AvatarColorPipe, InitialsPipe } from '../../../ui/avatar.pipes';
+import { BotFace } from '../bots/bots';
 import { LobbyChatStore } from '../lobby/lobby-chat.store';
 
 // So lange bleibt eine Nachricht stehen (ms); so viele stehen am Handy bzw. breiter untereinander
@@ -23,6 +24,7 @@ interface ChatPopup {
   id: number;
   name: string;
   body: string;
+  userId: string;
 }
 
 // Neue Nachrichten im Lobby-Chat kurz über dem Spiel: Sie wachsen aus dem Chat-Knopf im Kopf
@@ -32,7 +34,7 @@ interface ChatPopup {
 @Component({
   selector: 'app-chat-popups',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvatarColorPipe, InitialsPipe],
+  imports: [AvatarColorPipe, BotFace, InitialsPipe],
   template: `
     @for (popup of popups(); track popup.id; let first = $first) {
       <button
@@ -44,9 +46,13 @@ interface ChatPopup {
         [attr.aria-label]="'Neue Nachricht von ' + popup.name + ': ' + popup.body + '. Chat öffnen'"
         (click)="open.emit()"
       >
-        <span class="avatar" [style.background]="popup.name | avatarColor" aria-hidden="true">{{
-          popup.name | initials
-        }}</span>
+        <span
+          class="avatar"
+          [appBotFace]="popup.userId"
+          [style.background]="popup.name | avatarColor"
+          aria-hidden="true"
+          >{{ popup.name | initials }}</span
+        >
         <span class="text">
           <span class="name">{{ popup.name }}</span>
           <span class="body">{{ popup.body }}</span>
@@ -100,7 +106,12 @@ export class ChatPopups {
         this.lastId = Math.max(this.lastId, newest);
         if (fresh.length)
           this.show(
-            fresh.map((m) => ({ id: m.id, name: this.chat.nameOf(m.user_id), body: m.body })),
+            fresh.map((m) => ({
+              id: m.id,
+              userId: m.user_id,
+              name: this.chat.nameOf(m.user_id),
+              body: m.body,
+            })),
           );
       });
     });

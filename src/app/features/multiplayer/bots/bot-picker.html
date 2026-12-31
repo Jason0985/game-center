@@ -1,0 +1,67 @@
+<div class="table">
+  <div class="seats" aria-hidden="true">
+    @for (seat of table(); track seat.key) {
+      @if (seat.member; as member) {
+        <span
+          class="ui-avatar-initials seat"
+          [style.--avatar]="member.profile?.username ?? member.name | avatarColor"
+          >{{ member.name | initials }}</span
+        >
+      } @else if (seat.level) {
+        <span
+          class="ui-avatar-initials seat seat--bot"
+          [attr.data-bot]="seat.level"
+          [style.--avatar]="seat.tile"
+        ></span>
+      } @else {
+        <span class="seat seat--free"></span>
+      }
+    }
+  </div>
+  <p class="note" aria-live="polite">{{ note() }}</p>
+</div>
+
+<ul class="levels">
+  @for (level of levels; track level.key) {
+    @let count = counts()[level.key];
+    <li class="level">
+      <span
+        class="ui-avatar-initials face"
+        [class.face--on]="count"
+        [attr.data-bot]="level.key"
+        [style.--avatar]="level.tile"
+        aria-hidden="true"
+      ></span>
+      <span class="text">
+        <strong>{{ level.label }}</strong>
+        <span>{{ level.text }}</span>
+      </span>
+      <span class="stepper" role="group" [attr.aria-label]="'Bots, ' + level.label">
+        <button
+          type="button"
+          class="ui-hit"
+          [attr.aria-label]="'Ein Bot weniger, ' + level.label"
+          [disabled]="!count"
+          (click)="change(level.key, -1)"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">remove</span>
+        </button>
+        <output>{{ count }}</output>
+        <button
+          type="button"
+          class="ui-hit"
+          [attr.aria-label]="'Ein Bot mehr, ' + level.label"
+          [disabled]="full()"
+          (click)="change(level.key, 1)"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">add</span>
+        </button>
+      </span>
+    </li>
+  }
+</ul>
+
+<p class="footer">
+  Bots sehen nur ihre eigenen Karten. Spielst du allein gegen Bots, zählt das nicht für deine
+  Statistik.
+</p>

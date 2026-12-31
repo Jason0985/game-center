@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { BotFace } from '../bots/bots';
 import { AVATAR_COLORS, cardCount } from '../table/table.model';
 import { DurakGame, rankPlayers } from './durak.model';
 
@@ -6,6 +7,7 @@ import { DurakGame, rankPlayers } from './durak.model';
 // der Host.
 @Component({
   selector: 'app-durak-final',
+  imports: [BotFace],
   templateUrl: './durak-final.html',
   styleUrl: './durak-final.scss',
 })
