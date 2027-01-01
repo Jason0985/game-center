@@ -3,13 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { finalTable } from './durak-board';
 import {
   activeSeatOf,
+  arrangeHand,
   attackProblem,
   helpText,
   takingPrompt,
   beats,
+  defenderMove,
   defendProblem,
   describeEvent,
   DurakGame,
+  HAND_SPEC,
+  handSlot,
+  handView,
   moveCard,
   rankPlayers,
   sortHand,
@@ -78,12 +83,24 @@ describe('durak model', () => {
     expect(sortHand(hand, 'rank', 'D')).toEqual(['6S', '6H', 'KC', 'AS', '7D', 'QD']);
   });
 
-  it('behält die eigene Reihenfolge und hängt neue Karten an', () => {
-    expect(sortHand(['6H', 'AS', '9C'], 'custom', 'D', ['AS', '7D', '6H'])).toEqual([
-      'AS',
-      '6H',
-      '9C',
-    ]);
+  it('behält die eigene Reihenfolge und sortiert neue Karten in ihre Farbe ein', () => {
+    const own = ['KH', '6S', '9S', '7D'];
+    const drawn = ['6S', '9S', 'KH', '7D', '8S', 'AD', '6D', '9H', '8C'];
+    expect(arrangeHand(drawn, 'own', 'D', own)).toEqual(
+      // Kreuz ist neu: ans Ende, aber vor die Trümpfe
+      ['9H', 'KH', '6S', '8S', '9S', '8C', '6D', '7D', 'AD'],
+    );
+    expect(arrangeHand(['6S', 'KH'], 'own', 'D', own)).toEqual(['KH', '6S']);
+    expect(arrangeHand(drawn, 'own', 'D')).toEqual(sortHand(drawn, 'suit', 'D'));
+  });
+
+  it('bleibt bei Farbe und Wert unabhängig von der bisherigen Reihenfolge', () => {
+    const hand = ['KH', '6S', '9S'];
+    expect(arrangeHand(hand, 'suit', 'D', ['9S', 'KH', '6S'])).toEqual(['6S', '9S', 'KH']);
+    expect(arrangeHand(hand, 'rank', 'D', ['KH'])).toEqual(['6S', '9S', 'KH']);
+  });
+
+  it('verschiebt Karten in der Hand', () => {
     expect(moveCard(['A', 'B', 'C', 'D'], 'A', 2)).toEqual(['B', 'C', 'A', 'D']);
     expect(moveCard(['A', 'B', 'C'], 'C', 0)).toEqual(['C', 'A', 'B']);
   });
@@ -160,7 +177,8 @@ describe('durak model', () => {
         { t: 'draw', seat: 0 },
       ],
     });
-    const shown = finalTable(prev, next);
+    const shown = finalTable({ ...prev, hand: ['JS', 'AC'] }, next);
+    expect(shown.hand).toEqual(['AC']);
     expect(shown.table_cards).toEqual([
       { a: '9H', d: '10H', s: 0 },
       { a: '9S', d: 'JS', s: 2 },
@@ -241,6 +259,45 @@ describe('Schieben', () => {
     expect(transferProblem(attacked({ players }), 1, '9S')).toContain('nicht genug');
   });
 
+  it('schiebt oder schlägt, was mit der Karte geht, egal wo sie liegt', () => {
+    const attack = attacked();
+    const defend = { act: 'defend', index: 0 };
+    const transfer = { act: 'transfer' };
+    expect(defenderMove(attack, 1, '9S', 0, 0)).toEqual(transfer);
+    expect(defenderMove(attack, 1, '9S', null, 0)).toEqual(transfer);
+    expect(defenderMove(attack, 1, 'JH', 0, 0)).toEqual(defend);
+    expect(defenderMove(attack, 1, 'JH', null, 0)).toEqual(defend);
+    // Trumpf mit gleichem Wert kann beides: darauf schlägt, daneben schiebt
+    expect(defenderMove(attack, 1, '9D', 0, 0)).toEqual(defend);
+    expect(defenderMove(attack, 1, '9D', null, 0)).toEqual(transfer);
+    // Ohne Schieben schlägt auch daneben
+    expect(defenderMove(attacked({ transfer: false }), 1, '9D', null, 0)).toEqual(defend);
+  });
+
+  it('nimmt daneben die einzige Karte, die sticht, und sagt sonst, warum nichts geht', () => {
+    const two = attacked({
+      table_cards: [
+        { a: '9H', d: null, s: 0 },
+        { a: '9S', d: null, s: 0 },
+      ],
+    });
+    expect(defenderMove(two, 1, 'JS', null, 0)).toEqual({ act: 'defend', index: 1 });
+    expect(defenderMove(two, 1, 'JS', 0, 0)).toMatchObject({ act: null });
+    expect(defenderMove(attacked(), 1, '8H', 0, 0)).toMatchObject({
+      problem: 'Die Karte ist zu niedrig.',
+    });
+    const players = game().players.map((player) =>
+      player.seat === 2 ? { ...player, hand_count: 1 } : player,
+    );
+    expect(defenderMove(attacked({ players }), 1, '9S', 0, 0)).toMatchObject({
+      problem: 'Der Nächste hat nicht genug Karten zum Verteidigen.',
+    });
+    const beaten = attacked({ table_cards: [{ a: '9H', d: 'JH', s: 0 }] });
+    expect(defenderMove(beaten, 1, 'AS', null, null)).toMatchObject({
+      problem: 'Gerade gibt es nichts zu schlagen.',
+    });
+  });
+
   it('beschreibt das Schieben und zeigt die Regel nur, wenn sie an ist', () => {
     const players = game().players;
     expect(describeEvent({ t: 'transfer', seat: 1, card: '9S', to: 2 }, players, 0)).toBe(
@@ -248,5 +305,51 @@ describe('Schieben', () => {
     );
     expect(durakRules(false)).toBe(DURAK_RULES);
     expect(durakRules(true)).toHaveLength(DURAK_RULES.length + 1);
+  });
+});
+
+describe('handView', () => {
+  const ranks = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  const deck = ['S', 'C', 'D', 'H'].flatMap((suit) => ranks.map((rank) => rank + suit));
+  const { w, h } = HAND_SPEC.phone;
+
+  it('zeigt wenige Karten im Bogen', () => {
+    const view = handView(deck.slice(0, 6), 'phone', 'suit', 350);
+    expect(view.starts).toEqual([0]);
+    expect(view.h).toBe(h);
+    expect(view.places[0].deg).toBeLessThan(0);
+    expect(view.places[5].deg).toBeGreaterThan(0);
+    expect(handView([], 'phone', 'suit', 350).places).toEqual([]);
+  });
+
+  it('legt viele Karten in Reihen und lässt jede lesbar', () => {
+    for (const width of [320, 350, 390]) {
+      for (let count = 1; count <= deck.length; count++) {
+        const view = handView(deck.slice(0, count), 'phone', 'suit', width);
+        expect(view.places).toHaveLength(count);
+        expect(view.w).toBeLessThanOrEqual(Math.max(width, HAND_SPEC.phone.max));
+        view.places.forEach((place, i) => {
+          if (view.starts.includes(i)) return;
+          expect(place.x - view.places[i - 1].x).toBeGreaterThanOrEqual(w * 0.42 - 0.001);
+        });
+      }
+    }
+  });
+
+  it('bricht möglichst zwischen zwei Farben um', () => {
+    const hand = [...deck.slice(0, 8), ...deck.slice(9, 15)];
+    expect(handView(hand, 'phone', 'suit', 350).starts).toEqual([0, 8]);
+    expect(handView(hand, 'phone', 'own', 350).starts).toEqual([0, 7]);
+  });
+
+  it('findet die Einfügestelle in der Reihe unter dem Finger', () => {
+    const one = handView(['6S', '7S', '8S'], 'phone', 'own', 350);
+    expect(handSlot(one, 0, 0, 40, w).index).toBe(0);
+    expect(handSlot(one, 0, one.w, 40, w).index).toBe(2);
+    const two = handView(deck.slice(0, 16), 'phone', 'own', 350);
+    expect(two.starts).toEqual([0, 8]);
+    expect(handSlot(two, 15, 999, 5, w).index).toBe(8);
+    expect(handSlot(two, 15, 0, two.h, w).index).toBe(8);
+    expect(handSlot(two, 0, 999, two.h, w).index).toBe(15);
   });
 });

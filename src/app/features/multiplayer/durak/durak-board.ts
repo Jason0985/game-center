@@ -29,11 +29,11 @@ import {
 import { TableTop } from '../table/table-top';
 import { DurakSeat, DurakSeatRole } from './durak-seat';
 import {
+  arrangeHand,
   attackProblem,
   cardName,
+  defenderMove,
   describeEvent,
-  defendProblem,
-  transferProblem,
   DURAK_CENTER,
   DurakCard,
   DurakGame,
@@ -42,16 +42,17 @@ import {
   DurakSort,
   DurakSuit,
   HAND_SPEC,
-  handLayout,
+  HandPlace,
+  handSlot,
+  handView,
   helpText,
-  takingPrompt,
   isRed,
   moveCard,
   openPairs,
   roleOf,
-  sortHand,
   suitName,
   suitPath,
+  takingPrompt,
 } from './durak.model';
 
 export interface DurakDefend {
@@ -72,6 +73,21 @@ const DRAG_START_PX = 8;
 const MESSAGE_MS = 2600;
 // Ende eines Angriffs: Tisch und Meldung bleiben so lange stehen, dann fliegt alles weg
 const HOLD_MS = 1600;
+// Die gezogene Karte schwebt etwas über dem Finger (Anteil ihrer Höhe, wie .drag-ghost)
+const GHOST_RISE = 0.1;
+// „Auf der Angriffskarte“ heißt: Finger darauf oder so viel von ihr verdeckt
+const COVER_MIN = 0.3;
+// Gerätespeicher: eigene Reihenfolge der Hand, damit sie ein Neuladen übersteht
+const ORDER_KEY = 'durak-order';
+
+function readOrder(): DurakCard[] {
+  try {
+    const cards: unknown = JSON.parse(localStorage.getItem(ORDER_KEY) ?? '[]');
+    return Array.isArray(cards) ? cards.filter((card) => typeof card === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export interface DurakBanner {
   icon: string;
@@ -81,20 +97,30 @@ export interface DurakBanner {
 
 interface DragState {
   card: DurakCard;
+  // Angriff, in dem das Ziehen begann: Ist er beim Loslassen vorbei, wird nichts gelegt
+  turn: number;
   pointerId: number;
   startX: number;
   startY: number;
   x: number;
   y: number;
   moving: boolean;
+  // War schon über dem Tisch: Zurücklegen ist dann Abbrechen und kein Sortieren
+  away: boolean;
 }
+
+// Worüber die gezogene Karte schwebt. over: offene Angriffskarte, auf der sie liegt; nearest:
+// die nächste offene
+type DropSpot =
+  | { zone: 'hand'; slot: HandPlace & { index: number } }
+  | { zone: 'table'; over: number | null; nearest: number | null };
 
 // Durak-Tisch: Bogen-Platte wie Uno mit Stapel (Trumpf quer darunter), den Karten des
 // Angriffs in der Mitte und den Plätzen der Mitspieler; unten die eigene Hand im Fächer.
 // Alles bleibt „plain“: keine Hervorhebung, was passt. Gelegt wird nur durch Ziehen: irgendwohin
-// auf den Tisch (angreifen, zulegen) bzw. auf oder neben eine Angriffskarte (schlagen; es zählt
-// die nächste offene). In der Hand sortiert Ziehen die eigene Reihenfolge. Mit der Tastatur
-// geht es weiter über Auswählen und Bestätigen. Endet ein Angriff, bleibt der Tisch kurz mit
+// auf den Tisch (angreifen, zulegen) bzw. auf oder neben eine Angriffskarte (schlagen oder
+// schieben, siehe defenderMove). In der Hand sortiert Ziehen nur mit „Eigene Reihenfolge“. Viele
+// Handkarten liegen in mehreren Reihen. Mit der Tastatur geht es über Auswählen und Bestätigen. Endet ein Angriff, bleibt der Tisch kurz mit
 // einer Meldung stehen, bevor die Karten wegfliegen.
 @Component({
   selector: 'app-durak-board',
@@ -111,7 +137,7 @@ interface DragState {
     '[attr.data-size]': 'sizeClass()',
     '[style.--hand-w.px]': 'handSpec().w',
     '[style.--hand-h.px]': 'handSpec().h',
-    '[style.--hand-max.px]': 'handSpec().max',
+    '[style.--hand-more.px]': 'hand().h - handSpec().h',
   },
 })
 export class DurakBoard {
@@ -123,9 +149,8 @@ export class DurakBoard {
   readonly busyIn = input(false, { alias: 'busy' });
   readonly canSkip = input(false);
   readonly waitingSeconds = input(0);
-  // Sortierung der Hand (⋮-Menü) und eigene Reihenfolge
+  // Sortierung der Hand (⋮-Menü)
   readonly sort = input<DurakSort>('suit');
-  readonly customOrder = input<readonly DurakCard[]>([]);
   // Hilfetexte beim ersten Spiel
   readonly help = input(false);
 
@@ -135,8 +160,6 @@ export class DurakBoard {
   readonly transfer = output<DurakCard>();
   readonly take = output<void>();
   readonly pass = output<void>();
-  // Neue eigene Reihenfolge nach dem Ziehen innerhalb der Hand
-  readonly reorder = output<DurakCard[]>();
 
   // Angezeigter Stand: am Ende eines Angriffs kurz der letzte Tisch, sonst der aktuelle
   private readonly held = signal<DurakGame | null>(null);
@@ -191,15 +214,47 @@ export class DurakBoard {
 
   // Ziehen mit Finger oder Maus
   readonly drag = signal<DragState | null>(null);
-  readonly dropTarget = signal<'table' | 'hand' | number | null>(null);
-  readonly dropSlot = signal<number | null>(null);
+  private readonly spot = signal<DropSpot | null>(null);
+  // Was das Loslassen an dieser Stelle täte (nur Verteidiger)
+  private readonly defending = computed(() => {
+    const drag = this.drag();
+    const spot = this.spot();
+    return drag && spot?.zone === 'table' && this.role() === 'defender'
+      ? defenderMove(this.game(), this.mySeat(), drag.card, spot.over, spot.nearest)
+      : null;
+  });
+  readonly dropTarget = computed(() => {
+    const spot = this.spot();
+    if (!spot || spot.zone === 'hand') return spot?.zone ?? null;
+    const move = this.defending();
+    if (move?.act === 'defend') return move.index;
+    return move?.act === null ? (spot.over ?? 'table') : 'table';
+  });
+  // Sagt beim Ziehen, dass die Karte geschoben und nicht zum Schlagen gelegt wird
+  readonly pushing = computed(() => this.defending()?.act === 'transfer');
+  readonly dropSlot = computed(() => {
+    const spot = this.spot();
+    return spot?.zone === 'hand' && this.sort() === 'own' ? spot.slot : null;
+  });
   private suppressClick = false;
+  // Abgelegt, während noch ein Zug läuft: gleich danach ausführen
+  private readonly queued = signal<(() => void) | null>(null);
 
   private keyId = 0;
   private fresh = new Set<string>();
-  readonly sortedHand = computed(() =>
-    sortHand(this.game().hand, this.sort(), this.game().trump_suit, this.customOrder()),
-  );
+  readonly sortedHand = linkedSignal<
+    { hand: DurakCard[]; sort: DurakSort; trump: DurakSuit | null },
+    DurakCard[]
+  >({
+    source: () => ({
+      hand: this.game().hand,
+      sort: this.sort(),
+      trump: this.game().trump_suit,
+    }),
+    // Die eigene Reihenfolge baut auf dem auf, was gerade zu sehen ist
+    computation: ({ hand, sort, trump }, previous) =>
+      arrangeHand(hand, sort, trump, previous?.value ?? readOrder()),
+  });
   private readonly handKeys = linkedSignal<DurakCard[], KeyedCard<DurakCard>[]>({
     source: () => this.sortedHand(),
     computation: (hand, previous) => {
@@ -215,31 +270,28 @@ export class DurakBoard {
     },
   });
 
+  // Breite für die Reihen vieler Handkarten: Tisch ohne Ränder
+  private readonly width = signal(360);
+  private readonly view = computed(() =>
+    handView(this.sortedHand(), this.layout(), this.sort(), this.width() - 40),
+  );
   readonly hand = computed(() => {
-    const cards = this.handKeys();
     const spec = this.handSpec();
-    const layout = handLayout(cards.length, this.layout());
-    const middle = (cards.length - 1) / 2 || 1;
+    const view = this.view();
     const selected = this.selected();
     const drag = this.drag();
-    const slot = this.dropSlot();
-    // Einfügestelle beim Sortieren zählt ohne die gezogene Karte
-    let rest = 0;
     return {
-      ...layout,
-      overlap: spec.w - layout.step,
-      slotEnd: slot !== null && slot >= cards.filter((item) => item.card !== drag?.card).length,
-      cards: cards.map((item, index) => {
-        const slotBefore = slot !== null && item.card !== drag?.card && rest++ === slot;
-        const o = index - (cards.length - 1) / 2;
+      ...view,
+      rows: view.starts.length,
+      cards: this.handKeys().map((item, index) => {
+        const { x, y, deg } = view.places[index];
         const lift = selected === item.card ? spec.lift : 0;
         return {
           ...item,
-          slotBefore,
           selected: selected === item.card,
           dragging: drag?.moving && drag.card === item.card,
           shake: this.shake() === item.card,
-          transform: `translateY(${spec.sag * (o / middle) ** 2 - lift}px) rotate(${o * layout.deg}deg)`,
+          transform: `translate(${x}px, ${y - lift}px) rotate(${deg}deg)`,
           label: `${cardName(item.card)}${selected === item.card ? ', gewählt' : ''}`,
         };
       }),
@@ -362,8 +414,28 @@ export class DurakBoard {
   private ownFrom: DOMRect | null = null;
 
   constructor() {
-    afterNextRender(() => this.live.set(true));
+    let observer: ResizeObserver | undefined;
+    afterNextRender(() => {
+      this.live.set(true);
+      if (typeof ResizeObserver === 'undefined') return;
+      observer = new ResizeObserver(([entry]) => this.width.set(entry.contentRect.width));
+      observer.observe(this.host.nativeElement);
+    });
+    effect(() => {
+      if (this.sort() === 'own') {
+        localStorage.setItem(ORDER_KEY, JSON.stringify(this.sortedHand()));
+      }
+    });
+    effect(() => {
+      const action = this.queued();
+      if (!action || this.busy()) return;
+      untracked(() => {
+        this.queued.set(null);
+        action();
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
       clearTimeout(this.messageTimer);
       clearTimeout(this.holdTimer);
       this.endDrag();
@@ -392,10 +464,7 @@ export class DurakBoard {
               : 'Alles geschlagen!',
         take: end.t === 'take',
       });
-      this.holdTimer = setTimeout(() => {
-        this.held.set(null);
-        this.banner.set(null);
-      }, HOLD_MS);
+      this.holdTimer = setTimeout(() => this.endHold(), HOLD_MS);
     });
 
     effect(() => {
@@ -415,6 +484,12 @@ export class DurakBoard {
         injector: this.injector,
       });
     });
+  }
+
+  private endHold(): void {
+    clearTimeout(this.holdTimer);
+    this.held.set(null);
+    this.banner.set(null);
   }
 
   private seatRole(player: DurakPlayer): DurakSeatRole {
@@ -459,42 +534,24 @@ export class DurakBoard {
     this.attack.emit(card);
   }
 
-  private tryDefend(index: number, card: DurakCard, from: Element | DOMRect | null): void {
-    const problem = defendProblem(this.game(), this.mySeat(), index, card);
-    if (problem) {
-      this.say(problem, card);
+  // Schlagen oder schieben, je nachdem, was mit der Karte an dieser Stelle geht
+  private tryDefend(
+    card: DurakCard,
+    over: number | null,
+    nearest: number | null,
+    from: Element | DOMRect | null,
+  ): void {
+    const move = defenderMove(this.game(), this.mySeat(), card, over, nearest);
+    if (move.act === null) {
+      this.say(move.problem, card);
       return;
     }
     this.clearMessage();
     this.ownFrom = from instanceof Element ? from.getBoundingClientRect() : from;
     this.selected.set(null);
-    this.defend.emit({ index, card });
+    if (move.act === 'defend') this.defend.emit({ index: move.index, card });
+    else this.transfer.emit(card);
   }
-
-  private tryTransfer(card: DurakCard, from: Element | DOMRect | null): void {
-    const problem = transferProblem(this.game(), this.mySeat(), card);
-    if (problem) {
-      this.say(problem, card);
-      return;
-    }
-    this.clearMessage();
-    this.ownFrom = from instanceof Element ? from.getBoundingClientRect() : from;
-    this.selected.set(null);
-    this.transfer.emit(card);
-  }
-
-  // Schieben möglich, solange Schieben an ist und noch nichts geschlagen wurde (ob die Karte
-  // passt, prüft erst das Ablegen)
-  private readonly canTransferNow = computed(() => {
-    const game = this.game();
-    return (
-      game.transfer &&
-      this.role() === 'defender' &&
-      !game.taking &&
-      game.table_cards.length > 0 &&
-      game.table_cards.every((pair) => !pair.d)
-    );
-  });
 
   // Antippen legt nichts (gelegt wird durch Ziehen); nur mit der Tastatur wählt das erste
   // Bestätigen die Karte und das zweite legt sie bzw. schlägt die einzige offene Karte
@@ -507,7 +564,7 @@ export class DurakBoard {
     const role = this.role();
     if (event.detail !== 0) {
       if (role === 'defender' && this.pairs().some((pair) => pair.open)) {
-        this.say('Zum Schlagen die Karte auf die Angriffskarte ziehen.');
+        this.say('Zieh die Karte auf die Angriffskarte.');
       } else if (role === 'attacker' || (role === 'thrower' && this.game().table_cards.length)) {
         this.say('Zum Legen die Karte auf den Tisch ziehen.');
       }
@@ -519,7 +576,7 @@ export class DurakBoard {
     }
     if (role === 'defender') {
       const open = this.pairs().filter((pair) => pair.open);
-      if (open.length === 1) this.tryDefend(open[0].index, card, element);
+      if (open.length === 1) this.tryDefend(card, open[0].index, open[0].index, element);
       else if (open.length) this.say('Wähle die Angriffskarte, die du schlagen willst.');
       else this.say('Gerade gibt es nichts zu schlagen.');
       return;
@@ -543,7 +600,7 @@ export class DurakBoard {
       this.tryAttack(card, this.cardElement(card));
       return;
     }
-    this.tryDefend(index, card, this.cardElement(card));
+    this.tryDefend(card, index, index, this.cardElement(card));
   }
 
   tapTake(): void {
@@ -561,25 +618,21 @@ export class DurakBoard {
     this.pass.emit();
   }
 
-  scrollHand(scroller: HTMLElement): void {
-    const end = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
-    scroller.scrollTo({
-      left: end ? 0 : scroller.scrollLeft + scroller.clientWidth * 0.8,
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-    });
-  }
-
-  // Ziehen: Start beim Drücken, echtes Ziehen erst nach etwas Bewegung
+  // Ziehen: Start beim Drücken, echtes Ziehen erst nach etwas Bewegung. Geht auch, während noch
+  // ein Zug läuft oder der letzte Tisch stehen bleibt (drop wartet dann).
   pointerDown(event: PointerEvent, card: DurakCard): void {
-    if (event.button !== 0 || this.busy()) return;
+    const state = this.state();
+    if (event.button !== 0 || !event.isPrimary || state.status !== 'playing') return;
     this.drag.set({
       card,
+      turn: state.turn_no,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       x: event.clientX,
       y: event.clientY,
       moving: false,
+      away: false,
     });
     window.addEventListener('pointermove', this.onMove, { passive: false });
     window.addEventListener('pointerup', this.onUp);
@@ -592,8 +645,10 @@ export class DurakBoard {
     const moved = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
     if (!drag.moving && moved < DRAG_START_PX) return;
     event.preventDefault();
-    this.drag.set({ ...drag, x: event.clientX, y: event.clientY, moving: true });
-    this.updateTarget(event.clientX, event.clientY);
+    const { clientX: x, clientY: y } = event;
+    const spot = this.spotAt(x, y);
+    this.drag.set({ ...drag, x, y, moving: true, away: drag.away || spot?.zone === 'table' });
+    this.spot.set(spot);
   };
 
   private readonly onUp = (event: PointerEvent): void => {
@@ -603,7 +658,7 @@ export class DurakBoard {
       this.suppressClick = true;
       // Den Klick nach dem Loslassen gibt es nicht immer
       setTimeout(() => (this.suppressClick = false), 400);
-      this.drop(drag.card, this.dropTarget(), this.dropSlot(), event);
+      this.drop(drag, this.spot(), event);
     }
     this.endDrag();
   };
@@ -615,113 +670,89 @@ export class DurakBoard {
     window.removeEventListener('pointerup', this.onUp);
     window.removeEventListener('pointercancel', this.onCancel);
     this.drag.set(null);
-    this.dropTarget.set(null);
-    this.dropSlot.set(null);
+    this.spot.set(null);
   }
 
-  // Worüber die Karte gerade schwebt (die gezogene Karte selbst lässt Klicks durch). Die ganze
-  // Spielfläche nimmt Karten an; der Verteidiger trifft die nächste offene Angriffskarte.
-  private updateTarget(x: number, y: number): void {
-    const host = this.host.nativeElement;
-    const element = document.elementFromPoint(x, y);
-    if (!element || !host.contains(element)) {
-      this.dropSlot.set(null);
-      this.dropTarget.set(null);
-      return;
-    }
-    if (element.closest('.hand-zone')) {
-      this.dropTarget.set('hand');
-      this.dropSlot.set(this.slotAt(x));
-      return;
-    }
-    this.dropSlot.set(null);
-    // Rund um die eigene Hand (Knöpfe, Namensschild) wird nichts gelegt
-    if (element.closest('.own-row, .mine')) {
-      this.dropTarget.set(null);
-      return;
-    }
-    if (this.role() === 'defender') {
-      // Mit Schieben: direkt auf eine Angriffskarte = schlagen, daneben = schieben
-      const pair = element.closest<HTMLElement>('[data-pair]');
-      if (this.canTransferNow()) {
-        this.dropTarget.set(pair ? Number(pair.dataset['pair']) : 'table');
-        return;
+  // Oberhalb der Hand liegt überall der Tisch, auch über dem Namensschild und den Knöpfen: Wer
+  // die Karte nur ein Stück hochzieht, hat sie schon gelegt. Zurück auf die Hand legt nichts.
+  private spotAt(x: number, y: number): DropSpot | null {
+    const zone = this.find('.hand-zone')?.getBoundingClientRect();
+    const hand = this.find('.hand')?.getBoundingClientRect();
+    if (!zone || !hand) return null;
+    if (y >= zone.top) {
+      const beside = x < zone.left || x > zone.right;
+      if (!this.onTable() || !beside) {
+        const dragged = this.sortedHand().indexOf(this.drag()?.card ?? '');
+        const slot = handSlot(this.view(), dragged, x - hand.left, y - hand.top, this.handSpec().w);
+        return { zone: 'hand', slot };
       }
-      this.dropTarget.set(this.nearestOpenPair(x, y) ?? 'table');
-      return;
+      // Neben der Hand auf dem Tisch: auf Knöpfen und Namensschild wird nichts gelegt
+      if (document.elementFromPoint(x, y)?.closest('.own-row, .own-pill')) return null;
     }
-    const pair = element.closest<HTMLElement>('[data-pair]');
-    this.dropTarget.set(pair ? Number(pair.dataset['pair']) : 'table');
+    return { zone: 'table', ...this.openPairAt(x, y) };
   }
 
-  private nearestOpenPair(x: number, y: number): number | null {
-    let best: number | null = null;
-    let bestDistance = Infinity;
-    const open = new Set(
-      this.pairs()
-        .filter((pair) => pair.open)
-        .map((pair) => pair.index),
-    );
-    for (const element of this.host.nativeElement.querySelectorAll<HTMLElement>('[data-pair]')) {
-      const index = Number(element.dataset['pair']);
-      if (!open.has(index)) continue;
-      const rect = element.getBoundingClientRect();
-      const distance = Math.hypot(
-        x - (rect.left + rect.width / 2),
-        y - (rect.top + rect.height / 2),
+  // Die gezogene Karte, wie sie über dem Finger schwebt
+  private ghostRect(x: number, y: number): DOMRect {
+    const { w, h } = this.handSpec();
+    return new DOMRect(x - w / 2, y - h / 2 - h * GHOST_RISE, w, h);
+  }
+
+  // Offene Angriffskarte unter der gezogenen Karte (over) und die nächste (nearest)
+  private openPairAt(x: number, y: number): { over: number | null; nearest: number | null } {
+    const ghost = this.ghostRect(x, y);
+    let over: number | null = null;
+    let nearest: number | null = null;
+    let cover = COVER_MIN;
+    let distance = Infinity;
+    for (const { index, open } of this.pairs()) {
+      const rect = open && this.find(`[data-pair="${index}"] .atk`)?.getBoundingClientRect();
+      if (!rect) continue;
+      const wide = Math.min(rect.right, ghost.right) - Math.max(rect.left, ghost.left);
+      const high = Math.min(rect.bottom, ghost.bottom) - Math.max(rect.top, ghost.top);
+      const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      const covered = inside
+        ? 1
+        : (Math.max(0, wide) * Math.max(0, high)) / (rect.width * rect.height);
+      if (covered >= cover) {
+        cover = covered;
+        over = index;
+      }
+      const away = Math.hypot(
+        ghost.x + ghost.width / 2 - (rect.x + rect.width / 2),
+        ghost.y + ghost.height / 2 - (rect.y + rect.height / 2),
       );
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = index;
+      if (away < distance) {
+        distance = away;
+        nearest = index;
       }
     }
-    return best;
+    return { over, nearest };
   }
 
-  // Einfügestelle in der Hand: vor der ersten Karte, deren Mitte rechts vom Finger liegt
-  private slotAt(x: number): number {
-    const drag = this.drag();
-    const buttons = [...this.host.nativeElement.querySelectorAll<HTMLElement>('.hand-card')].filter(
-      (button) => button.dataset['card'] !== drag?.card,
-    );
-    const index = buttons.findIndex((button) => {
-      const rect = button.getBoundingClientRect();
-      return x < rect.left + rect.width / 2;
+  private drop(drag: DragState, spot: DropSpot | null, event: PointerEvent): void {
+    if (!spot) return;
+    if (spot.zone === 'hand') {
+      const hand = this.sortedHand();
+      if (this.sort() === 'own') {
+        this.sortedHand.set(moveCard(hand, drag.card, spot.slot.index));
+      } else if (!drag.away && Math.abs(spot.slot.index - hand.indexOf(drag.card)) > 1) {
+        this.say('Selbst sortieren? Wähle im Menü ⋮ „Eigene Reihenfolge“.');
+      }
+      return;
+    }
+    const from = this.ghostRect(event.clientX, event.clientY);
+    // Der letzte Tisch muss nicht mehr stehen bleiben
+    this.endHold();
+    this.queued.set(() => {
+      if (this.state().turn_no !== drag.turn) {
+        this.say('Dieser Angriff ist schon vorbei.', drag.card);
+      } else if (this.role() === 'defender') {
+        this.tryDefend(drag.card, spot.over, spot.nearest, from);
+      } else {
+        this.tryAttack(drag.card, from);
+      }
     });
-    return index < 0 ? buttons.length : index;
-  }
-
-  private drop(
-    card: DurakCard,
-    target: 'table' | 'hand' | number | null,
-    slot: number | null,
-    event: PointerEvent,
-  ): void {
-    const from = new DOMRect(
-      event.clientX - this.handSpec().w / 2,
-      event.clientY - this.handSpec().h / 2,
-      this.handSpec().w,
-      this.handSpec().h,
-    );
-    if (target === 'hand') {
-      if (slot !== null) this.reorder.emit(moveCard(this.sortedHand(), card, slot));
-      return;
-    }
-    if (this.busy() || target === null) return;
-    const role = this.role();
-    if (typeof target === 'number') {
-      if (role === 'defender') this.tryDefend(target, card, from);
-      else this.tryAttack(card, from);
-      return;
-    }
-    // Auf den Tisch: angreifen bzw. zulegen; der Verteidiger schiebt (falls an), sonst ist
-    // nichts offen
-    if (role === 'defender') {
-      if (this.canTransferNow()) this.tryTransfer(card, from);
-      else this.say('Gerade gibt es nichts zu schlagen.', card);
-      return;
-    }
-    this.tryAttack(card, from);
   }
 
   private cardElement(card: DurakCard): HTMLElement | null {
@@ -820,6 +851,8 @@ export function finalTable(prev: DurakGame, next: DurakGame): DurakGame {
   const take = next.last_events.some((event) => event.t === 'take');
   return {
     ...prev,
+    // Meine letzte Karte liegt schon auf dem Tisch, nicht mehr in der Hand
+    hand: prev.hand.filter((card) => !table.some((pair) => pair.a === card || pair.d === card)),
     table_cards: table,
     taking: prev.taking || take,
     // Die Karten der letzten Züge fliegen noch auf den Tisch

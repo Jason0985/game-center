@@ -15,7 +15,6 @@ import {
   DurakSort,
   eventIcon,
   SORT_OPTIONS,
-  sortHand,
 } from './durak.model';
 
 const FINAL_DELAY_MS = 1400;
@@ -25,7 +24,7 @@ const HELP_KEY = 'durak-help';
 
 function readSort(): DurakSort {
   const value = localStorage.getItem(SORT_KEY);
-  return value === 'rank' || value === 'custom' ? value : 'suit';
+  return value === 'rank' || value === 'own' ? value : 'suit';
 }
 
 // Lädt das Spiel einer gestarteten Lobby, hält es per Realtime aktuell und schaltet zwischen
@@ -80,7 +79,6 @@ export class DurakGameView {
   }));
 
   readonly sort = signal<DurakSort>(readSort());
-  readonly customOrder = signal<DurakCard[]>([]);
   readonly help = signal(localStorage.getItem(HELP_KEY) !== 'off');
   readonly menuItems = computed((): GameMenuItem[] => [
     ...SORT_OPTIONS.map((option) => ({
@@ -136,19 +134,8 @@ export class DurakGameView {
       return;
     }
     const sort = id.replace('sort:', '') as DurakSort;
-    const game = this.game();
-    if (sort === 'custom' && this.sort() !== 'custom' && game) {
-      // Eigene Reihenfolge startet mit der bisher angezeigten
-      this.customOrder.set(sortHand(game.hand, this.sort(), game.trump_suit));
-    }
     this.sort.set(sort);
     localStorage.setItem(SORT_KEY, sort);
-  }
-
-  reorder(cards: DurakCard[]): void {
-    this.customOrder.set(cards);
-    this.sort.set('custom');
-    localStorage.setItem(SORT_KEY, 'custom');
   }
 
   async attack(game: DurakGame, card: DurakCard): Promise<void> {

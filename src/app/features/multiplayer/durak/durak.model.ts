@@ -143,14 +143,14 @@ export function tableValues(pairs: readonly DurakPair[]): Set<number> {
 export const openPairs = (pairs: readonly DurakPair[]): number =>
   pairs.filter((pair) => !pair.d).length;
 
-// Sortierung der eigenen Hand (⋮-Menü); custom = wie selbst gezogen
-export type DurakSort = 'suit' | 'rank' | 'custom';
+// Sortierung der eigenen Hand (⋮-Menü); own = wie selbst gezogen
+export type DurakSort = 'suit' | 'rank' | 'own';
 
 export const SORT_OPTIONS: { key: DurakSort; label: string; sub: string; icon: string }[] = [
   { key: 'suit', label: 'Nach Farbe', sub: 'Trumpf rechts', icon: 'style' },
   { key: 'rank', label: 'Nach Wert', sub: 'Trumpf rechts', icon: 'format_list_numbered' },
   {
-    key: 'custom',
+    key: 'own',
     label: 'Eigene Reihenfolge',
     sub: 'Karten ziehen zum Sortieren',
     icon: 'pan_tool',
@@ -162,15 +162,9 @@ const SUIT_ORDER: DurakSuit[] = ['S', 'H', 'C', 'D'];
 
 export function sortHand(
   cards: readonly DurakCard[],
-  mode: DurakSort,
+  mode: 'suit' | 'rank',
   trump: DurakSuit | null,
-  custom: readonly DurakCard[] = [],
 ): DurakCard[] {
-  if (mode === 'custom') {
-    // Bekannte Karten an ihrem Platz, neue hinten anhängen
-    const known = custom.filter((card) => cards.includes(card));
-    return [...known, ...cards.filter((card) => !known.includes(card))];
-  }
   const suits = SUIT_ORDER.filter((suit) => suit !== trump);
   const suitRank = (card: DurakCard) =>
     suitKey(card) === trump ? 9 : suits.indexOf(suitKey(card));
@@ -182,6 +176,43 @@ export function sortHand(
     }
     return suitRank(a) - suitRank(b) || valueOf(a) - valueOf(b);
   });
+}
+
+// Hand in der gewählten Sortierung. Eigene Reihenfolge: Was schon da war (before), bleibt
+// stehen; neue Karten rutschen an ihren Platz in der Farbe.
+export function arrangeHand(
+  cards: readonly DurakCard[],
+  mode: DurakSort,
+  trump: DurakSuit | null,
+  before: readonly DurakCard[] = [],
+): DurakCard[] {
+  if (mode !== 'own') return sortHand(cards, mode, trump);
+  const known = before.filter((card) => cards.includes(card));
+  const fresh = cards.filter((card) => !known.includes(card));
+  return sortHand(fresh, 'suit', trump).reduce(
+    (hand, card) => insertCard(hand, card, trump),
+    known,
+  );
+}
+
+// Hinter die nächstkleinere Karte derselben Farbe, sonst vor die nächstgrößere; eine neue Farbe
+// kommt ans Ende, aber vor die Trümpfe rechts
+function insertCard(
+  hand: readonly DurakCard[],
+  card: DurakCard,
+  trump: DurakSuit | null,
+): DurakCard[] {
+  const value = valueOf(card);
+  const mates = hand
+    .map((item, index) => ({ index, suit: suitKey(item), value: valueOf(item) }))
+    .filter((item) => item.suit === suitKey(card))
+    .sort((a, b) => a.value - b.value);
+  const below = mates.filter((item) => item.value < value).at(-1);
+  let at = below ? below.index + 1 : (mates[0]?.index ?? hand.length);
+  if (!mates.length && suitKey(card) !== trump) {
+    while (at > 0 && suitKey(hand[at - 1]) === trump) at--;
+  }
+  return [...hand.slice(0, at), card, ...hand.slice(at)];
 }
 
 // Eine Karte innerhalb der Hand verschieben (Ziehen zum Sortieren)
@@ -284,6 +315,51 @@ export function transferProblem(
   return null;
 }
 
+export type DefenderMove =
+  { act: 'defend'; index: number } | { act: 'transfer' } | { act: null; problem: string };
+
+// Was eine abgelegte Karte des Verteidigers bewirkt. over: offene Angriffskarte, auf der sie
+// liegt (null = daneben); nearest: die nächste offene. Geht nur eins von beiden, gilt das, egal
+// wo die Karte liegt; geht beides (Trumpf mit gleichem Wert), heißt „darauf“ schlagen und
+// „daneben“ schieben.
+export function defenderMove(
+  game: DurakGame,
+  seat: number | null,
+  card: DurakCard,
+  over: number | null,
+  nearest: number | null,
+): DefenderMove {
+  const beatable = (index: number | null) =>
+    index !== null && defendProblem(game, seat, index, card) === null;
+  if (over !== null && beatable(over)) return { act: 'defend', index: over };
+  const transfer = transferProblem(game, seat, card);
+  if (transfer === null) return { act: 'transfer' };
+  if (over === null) {
+    if (nearest !== null && beatable(nearest)) return { act: 'defend', index: nearest };
+    // Die nächste sticht sie nicht, aber genau eine andere
+    const others = game.table_cards.map((_, index) => index).filter(beatable);
+    if (others.length === 1) return { act: 'defend', index: others[0] };
+  }
+  const target = over ?? nearest;
+  if (target === null) {
+    return {
+      act: null,
+      problem: game.taking
+        ? 'Du nimmst die Karten schon auf.'
+        : 'Gerade gibt es nichts zu schlagen.',
+    };
+  }
+  // Gleicher Wert: Da war Schieben gemeint, also sagen, warum es nicht geht
+  const sameValue = game.table_cards.every((pair) => valueOf(pair.a) === valueOf(card));
+  return {
+    act: null,
+    problem:
+      game.transfer && sameValue && !game.taking
+        ? transfer
+        : (defendProblem(game, seat, target, card) ?? transfer),
+  };
+}
+
 // Nächster Sitz reihum, der noch mitspielt (wie _durak_next_in)
 export function nextActiveSeat(
   game: Pick<DurakGame, 'players' | 'seat_count'>,
@@ -321,7 +397,7 @@ export function helpText(game: DurakGame, seat: number | null): string | null {
       if (game.taking) return 'Du nimmst alles auf, sobald die anderen fertig sind.';
       if (empty) return 'Du wirst angegriffen. Warte auf die erste Karte.';
       if (game.transfer && !game.table_cards.some((pair) => pair.d)) {
-        return 'Du verteidigst: Zieh eine Karte auf die Angriffskarte – höher in derselben Farbe oder Trumpf. Mit gleichem Wert neben die Karten gezogen schiebst du weiter. Sonst „Aufnehmen“.';
+        return 'Schlag die Angriffskarte: höher in derselben Farbe oder Trumpf. Mit gleichem Wert schiebst du weiter. Sonst „Aufnehmen“.';
       }
       return openPairs(game.table_cards)
         ? 'Du verteidigst: Zieh eine Karte auf die Angriffskarte – höher in derselben Farbe oder Trumpf. Sonst „Aufnehmen“.'
@@ -464,34 +540,139 @@ export function rankPlayers(players: readonly DurakPlayer[]): DurakRankedPlayer[
   ];
 }
 
-// Handkarten im Bogen (wie bei Uno, Karten etwas schmaler)
+// Handkarten: wenige im Bogen (wie bei Uno, Karten etwas schmaler), viele in Reihen
+// übereinander. max: Breite des Bogens, wide: Breite der Reihen (höchstens so breit wie der Platz)
 export const HAND_SPEC: Record<
   FlatLayout,
-  { w: number; h: number; max: number; deg: number; sag: number; lift: number }
+  { w: number; h: number; max: number; wide: number; deg: number; sag: number; lift: number }
 > = {
-  phone: { w: 56, h: 80, max: 300, deg: 6, sag: 14, lift: 12 },
-  hoch: { w: 74, h: 106, max: 620, deg: 5, sag: 18, lift: 18 },
-  quer: { w: 68, h: 98, max: 900, deg: 5, sag: 16, lift: 16 },
-  laptop: { w: 80, h: 116, max: 900, deg: 5, sag: 20, lift: 18 },
-  flach: { w: 50, h: 72, max: 380, deg: 3, sag: 8, lift: 8 },
+  phone: { w: 56, h: 80, max: 300, wide: 420, deg: 6, sag: 14, lift: 12 },
+  hoch: { w: 74, h: 106, max: 620, wide: 700, deg: 5, sag: 18, lift: 18 },
+  quer: { w: 68, h: 98, max: 900, wide: 900, deg: 5, sag: 16, lift: 16 },
+  laptop: { w: 80, h: 116, max: 900, wide: 900, deg: 5, sag: 20, lift: 18 },
+  flach: { w: 50, h: 72, max: 380, wide: 380, deg: 3, sag: 8, lift: 8 },
 };
 
 const MAX_ARC_DEG = 44;
-const MIN_VISIBLE = 0.36;
 const CARD_GAP = 6;
+// So viel von jeder Karte ist mindestens zu sehen (Anteil der Breite); passt das nicht, kommt
+// eine Reihe dazu. Von den hinteren Reihen schaut der obere Teil mit Wert und Farbe heraus.
+const MIN_VISIBLE = 0.42;
+const ROW_PEEK = 0.45;
 
-export function handLayout(
-  count: number,
+export interface HandPlace {
+  x: number;
+  y: number;
+  deg: number;
+}
+
+export interface HandView {
+  w: number;
+  h: number;
+  // Abstand der Reihen; starts: erste Karte jeder Reihe
+  peek: number;
+  starts: number[];
+  places: HandPlace[];
+}
+
+// Platz jeder Handkarte (Design-Pixel, oben links in der Hand). width: verfügbare Breite
+export function handView(
+  cards: readonly DurakCard[],
   layout: FlatLayout,
-): { step: number; deg: number; scroll: boolean } {
-  const { w, max, deg } = HAND_SPEC[layout];
-  if (count <= 1) return { step: w, deg: 0, scroll: false };
-  const fit = (max - w) / (count - 1);
+  sort: DurakSort,
+  width: number,
+): HandView {
+  const { w, h, max, wide, deg, sag } = HAND_SPEC[layout];
+  const count = cards.length;
+  const fit = (room: number, n: number) =>
+    n < 2 ? w : Math.min(w + CARD_GAP, (room - w) / (n - 1));
+
+  if (fit(max, count) >= w * MIN_VISIBLE) {
+    const step = fit(max, count);
+    const middle = (count - 1) / 2;
+    const turn = count > 1 ? Math.min(deg, MAX_ARC_DEG / (count - 1)) : 0;
+    return {
+      w: w + step * Math.max(0, count - 1),
+      h,
+      peek: 0,
+      starts: [0],
+      places: cards.map((_, i) => ({
+        x: i * step,
+        y: sag * ((i - middle) / (middle || 1)) ** 2,
+        deg: (i - middle) * turn,
+      })),
+    };
+  }
+
+  const room = Math.min(wide, width);
+  const perRow = Math.max(2, Math.floor((room - w) / (w * MIN_VISIBLE)) + 1);
+  const starts = rowStarts(cards, Math.max(2, Math.ceil(count / perRow)), perRow, sort);
+  const sizes = starts.map((start, row) => (starts[row + 1] ?? count) - start);
+  const step = fit(room, Math.max(...sizes));
+  const rowWidth = (row: number) => w + step * (sizes[row] - 1);
+  const total = Math.max(...starts.map((_, row) => rowWidth(row)));
+  const peek = Math.round(h * ROW_PEEK);
   return {
-    step: Math.max(Math.min(w + CARD_GAP, fit), w * MIN_VISIBLE),
-    deg: Math.min(deg, MAX_ARC_DEG / (count - 1)),
-    scroll: fit < w * MIN_VISIBLE,
+    w: total,
+    h: h + peek * (starts.length - 1),
+    peek,
+    starts,
+    places: starts.flatMap((_, row) =>
+      Array.from({ length: sizes[row] }, (_, i) => ({
+        x: (total - rowWidth(row)) / 2 + i * step,
+        y: row * peek,
+        deg: 0,
+      })),
+    ),
   };
+}
+
+// Erste Karte jeder Reihe: gleich lange Reihen, aber möglichst keine Farbe (bzw. keinen Wert)
+// zerreißen, solange der Umbruch dafür nur wenig wandert
+function rowStarts(
+  cards: readonly DurakCard[],
+  rows: number,
+  perRow: number,
+  sort: DurakSort,
+): number[] {
+  const count = cards.length;
+  const group = (index: number) =>
+    sort === 'suit' ? suitKey(cards[index]) : sort === 'rank' ? valueOf(cards[index]) : 0;
+  const starts = [0];
+  for (let row = 1; row < rows; row++) {
+    const ideal = Math.round((row * count) / rows);
+    const cuts = [0, -1, 1, -2, 2, -3, 3]
+      .map((shift) => ideal + shift)
+      .filter(
+        (cut) =>
+          cut > starts[row - 1] &&
+          cut < count &&
+          cut - starts[row - 1] <= perRow &&
+          count - cut <= perRow * (rows - row),
+      );
+    starts.push(cuts.find((cut) => group(cut) !== group(cut - 1)) ?? cuts[0] ?? ideal);
+  }
+  return starts;
+}
+
+// Einfügestelle beim Sortieren: vor der ersten Karte, deren Mitte rechts vom Finger liegt (bei
+// mehreren Reihen in der Reihe unter dem Finger). index zählt ohne die gezogene Karte
+// (dragged); x, y, deg: Lage des Strichs, der die Stelle zeigt.
+export function handSlot(
+  view: HandView,
+  dragged: number,
+  x: number,
+  y: number,
+  w: number,
+): HandPlace & { index: number } {
+  const last = view.starts.length - 1;
+  const row = view.peek ? Math.max(0, Math.min(last, Math.floor(y / view.peek))) : 0;
+  const end = view.starts[row + 1] ?? view.places.length;
+  let at = view.starts[row];
+  while (at < end && (at === dragged || x >= view.places[at].x + w / 2)) at++;
+  const index = dragged >= 0 && dragged < at ? at - 1 : at;
+  const place = view.places[Math.min(at, end - 1)] ?? { x: 0, y: 0, deg: 0 };
+  return { ...place, x: at < end ? place.x : place.x + w, index };
 }
 
 // Mitte der Platte (Zeiger-Ring) je Layout, in Design-Pixeln wie ARC_TABLES

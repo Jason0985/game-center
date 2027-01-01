@@ -142,6 +142,11 @@
       [style.left.px]="d.x"
       [style.top.px]="d.y"
     />
+    @if (pushing()) {
+      <span class="drag-hint" aria-hidden="true" [style.left.px]="d.x" [style.top.px]="d.y"
+        >Schieben</span
+      >
+    }
   }
 }
 
@@ -183,51 +188,44 @@
     }
   </div>
   <div class="hand-wrap hand-zone" [class.drop-over]="dt === 'hand'">
-    <div #scroller class="hand-scroll" [class.scrolls]="h.scroll">
-      <div
-        class="hand"
-        role="group"
-        [attr.aria-label]="'Deine Karten, ' + h.cards.length"
-        [style.--overlap.px]="h.overlap"
-      >
-        @for (item of h.cards; track item.key) {
-          @if (item.slotBefore) {
-            <span class="slot" aria-hidden="true"></span>
-          }
-          <button
-            #cardButton
-            type="button"
-            class="hand-card"
-            [class.selected]="item.selected"
-            [class.dragging]="item.dragging"
-            [class.shake]="item.shake"
-            [attr.data-key]="item.key"
-            [attr.data-card]="item.card"
-            [attr.aria-label]="item.label"
-            [attr.aria-pressed]="item.selected"
-            [style.transform]="item.transform"
-            [disabled]="busy()"
-            (pointerdown)="pointerDown($event, item.card)"
-            (click)="tapCard(item.card, cardButton, $event)"
-          >
-            <app-durak-card [card]="item.card" />
-          </button>
-        }
-        @if (h.slotEnd) {
-          <span class="slot" aria-hidden="true"></span>
-        }
-      </div>
+    <div
+      class="hand"
+      role="group"
+      [class.hand--rows]="h.rows > 1"
+      [attr.aria-label]="'Deine Karten, ' + h.cards.length"
+      [style.width.px]="h.w"
+      [style.height.px]="h.h"
+    >
+      @for (item of h.cards; track item.key) {
+        <button
+          #cardButton
+          type="button"
+          class="hand-card"
+          [class.selected]="item.selected"
+          [class.dragging]="item.dragging"
+          [class.shake]="item.shake"
+          [attr.data-key]="item.key"
+          [attr.data-card]="item.card"
+          [attr.aria-label]="item.label"
+          [attr.aria-pressed]="item.selected"
+          [attr.aria-disabled]="busy()"
+          [style.transform]="item.transform"
+          (pointerdown)="pointerDown($event, item.card)"
+          (click)="tapCard(item.card, cardButton, $event)"
+        >
+          <app-durak-card [card]="item.card" />
+        </button>
+      }
+      @if (dropSlot(); as slot) {
+        <span
+          class="slot"
+          aria-hidden="true"
+          [style.transform]="
+            'translate(' + slot.x + 'px,' + slot.y + 'px) rotate(' + slot.deg + 'deg)'
+          "
+        ></span>
+      }
     </div>
-    @if (h.scroll) {
-      <button
-        type="button"
-        class="more"
-        aria-label="Weitere Karten zeigen"
-        (click)="scrollHand(scroller)"
-      >
-        <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-      </button>
-    }
   </div>
 </ng-template>
 
