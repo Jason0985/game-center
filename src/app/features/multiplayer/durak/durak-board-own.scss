@@ -1,6 +1,12 @@
 // Eigene Hand, Knöpfe und Hilfetext. Zweites Stylesheet von DurakBoard (Budget pro Datei).
 // Handy/iPad: Bedienfeld mit Reiter (table/_arc-table.scss); Laptop: Hand auf dem Tisch,
-// Namensschild darunter. --hand-w/-h/-max setzt DurakBoard aus HAND_SPEC.
+// Namensschild darunter. DurakBoard setzt --hand-w/-h aus HAND_SPEC und --hand-more: so viel
+// höher sind mehrere Kartenreihen. Am Handy passt eine zweite Reihe noch ins Bedienfeld, erst
+// die dritte braucht mehr Platz.
+:host {
+  --below: calc(190px + max(0px, var(--hand-more) - 36px));
+}
+
 .mine {
   margin-top: -14px;
   padding: 0 12px;
@@ -29,7 +35,7 @@
 
 :host([data-layout='laptop']) .own-row {
   position: absolute;
-  top: 86%;
+  top: calc(86% - var(--hand-more) / 2);
   left: 50%;
   z-index: 4;
   min-height: 0;
@@ -68,6 +74,7 @@
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.35;
+  pointer-events: none;
   transform: translateX(-50%);
   animation: help-in 240ms var(--ease-ios, ease-out);
 }
@@ -188,51 +195,32 @@
   max-width: 100%;
 }
 
-.hand-scroll {
-  max-width: var(--hand-max);
-  padding-bottom: 20px;
-}
-
-.hand-scroll.scrolls {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
+// Jede Karte hat ihren festen Platz (handView in durak.model.ts); ändert er sich, gleitet sie hin.
+// Unter dem Bogen bleibt Luft für die tiefer hängenden Randkarten.
 .hand {
-  display: flex;
-  align-items: flex-end;
-  width: max-content;
-  padding: 18px 8px 0;
+  position: relative;
+  margin: 18px 8px 20px;
+  touch-action: none;
+}
+
+.hand--rows {
+  margin-bottom: 8px;
 }
 
 .hand-card {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
-  flex: none;
   width: var(--hand-w);
   height: var(--hand-h);
-  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: grab;
   touch-action: none;
   transform-origin: 50% 100%;
-  transition: transform 160ms var(--ease-ios, ease-out);
-}
-
-// Viele Karten: seitlich wischen bleibt möglich, Ziehen geht nach oben los
-.hand-scroll.scrolls .hand-card {
-  touch-action: pan-x;
-}
-
-.hand-card + .hand-card,
-.slot + .hand-card {
-  margin-left: calc(var(--overlap) * -1);
-}
-
-.hand-card:disabled {
-  cursor: default;
+  transition: transform 260ms var(--ease-ios, ease-out);
 }
 
 .hand-card app-durak-card {
@@ -270,37 +258,34 @@
 
 // Einfügestelle beim Sortieren
 .slot {
-  flex: none;
+  position: absolute;
+  top: 0;
+  left: -2px;
+  z-index: 1;
   width: 4px;
   height: calc(var(--hand-h) * 0.8);
-  margin: 0 calc(var(--overlap) * -0.5 + 6px);
   border-radius: 2px;
   background: var(--table-turn);
+  transform-origin: 50% 100%;
 }
 
-.hand-zone.drop-over .hand-scroll {
+.hand-zone.drop-over .hand {
   border-radius: 18px;
   background: color-mix(in srgb, var(--table-turn) 5%, transparent);
 }
 
-.more {
-  position: absolute;
-  top: 50%;
-  right: -6px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  box-shadow: var(--table-seat-shadow);
-  color: var(--color-text);
-  cursor: pointer;
-  transform: translateY(-50%);
+// Beim Ziehen unter der Karte: Loslassen schiebt weiter
+.drag-hint {
+  position: fixed;
+  z-index: 31;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--table-turn);
+  color: var(--color-surface);
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  transform: translate(-50%, calc(var(--hand-h) * -0.6 - 34px));
 }
 
 @media (prefers-reduced-motion: reduce) {

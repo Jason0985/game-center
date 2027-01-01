@@ -24,7 +24,25 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.30.1 – 1. Januar 2027
+
+- Durak, Schieben: Die App erkennt jetzt selbst, ob deine Karte schlägt oder schiebt, egal ob du sie
+  auf oder neben die Angriffskarte legst. Nur ein Trumpf mit gleichem Wert kann beides: darauf
+  schlägt er, daneben schiebt er. Beim Ziehen steht „Schieben“ an der Karte.
+- Durak, Legen: Es reicht, die Karte ein Stück über deine Hand zu ziehen. Auch kurz nach einem Zug
+  geht keine Karte mehr verloren.
+- Durak, Sortierung: Sie bleibt, wie du sie eingestellt hast, und gezogene Karten kommen gleich an
+  die richtige Stelle. Selbst sortieren kannst du mit „Eigene Reihenfolge“ im Menü ⋮.
+- Durak, viele Karten: Sie liegen jetzt in zwei oder drei Reihen. Du siehst alle auf einmal und
+  musst nicht mehr wischen.
+
 ## 6.30 – 1. Januar 2027
+
+> - Bots: In deiner Lobby über „Hinzufügen“ → „Bots“ spielst du alle 13 Online-Spiele auch allein
+>   oder füllst eine Runde auf, in drei Stärken.
+> - Bots sehen nur ihre eigenen Karten, und Runden allein gegen sie zählen nicht für die Statistik.
+> - Durak: Schlagen und Schieben klappen zuverlässig, die Sortierung bleibt, und viele Handkarten
+>   liegen übersichtlich in Reihen.
 
 - Neu: Bots! Tippe in deiner Lobby auf „Hinzufügen“ und dann auf „Bots“. So kannst du alle 13
   Online-Spiele auch allein spielen oder eine Runde auffüllen.

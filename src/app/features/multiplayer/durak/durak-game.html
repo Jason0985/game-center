@@ -40,14 +40,12 @@
         [canSkip]="canSkip()"
         [waitingSeconds]="waitingSeconds()"
         [sort]="sort()"
-        [customOrder]="customOrder()"
         [help]="help()"
         (attack)="attack(g, $event)"
         (defend)="defend(g, $event)"
         (transfer)="transfer(g, $event)"
         (take)="take(g)"
         (pass)="pass(g)"
-        (reorder)="reorder($event)"
       />
     }
   }
