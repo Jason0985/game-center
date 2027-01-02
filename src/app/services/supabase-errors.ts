@@ -6,10 +6,25 @@ interface SupabaseLikeError {
   message?: string;
 }
 
-export function describeSupabaseError(error: SupabaseLikeError | null | undefined): string {
-  const message = error?.message ?? '';
+// Anfrage kam gar nicht an: Netz weg oder App im Hintergrund (Safari: „Load failed“)
+export function isConnectionError(message: string | null | undefined): boolean {
+  return /failed to fetch|networkerror|load failed|network connection was lost|connection appears to be offline|request timed out/i.test(
+    message ?? '',
+  );
+}
 
-  if (/failed to fetch|networkerror|load failed/i.test(message)) {
+// Gehört ein Fehler aus der Datenbank in die Fehler-Überwachung? Nicht: eigene Meldungen (P0001,
+// z. B. „Du bist nicht am Zug.“), fehlende Verbindung und Ablehnung wegen abgelaufener Anmeldung
+export function isAppFault(error: SupabaseLikeError, signedIn: boolean): boolean {
+  return (
+    error.code !== 'P0001' &&
+    !isConnectionError(error.message) &&
+    (signedIn || error.code !== '42501')
+  );
+}
+
+export function describeSupabaseError(error: SupabaseLikeError | null | undefined): string {
+  if (isConnectionError(error?.message)) {
     return 'Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.';
   }
 

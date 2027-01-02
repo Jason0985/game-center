@@ -575,6 +575,34 @@ describe('Lobby', () => {
     expect(backLink.getAttribute('href')).toBe('/multiplayer');
   });
 
+  it('stays quiet about a failed reload while the phone is locked', async () => {
+    await render('guest');
+    lobbyService.getLobby.mockResolvedValue({ ok: false, message: 'Keine Verbindung.' });
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+    component.reload();
+    await fixture.whenStable();
+    expect(appErrors.report).not.toHaveBeenCalled();
+
+    visibility.mockRestore();
+    component.reload();
+    await fixture.whenStable();
+    expect(appErrors.report).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the page without another request when the session is gone', async () => {
+    await render('guest');
+    user.set(null);
+    await fixture.whenStable();
+
+    expect(toast.show).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Du bist nicht mehr angemeldet.' }),
+    );
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/multiplayer');
+    component.reload();
+    expect(lobbyService.getLobby).toHaveBeenCalledTimes(1);
+  });
+
   it('does not resubscribe when only the session object changes', async () => {
     await render('guest');
 

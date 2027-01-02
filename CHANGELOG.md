@@ -24,6 +24,13 @@ Bei jedem Patch-Release dort anpassen; ab dem ersten Patch ist er Pflicht (ein T
 Bis 5.78 hat jedes Deploy die Minor-Version erhöht, auch reine Bugfixes – deshalb die
 hohen 5er-Nummern.
 
+## 6.30.2 – 2. Januar 2027
+
+- Lobby und Spieltisch: Ist die Verbindung kurz weg, zum Beispiel weil das Handy gesperrt war, lädt
+  die App von selbst nach. Erst wenn es dann immer noch nicht geht, kommt einmal eine Meldung.
+- Lobby: Ist deine Anmeldung abgelaufen, sagt dir die App das und bringt dich zur
+  Multiplayer-Seite. Vorher stand dort nur, dass dir die Berechtigung fehlt.
+
 ## 6.30.1 – 1. Januar 2027
 
 - Durak, Schieben: Die App erkennt jetzt selbst, ob deine Karte schlägt oder schiebt, egal ob du sie
@@ -43,6 +50,7 @@ hohen 5er-Nummern.
 > - Bots sehen nur ihre eigenen Karten, und Runden allein gegen sie zählen nicht für die Statistik.
 > - Durak: Schlagen und Schieben klappen zuverlässig, die Sortierung bleibt, und viele Handkarten
 >   liegen übersichtlich in Reihen.
+> - Ist die Verbindung kurz weg, laden Lobby und Spieltisch von selbst nach.
 
 - Neu: Bots! Tippe in deiner Lobby auf „Hinzufügen“ und dann auf „Bots“. So kannst du alle 13
   Online-Spiele auch allein spielen oder eine Runde auffüllen.
