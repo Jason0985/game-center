@@ -2,7 +2,7 @@ import { ErrorHandler, Injectable, Injector, inject, isDevMode } from '@angular/
 import { version } from '../../../package.json';
 import { supabase } from '../supabase.client';
 import { NotificationsService } from './notifications.service';
-import { describeSupabaseError } from './supabase-errors';
+import { describeSupabaseError, isAppFault, isConnectionError } from './supabase-errors';
 import { ToastService } from './toast.service';
 import { isChunkLoadError, isOpaqueScriptError, reloadJustStarted, reloadOnce } from './stale-app';
 
@@ -27,6 +27,15 @@ export function logClientError(message: string, stack: string | null = null): vo
     })
     .then(({ error }) => error && console.error('Fehler nicht gespeichert.', error));
 }
+
+// Fehler aus einem Datenbank-Aufruf, aber nur, wenn die App daran schuld ist
+export function logDatabaseError(context: string, error: { code?: string; message: string }): void {
+  void supabase.auth.getSession().then(({ data }) => {
+    if (!isAppFault(error, data.session !== null)) return;
+    logClientError(`${context} [${error.code || 'ohne Code'}] ${error.message}`);
+  });
+}
+
 const DUPLICATE_WINDOW_MS = 5000;
 
 export interface ReportOptions {
@@ -92,6 +101,8 @@ export class AppErrorHandler implements ErrorHandler {
       cause instanceof Error
         ? `${cause.name}: ${cause.message}`
         : String((cause as { message?: unknown })?.message ?? cause);
+    // Kein Netz ist kein Fehler der App; fehlende Code-Teile (nach dem Neuladen) dagegen schon
+    if (isConnectionError(message) && !isChunkLoadError(error)) return;
     logClientError(message, cause instanceof Error ? (cause.stack ?? null) : null);
   }
 
@@ -100,7 +111,7 @@ export class AppErrorHandler implements ErrorHandler {
     if (cause && typeof cause === 'object' && 'code' in cause) {
       return describeSupabaseError(cause as { code?: string; message?: string });
     }
-    if (cause instanceof TypeError && /fetch|network/i.test(cause.message)) {
+    if (cause instanceof Error && isConnectionError(`${cause.name}: ${cause.message}`)) {
       return describeSupabaseError(cause);
     }
     return 'Etwas ist schiefgelaufen. Lade die Seite neu, falls etwas nicht funktioniert.';

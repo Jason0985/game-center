@@ -276,7 +276,12 @@ export class Lobby {
       this.isHost,
     );
     effect((onCleanup) => {
+      // Der Guard lässt nur mit Sitzung hierher: ohne Nutzer ist sie gerade abgelaufen oder in
+      // einem anderen Tab beendet worden
       if (!this.userId()) {
+        untracked(() => {
+          if (!this.leaving) this.leaveView('Du bist nicht mehr angemeldet.');
+        });
         return;
       }
 
@@ -666,6 +671,8 @@ export class Lobby {
     }
 
     if (!result.ok) {
+      // Im Hintergrund (Handy gesperrt) nichts melden: beim Zurückkommen lädt die Lobby neu
+      if (document.visibilityState === 'hidden') return;
       this.loading.set(false);
       this.appErrors.report(result.message, { title: 'Lobby' });
       return;

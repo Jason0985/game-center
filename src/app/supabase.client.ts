@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../environments/environment';
 
 // Vor createClient merken: auth-js entfernt den Hash aus dem Link der Passwort-Mail gleich beim Start
@@ -24,4 +24,27 @@ export const OPENED_FROM_EMAIL_LINK = new InjectionToken<'confirm' | 'error' | n
   { providedIn: 'root', factory: () => emailLink },
 );
 
-export const supabase = createClient(environment.supabaseUrl, environment.supabaseKey);
+// Lässt sich eine abgelaufene Sitzung gerade nicht erneuern (z. B. Laptop aufgewacht, Netz noch
+// weg), schickt supabase-js die Anfrage nur mit dem öffentlichen Schlüssel los und die Datenbank lehnt sie mit
+// „permission denied“ ab. Es fehlt aber nur die Verbindung: so melden, dann lädt die Ansicht neu.
+// Ganz ohne Sitzung gibt es keinen Fehler, die Anfrage geht dann normal raus.
+export function sessionFetch(
+  publicKey: string,
+  getSession: () => Promise<{ error: unknown }>,
+): typeof fetch {
+  return async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const token = new Headers(init?.headers).get('Authorization') ?? `Bearer ${publicKey}`;
+    if (!url.includes('/auth/v1/') && token === `Bearer ${publicKey}`) {
+      const { error } = await getSession();
+      if (error) throw new TypeError('Failed to fetch (Sitzung nicht erneuert)');
+    }
+    return fetch(input, init);
+  };
+}
+
+export const supabase: SupabaseClient = createClient(
+  environment.supabaseUrl,
+  environment.supabaseKey,
+  { global: { fetch: sessionFetch(environment.supabaseKey, () => supabase.auth.getSession()) } },
+);
